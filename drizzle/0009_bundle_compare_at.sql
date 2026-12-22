@@ -1,0 +1,1 @@
+ALTER TABLE "bundles" ADD COLUMN "compare_at_inr" integer;

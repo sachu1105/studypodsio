@@ -1,0 +1,293 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * StudyPods design tokens: "emerald on white".
+ * - Paper: pure white. Ink: a near-black with a faint green cast, never flat grey.
+ * - One action colour (deep emerald, dark enough to pass AA as text on white). The emerald → teal ink gradient
+ *   is reserved for progress bars and other decorative fills.
+ * - Green also means "correct", so a picked-but-unchecked answer uses neutral ink, never the action colour.
+ * - Hierarchy from 1px borders, soft tints and space; shadows are rare.
+ * - Every text/background pair meets WCAG AA (4.5:1) in both themes (checked by e2e/a11y.spec.ts).
+ */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.22 0.02 170);
+
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+
+  --muted: oklch(0.963 0.006 165);
+  --muted-foreground: oklch(0.49 0.018 170);
+  --subtle: oklch(0.982 0.004 165);
+
+  --border: oklch(0.918 0.008 165);
+  --input: oklch(0.86 0.012 165);
+  --ring: oklch(0.6 0.13 163);
+
+  --primary: oklch(0.5 0.115 163);
+  --primary-hover: oklch(0.44 0.1 163);
+  --primary-foreground: oklch(0.995 0.003 165);
+  --primary-soft: oklch(0.958 0.035 165);
+  --primary-soft-foreground: oklch(0.4 0.09 165);
+
+  /* The ink gradient: emerald → teal. Decorative only, never behind text. */
+  --ink-from: oklch(0.6 0.14 158);
+  --ink-to: oklch(0.62 0.1 195);
+
+  --success: oklch(0.52 0.13 148);
+  --success-soft: oklch(0.962 0.04 150);
+  --success-soft-foreground: oklch(0.4 0.1 148);
+
+  --danger: oklch(0.54 0.19 27);
+  --danger-soft: oklch(0.96 0.025 25);
+  --danger-soft-foreground: oklch(0.44 0.16 27);
+
+  /* "Marked for review": amber, so it never reads as the emerald action colour. */
+  --review: oklch(0.66 0.15 62);
+  --review-soft: oklch(0.96 0.04 75);
+  --review-soft-foreground: oklch(0.43 0.1 55);
+
+  --warning-soft: oklch(0.97 0.045 92);
+  --warning-soft-foreground: oklch(0.42 0.09 75);
+
+  --radius: 0.875rem;
+}
+
+.dark {
+  --background: oklch(0.17 0.008 170);
+  --foreground: oklch(0.95 0.006 165);
+
+  --card: oklch(0.205 0.01 170);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.22 0.011 170);
+  --popover-foreground: var(--foreground);
+
+  --muted: oklch(0.25 0.012 170);
+  --muted-foreground: oklch(0.76 0.015 170);
+  --subtle: oklch(0.19 0.009 170);
+
+  --border: oklch(0.3 0.013 170);
+  --input: oklch(0.38 0.015 170);
+  --ring: oklch(0.74 0.13 163);
+
+  --primary: oklch(0.78 0.14 163);
+  --primary-hover: oklch(0.84 0.12 163);
+  --primary-foreground: oklch(0.2 0.04 165);
+  --primary-soft: oklch(0.3 0.06 165);
+  --primary-soft-foreground: oklch(0.88 0.09 163);
+
+  --ink-from: oklch(0.74 0.15 158);
+  --ink-to: oklch(0.76 0.11 195);
+
+  --success: oklch(0.76 0.15 148);
+  --success-soft: oklch(0.28 0.05 150);
+  --success-soft-foreground: oklch(0.87 0.11 148);
+
+  --danger: oklch(0.72 0.16 25);
+  --danger-soft: oklch(0.28 0.05 25);
+  --danger-soft-foreground: oklch(0.87 0.08 25);
+
+  --review: oklch(0.78 0.14 70);
+  --review-soft: oklch(0.29 0.05 65);
+  --review-soft-foreground: oklch(0.88 0.09 75);
+
+  --warning-soft: oklch(0.29 0.045 85);
+  --warning-soft-foreground: oklch(0.88 0.09 90);
+}
+
+@theme inline {
+  --font-sans: var(--font-sans-src), var(--font-ml-src), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-src), var(--font-ml-src), ui-sans-serif, system-ui, sans-serif;
+  /* Legacy alias: older markup may still say font-serif; it now means the display face. */
+  --font-serif: var(--font-display);
+  --font-malayalam: var(--font-ml-src), var(--font-sans-src), sans-serif;
+  --color-ink-from: var(--ink-from);
+  --color-ink-to: var(--ink-to);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-foreground: var(--danger-soft-foreground);
+  --color-review: var(--review);
+  --color-review-soft: var(--review-soft);
+  --color-review-soft-foreground: var(--review-soft-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --container-reading: 70ch;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    line-height: 1.6;
+  }
+
+  /* Page and section headings in the display face; smaller headings stay in the sans for UI clarity. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  /* Malayalam glyphs need more vertical room. */
+  :lang(ml),
+  .font-malayalam {
+    line-height: 1.85;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Long-form reading width and size (notes, practice, explanations). Prose uses the body face. */
+@utility reading {
+  max-width: var(--container-reading);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+
+  @media (width >= 48rem) {
+    font-size: 1.125rem;
+  }
+}
+
+/* The ink gradient (logo mark, progress fills). Decorative surfaces only, never behind text. */
+@utility bg-ink {
+  background-image: linear-gradient(100deg, var(--ink-from), var(--ink-to));
+}
+
+/* Space for the fixed mobile bottom navigation. */
+@utility pb-mobile-nav {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+
+  @media (width >= 48rem) {
+    padding-bottom: 0;
+  }
+}
+
+/* Announcement marquee: the track holds two identical halves and slides left by one half per loop. */
+@theme {
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+
+  @keyframes countdown {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: 100;
+    }
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+}
+
+/*
+ * Sequential "heat" ramp for the PYQ analysis: one hue (the accent), light → dark, five steps.
+ * Dark theme has its own steps and flips the label ink on the strongest step, so every cell keeps AA contrast.
+ */
+:root {
+  --heat-1: color-mix(in oklab, var(--primary) 8%, var(--card));
+  --heat-2: color-mix(in oklab, var(--primary) 18%, var(--card));
+  --heat-3: color-mix(in oklab, var(--primary) 30%, var(--card));
+  --heat-4: color-mix(in oklab, var(--primary) 44%, var(--card));
+  --heat-5: color-mix(in oklab, var(--primary) 60%, var(--card));
+  --heat-ink-strong: var(--foreground);
+}
+.dark {
+  --heat-1: color-mix(in oklab, var(--primary) 12%, var(--card));
+  --heat-2: color-mix(in oklab, var(--primary) 22%, var(--card));
+  --heat-3: color-mix(in oklab, var(--primary) 34%, var(--card));
+  --heat-4: color-mix(in oklab, var(--primary) 46%, var(--card));
+  --heat-5: color-mix(in oklab, var(--primary) 74%, var(--card));
+  --heat-ink-strong: var(--background);
+}
+.heat-1 { background-color: var(--heat-1); }
+.heat-2 { background-color: var(--heat-2); }
+.heat-3 { background-color: var(--heat-3); }
+.heat-4 { background-color: var(--heat-4); }
+.heat-5 { background-color: var(--heat-5); color: var(--heat-ink-strong); }
+@media (forced-colors: active) {
+  .heat-1, .heat-2, .heat-3, .heat-4, .heat-5 { forced-color-adjust: none; }
+}

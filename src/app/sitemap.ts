@@ -1,0 +1,66 @@
+import type { MetadataRoute } from "next";
+import { getActiveBundles } from "@/lib/bundles";
+import { getCaSitemapEntries } from "@/lib/ca/queries";
+import { getActiveExams, getAllTopicPaths } from "@/lib/content";
+import { getPyqPapers } from "@/lib/pyq";
+import { isDbConfigured } from "@/db";
+import { publicEnv } from "@/lib/env";
+import { features } from "@/lib/site";
+
+export const revalidate = 3600;
+
+/** Public pages only: home, exam syllabi, topic pages (notes are public; practice needs sign-in), bundles and current affairs. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const site = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const entries: MetadataRoute.Sitemap = [{ url: `${site}/`, changeFrequency: "weekly", priority: 1 }];
+  if (!isDbConfigured) return entries;
+
+  const [exams, topics, bundles, ca, papers] = await Promise.all([
+    getActiveExams(),
+    getAllTopicPaths(),
+    getActiveBundles(),
+    getCaSitemapEntries(),
+    getPyqPapers(),
+  ]);
+  if (papers.length) {
+    entries.push({ url: `${site}/pyq`, changeFrequency: "monthly", priority: 0.8 });
+    entries.push({ url: `${site}/pyq/analysis`, changeFrequency: "monthly", priority: 0.7 });
+  }
+  for (const p of papers) {
+    entries.push({ url: `${site}/pyq/${p.id}`, changeFrequency: "yearly", priority: 0.6 });
+    if (p.type === "objective") entries.push({ url: `${site}/pyq/${p.id}/analysis`, changeFrequency: "yearly", priority: 0.5 });
+  }
+
+  // Syllabus and topic pages only while study notes are switched on (they redirect otherwise).
+  for (const exam of features.studyNotes ? exams : []) {
+    entries.push({ url: `${site}/exams/${exam.slug}`, changeFrequency: "weekly", priority: 0.9 });
+  }
+  for (const t of features.studyNotes ? topics : []) {
+    entries.push({
+      url: `${site}/exams/${t.examSlug}/${t.topicSlug}`,
+      lastModified: t.updatedAt,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    });
+  }
+  if (bundles.length) entries.push({ url: `${site}/bundles`, changeFrequency: "weekly", priority: 0.6 });
+  for (const b of bundles) {
+    entries.push({ url: `${site}/bundles/${b.id}`, changeFrequency: "monthly", priority: 0.5 });
+  }
+  entries.push({
+    url: `${site}/current-affairs`,
+    lastModified: ca.latest ?? undefined,
+    changeFrequency: "daily",
+    priority: 0.8,
+  });
+  for (const d of ca.digests) {
+    entries.push({
+      url: `${site}/current-affairs/week/${d.slug}`,
+      // Dates come back from the data cache as strings.
+      lastModified: new Date(d.updatedAt),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    });
+  }
+  return entries;
+}

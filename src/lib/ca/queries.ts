@@ -1,0 +1,264 @@
+import "server-only";
+
+import { and, asc, desc, eq, gte, ilike, inArray, lt, lte, or, sql, type SQL } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
+import { getDb, isDbConfigured, schema as s } from "@/db";
+import { addDays, CA_CATEGORIES, CA_TAG, mondayOf, todayIST, type CaCategoryKey } from "@/lib/ca/constants";
+
+/** What the public pages show for one item. Never includes the feed's own text. */
+export type CaPublicItem = {
+  id: string;
+  title: string;
+  summaryMd: string;
+  category: CaCategoryKey;
+  eventDate: string;
+  sourceName: string;
+  sourceUrl: string | null;
+};
+
+const publicColumns = {
+  id: s.caItems.id,
+  title: s.caItems.title,
+  summaryMd: s.caItems.summaryMd,
+  category: s.caItems.category,
+  eventDate: s.caItems.eventDate,
+  sourceName: s.caItems.sourceName,
+  sourceUrl: s.caItems.sourceUrl,
+};
+
+const published = eq(s.caItems.status, "published");
+const cacheOpts = { tags: [CA_TAG], revalidate: 3600 };
+
+/** One edition: everything published on one day (IST). Items are in category order, then upload order. */
+export type CaEdition = { date: string; items: CaPublicItem[]; publishedAt: string | null };
+export type CaFeedPage = { days: CaEdition[]; nextBefore: string | null };
+
+const FEED_DAYS = 7;
+
+/**
+ * The day an item went live, in IST: its edition. News is uploaded once a day, so a story about an event
+ * two days ago still belongs to today's edition. Falls back to the event date for items without a publish time.
+ */
+const editionDate = sql<string>`to_char(coalesce(${s.caItems.publishedAt}, (${s.caItems.eventDate}::timestamp at time zone 'Asia/Kolkata')) at time zone 'Asia/Kolkata', 'YYYY-MM-DD')`;
+const lastPublished = sql<string | null>`max(${s.caItems.publishedAt})`;
+
+const categoryRank = new Map(CA_CATEGORIES.map((c, i) => [c, i]));
+
+/**
+ * The feed by edition, newest first, a few editions per page. `before` is the cursor: only editions before it.
+ * Future-dated items (scheduled events) stay hidden until their day.
+ */
+async function loadFeed(opts: { category?: CaCategoryKey; q?: string; before?: string }): Promise<CaFeedPage> {
+  if (!isDbConfigured) return { days: [], nextBefore: null };
+  const db = getDb();
+  const where: SQL[] = [published, lte(s.caItems.eventDate, todayIST())];
+  if (opts.category) where.push(eq(s.caItems.category, opts.category));
+  if (opts.before) where.push(sql`${editionDate} < ${opts.before}`);
+  if (opts.q) {
+    const term = `%${opts.q.replace(/[%_\\]/g, "\\$&")}%`;
+    where.push(or(ilike(s.caItems.title, term), ilike(s.caItems.summaryMd, term))!);
+  }
+  const cond = and(...where);
+
+  const editions = await db
+    .select({ d: editionDate, at: lastPublished })
+    .from(s.caItems)
+    .where(cond)
+    .groupBy(editionDate)
+    .orderBy(desc(editionDate))
+    .limit(FEED_DAYS + 1);
+  if (!editions.length) return { days: [], nextBefore: null };
+
+  const page = editions.slice(0, FEED_DAYS);
+  const rows = await db
+    .select({ ...publicColumns, edition: editionDate })
+    .from(s.caItems)
+    .where(and(cond, inArray(editionDate, page.map((e) => e.d))))
+    .orderBy(asc(s.caItems.publishedAt), asc(s.caItems.createdAt), asc(s.caItems.title));
+
+  const days = page.map(({ d, at }) => ({
+    date: d,
+    publishedAt: at ? new Date(at).toISOString() : null,
+    items: rows
+      .filter((r) => r.edition === d)
+      .sort((a, b) => categoryRank.get(a.category)! - categoryRank.get(b.category)!)
+      .map(({ edition: _edition, ...item }) => item),
+  }));
+  return { days, nextBefore: editions.length > FEED_DAYS ? page.at(-1)!.d : null };
+}
+
+const loadFeedCached = unstable_cache(
+  (category: CaCategoryKey | undefined, before: string | undefined) => loadFeed({ category, before }),
+  ["ca-feed-editions"],
+  cacheOpts,
+);
+
+/** Categories that have at least one published story, for the filter chips. */
+export const getCaCategoriesWithNews = unstable_cache(
+  async (): Promise<CaCategoryKey[]> => {
+    if (!isDbConfigured) return [];
+    const rows = await getDb()
+      .selectDistinct({ c: s.caItems.category })
+      .from(s.caItems)
+      .where(and(published, lte(s.caItems.eventDate, todayIST())));
+    return rows.map((r) => r.c);
+  },
+  ["ca-categories"],
+  cacheOpts,
+);
+
+export type CaEditionSummary = { date: string; count: number; publishedAt: string | null };
+
+/** The latest editions (date, story count, last publish time), newest first. The first is the current one. */
+export const getRecentEditions = unstable_cache(
+  async (limit: number = 6): Promise<CaEditionSummary[]> => {
+    if (!isDbConfigured) return [];
+    const rows = await getDb()
+      .select({ d: editionDate, n: sql<number>`count(*)`.mapWith(Number), at: lastPublished })
+      .from(s.caItems)
+      .where(and(published, lte(s.caItems.eventDate, todayIST())))
+      .groupBy(editionDate)
+      .orderBy(desc(editionDate))
+      .limit(limit);
+    return rows.map((r) => ({ date: r.d, count: r.n, publishedAt: r.at ? new Date(r.at).toISOString() : null }));
+  },
+  ["ca-editions"],
+  cacheOpts,
+);
+
+export function getCaFeed(opts: { category?: CaCategoryKey; q?: string; before?: string }) {
+  // Searches aren't cached: the key space is unbounded.
+  return opts.q ? loadFeed(opts) : loadFeedCached(opts.category, opts.before);
+}
+
+export type CaDigestPage = {
+  id: string;
+  slug: string;
+  title: string;
+  weekStart: string;
+  weekEnd: string;
+  items: CaPublicItem[];
+  previous: string | null;
+  next: string | null;
+};
+
+export const getDigestBySlug = unstable_cache(
+  async (slug: string): Promise<CaDigestPage | null> => {
+    if (!isDbConfigured) return null;
+    const db = getDb();
+    const [digest] = await db
+      .select()
+      .from(s.caWeeklyDigests)
+      .where(and(eq(s.caWeeklyDigests.slug, slug), eq(s.caWeeklyDigests.isPublished, true)));
+    if (!digest) return null;
+
+    const [items, [prev], [next]] = await Promise.all([
+      db
+        .select(publicColumns)
+        .from(s.caItems)
+        .where(and(published, gte(s.caItems.eventDate, digest.weekStart), lte(s.caItems.eventDate, digest.weekEnd)))
+        .orderBy(asc(s.caItems.category), desc(s.caItems.eventDate), asc(s.caItems.title)),
+      db
+        .select({ slug: s.caWeeklyDigests.slug })
+        .from(s.caWeeklyDigests)
+        .where(and(eq(s.caWeeklyDigests.isPublished, true), lt(s.caWeeklyDigests.weekStart, digest.weekStart)))
+        .orderBy(desc(s.caWeeklyDigests.weekStart))
+        .limit(1),
+      db
+        .select({ slug: s.caWeeklyDigests.slug })
+        .from(s.caWeeklyDigests)
+        .where(and(eq(s.caWeeklyDigests.isPublished, true), gte(s.caWeeklyDigests.weekStart, addDays(digest.weekStart, 1))))
+        .orderBy(asc(s.caWeeklyDigests.weekStart))
+        .limit(1),
+    ]);
+
+    return {
+      id: digest.id,
+      slug: digest.slug,
+      title: digest.title,
+      weekStart: digest.weekStart,
+      weekEnd: digest.weekEnd,
+      items,
+      previous: prev?.slug ?? null,
+      next: next?.slug ?? null,
+    };
+  },
+  ["ca-digest"],
+  cacheOpts,
+);
+
+export type CaDigestSummary = { slug: string; title: string; weekStart: string; weekEnd: string; itemCount: number };
+
+export const getPublishedDigests = unstable_cache(
+  async (limit: number = 12): Promise<CaDigestSummary[]> => {
+    if (!isDbConfigured) return [];
+    return getDb()
+      .select({
+        slug: s.caWeeklyDigests.slug,
+        title: s.caWeeklyDigests.title,
+        weekStart: s.caWeeklyDigests.weekStart,
+        weekEnd: s.caWeeklyDigests.weekEnd,
+        itemCount: s.caWeeklyDigests.itemCount,
+      })
+      .from(s.caWeeklyDigests)
+      .where(eq(s.caWeeklyDigests.isPublished, true))
+      .orderBy(desc(s.caWeeklyDigests.weekStart))
+      .limit(limit);
+  },
+  ["ca-digests"],
+  cacheOpts,
+);
+
+/** Home widget: this week so far (Monday to today), plus the latest published digest. */
+export const getCaHomeWidget = unstable_cache(
+  async (): Promise<{ weekStart: string; items: CaPublicItem[]; total: number; latestDigest: CaDigestSummary | null }> => {
+    const weekStart = mondayOf(todayIST());
+    if (!isDbConfigured) return { weekStart, items: [], total: 0, latestDigest: null };
+    const db = getDb();
+    const cond = and(published, gte(s.caItems.eventDate, weekStart), lte(s.caItems.eventDate, todayIST()));
+    const [items, [{ n }], digests] = await Promise.all([
+      db.select(publicColumns).from(s.caItems).where(cond).orderBy(desc(s.caItems.eventDate), desc(s.caItems.publishedAt)).limit(4),
+      db.select({ n: sql<number>`count(*)`.mapWith(Number) }).from(s.caItems).where(cond),
+      getPublishedDigests(1),
+    ]);
+    return { weekStart, items, total: n, latestDigest: digests[0] ?? null };
+  },
+  ["ca-home"],
+  cacheOpts,
+);
+
+/** Quick revise: the last 7 days (or one category), oldest first so it reads like a recap. */
+export const getReviseItems = unstable_cache(
+  async (category: CaCategoryKey | undefined): Promise<CaPublicItem[]> => {
+    if (!isDbConfigured) return [];
+    const today = todayIST();
+    const where: SQL[] = [published, gte(s.caItems.eventDate, addDays(today, -6)), lte(s.caItems.eventDate, today)];
+    if (category) where.push(eq(s.caItems.category, category));
+    return getDb()
+      .select(publicColumns)
+      .from(s.caItems)
+      .where(and(...where))
+      .orderBy(desc(s.caItems.eventDate), asc(s.caItems.title))
+      .limit(100);
+  },
+  ["ca-revise"],
+  cacheOpts,
+);
+
+/** For the sitemap. */
+export const getCaSitemapEntries = unstable_cache(
+  async () => {
+    if (!isDbConfigured) return { digests: [] as { slug: string; updatedAt: Date }[], latest: null as Date | null };
+    const db = getDb();
+    const [digests, [latest]] = await Promise.all([
+      db
+        .select({ slug: s.caWeeklyDigests.slug, updatedAt: s.caWeeklyDigests.updatedAt })
+        .from(s.caWeeklyDigests)
+        .where(eq(s.caWeeklyDigests.isPublished, true)),
+      db.select({ at: sql<Date | null>`max(${s.caItems.publishedAt})` }).from(s.caItems).where(published),
+    ]);
+    return { digests, latest: latest?.at ? new Date(latest.at) : null };
+  },
+  ["ca-sitemap"],
+  cacheOpts,
+);

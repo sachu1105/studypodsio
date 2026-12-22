@@ -1,0 +1,62 @@
+{
+  "exam": "kerala-hc-assistant",
+  "paper": {
+    "year": 2022,
+    "type": "descriptive",
+    "title": "Kerala High Court Assistant Descriptive Test 2022",
+    "duration_minutes": 75,
+    "total_marks": 60,
+    "access": "free",
+    "source_note": "Question paper code 22002, High Court of Kerala Assistant recruitment 2022 (descriptive part). Free to practise; no answer key is published for the descriptive test."
+  },
+  "questions": [
+    {
+      "no": 1,
+      "writing_type": "precis",
+      "prompt": "Read the following passage and make a précis of it in 90–100 words.",
+      "passage": "Viruses need a living cell to reproduce. As a result, how viruses reproduce is quite different from other organisms or microbes. This is because viruses themselves are only alive when they inhabit the cells of living organisms. Thus, a virus cannot reproduce on its own without a living cell. This is different from other microbes such as bacteria and archaea that can reproduce by themselves by separating their body into two new bodies.\n\nThese microbes duplicate their genetic material and then divide into two parts in a process known as cytokinesis. Then, each new organism receives one copy of DNA – for viruses it's quite different as they depend on other living cells. Hence, for viruses to be alive or reproduce they need a host cell. This host cell could be cells of humans, animals, plants, or even bacteria. It is true that there are some viruses that infect microbes like bacteria and archaea. Such viruses are called bacteriophages.\n\nViruses are seen as parasites as they depend solely on living cells. They are capable of fastening onto a host cell and hijacking the cell for their replication. The replication of themselves in a cell is what produces other new viruses. Hence, reproduction in viruses is asexual. How viruses reproduce asexually is basically just them taking control of the cell of a living organism to generate more viruses. They have adopted a mechanism that enables them to produce new virions. These new viruses then leave in search of other living cells to infect and reproduce in. This is how they gradually hijack the whole cellular system of an organism. Thus, they frequently cause disease.",
+      "instructions": "Section I. Write the précis in 90–100 words, in your own words.",
+      "word_limit": 100,
+      "marks": 10,
+      "suggested_minutes": 15,
+      "important": true
+    },
+    {
+      "no": 2,
+      "writing_type": "comprehension",
+      "prompt": "Read the following passage and answer the questions given in not more than three sentences each. (2 × 10 = 20 marks)\n\n1. Why is the 'balancing act' mentioned in the beginning of the passage a difficult one?\n2. Can the concept of self-defence be considered archaic?\n3. What kind of force may be used by a person against a burglar who breaks into his house at night?\n4. Is pre-emptive action in self-defence permitted?\n5. Would you agree that manslaughter is a more serious charge than murder? Why / why not?\n6. Could self-defence include the defence of a group of people apart from, or in addition to, oneself?\n7. Is the law clear on the 'necessity' of killing a person to save others?\n8. Is belated self-defence permitted? Why / why not?\n9. Explain the term 'battered spouses'.\n10. What do you understand by 'the duty to retreat'?",
+      "passage": "Criminal law tries to strike a balance between the rights of those who feel their lives may be threatened, and the rights of those who are – or who may be mistakenly perceived as – a threat. A key component of this difficult balancing act is the doctrine of self-defence. Related issues include battered spouse syndrome, the duty to retreat, and police use of deadly force.\n\nSelf-defence has a long history in law. As the doctrine is traditionally defined, a person is legally allowed to use force – including deadly force – when he reasonably believes that he, or another person, is in imminent danger of death or serious bodily injury from an assailant. The person claiming the right to self-defense must not be the initial aggressor, and the amount of force used must not be excessive.\n\nThe doctrine of self-defence is usually based on what a person reasonably believes. This means that it's possible to act legally in self-defence even if you are mistaken about the threat, as long as your mistake is reasonable. If you kill another person because you honestly but unreasonably thought the person was trying to kill you, that's still criminal homicide, but your charge might be reduced from murder to manslaughter.\n\nThe doctrine of self-defence can be used in defence not only of yourself, but also of others. The law has long taken the position that you're never allowed to take another person's life on the ground of necessity. This means that even if killing one person will save another person's life – or 10 lives, or 100 lives – you can't do it. But if one person is actually trying to kill another person, you can kill the first person to save the second person's life.\n\nThe traditional definition of self-defence requires that the perceived threat be imminent. This means you can't act in self-defence prematurely, killing someone because you believe they're likely to attack you in the future. Nor can you act in self-defence belatedly, killing them after the attack is over and you're no longer in any immediate danger.",
+      "instructions": "Section II. Answer all ten questions, numbering each answer. Not more than three sentences each; 2 marks each.",
+      "marks": 20,
+      "suggested_minutes": 25,
+      "important": true
+    },
+    {
+      "no": 3,
+      "writing_type": "essay",
+      "prompt": "Write a short essay of around 150 words on: The effect of the pandemic on the judicial process.",
+      "instructions": "Section III. Choose any two of the three topics (questions 3, 4 and 5) and write a short essay of around 150 words on each. 15 marks each.",
+      "word_limit": 150,
+      "marks": 15,
+      "suggested_minutes": 17
+    },
+    {
+      "no": 4,
+      "writing_type": "essay",
+      "prompt": "Write a short essay of around 150 words on: Hybrid learning.",
+      "instructions": "Section III. Choose any two of the three topics (questions 3, 4 and 5) and write a short essay of around 150 words on each. 15 marks each.",
+      "word_limit": 150,
+      "marks": 15,
+      "suggested_minutes": 17
+    },
+    {
+      "no": 5,
+      "writing_type": "essay",
+      "prompt": "Write a short essay of around 150 words on: Trial by media.",
+      "instructions": "Section III. Choose any two of the three topics (questions 3, 4 and 5) and write a short essay of around 150 words on each. 15 marks each.",
+      "word_limit": 150,
+      "marks": 15,
+      "suggested_minutes": 17
+    }
+  ]
+}
