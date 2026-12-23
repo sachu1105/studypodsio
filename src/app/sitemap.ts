@@ -32,10 +32,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Syllabus and topic pages only while study notes are switched on (they redirect otherwise).
-  for (const exam of features.studyNotes ? exams : []) {
+  for (const exam of features.syllabus ? exams : []) {
     entries.push({ url: `${site}/exams/${exam.slug}`, changeFrequency: "weekly", priority: 0.9 });
   }
-  for (const t of features.studyNotes ? topics : []) {
+  for (const t of features.syllabus ? topics : []) {
     entries.push({
       url: `${site}/exams/${t.examSlug}/${t.topicSlug}`,
       lastModified: t.updatedAt,

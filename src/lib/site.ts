@@ -1,9 +1,14 @@
 /**
- * Features students can see. Topic notes and quick checks aren't ready yet (not enough content), so the
- * syllabus pages, their links and every mention of notes are hidden. The data and code stay; set this to
- * true (and redeploy) to bring them back.
+ * Features students can see.
+ *
+ * syllabus: the syllabus page and a page per topic, with that topic's previous year questions. A topic shows
+ * notes only when an admin has written some, so no topic page ever has an empty notes section.
+ *
+ * studyNotes: wording that promises notes for every topic (home page pitch, site description, share card).
+ * Off until most topics have notes. The data and code stay; set it to true (and redeploy) to bring it back.
  */
 export const features = {
+  syllabus: true,
   studyNotes: false,
 } as const;
 
@@ -23,7 +28,7 @@ export const siteConfig = {
 export const examHref = (slug: string = siteConfig.defaultExamSlug) => `/exams/${slug}`;
 
 export const mainNav: readonly { href: string; label: string }[] = [
-  ...(features.studyNotes ? [{ href: examHref(), label: "Syllabus" }] : []),
+  ...(features.syllabus ? [{ href: examHref(), label: "Syllabus" }] : []),
   { href: "/pyq", label: "Previous papers" },
   { href: "/current-affairs", label: "Current affairs" },
 ];

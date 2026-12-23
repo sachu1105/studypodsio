@@ -2,12 +2,12 @@ import { expect, test } from "@playwright/test";
 import { features } from "../src/lib/site";
 
 /**
- * While topic notes and quick checks are switched off (src/lib/site.ts), students never see them:
+ * While the syllabus pages are switched off (src/lib/site.ts), students never see them:
  * no nav entry, no links into the syllabus pages, no promises in the copy, and old links land on the papers.
  */
-test.skip(features.studyNotes, "Study notes are switched on");
+test.skip(features.syllabus, "The syllabus is switched on");
 
-test("study notes switched off: hidden everywhere, old links go to previous papers", async ({ page, request }) => {
+test("syllabus switched off: hidden everywhere, old links go to previous papers", async ({ page, request }) => {
   for (const path of ["/", "/pyq", "/pyq/analysis", "/current-affairs"]) {
     await page.goto(path);
     await expect(page.locator('a[href^="/exams"]'), `links into syllabus pages on ${path}`).toHaveCount(0);

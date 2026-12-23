@@ -82,7 +82,7 @@ review the design without setting anything up.
 | `NEXT_PUBLIC_SITE_URL`                 | public          | Canonical URL for metadata, sitemap, OG tags and auth redirects. No trailing slash.                                    |
 | `NEXT_PUBLIC_SUPABASE_URL`             | public          | Supabase project URL.                                                                                                  |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public          | `sb_publishable_...`. A legacy anon key also works.                                                                    |
-| `DATABASE_URL`                         | server          | App runtime. On Vercel use the **Transaction pooler** (port 6543).                                                     |
+| `DATABASE_URL`                         | server          | App runtime. On Vercel use the **Session pooler** (port 5432); the Transaction pooler (6543) can hang.                 |
 | `DATABASE_URL_DIRECT`                  | scripts         | Migrations and seed: **Session pooler** or direct connection (port 5432). Falls back to `DATABASE_URL`.                |
 | `SUPABASE_SECRET_KEY`                  | server          | `sb_secret_...`. Signs PDF upload and download URLs.                                                                   |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID`          | public          | `rzp_test_...` / `rzp_live_...`. Inlined at build time: **redeploy after changing it**. Payment mode (Off / Demo / Razorpay) is chosen in Admin → Payments. |
@@ -178,7 +178,7 @@ The full step-by-step runbook (PowerShell commands, checkpoints, troubleshooting
 [DEPLOY.md](DEPLOY.md). Summary:
 
 1. **Supabase project.** Create one in the Mumbai region (`ap-south-1`) to keep latency low for Kerala.
-   - From **Connect**, copy the Transaction pooler URL (6543) for `DATABASE_URL` and the Session
+   - From **Connect**, copy the Session pooler URL (5432) for `DATABASE_URL` and the Session
      pooler URL (5432) for `DATABASE_URL_DIRECT`.
    - From **Project Settings → API Keys**, copy the publishable and secret keys.
 2. **Migrate, then copy your content from your machine.** Don't run `db:seed` on the live database: it

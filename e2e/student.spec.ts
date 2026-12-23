@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { expectNoHorizontalScroll, signIn, uniqueEmail } from "./helpers";
 import { features } from "../src/lib/site";
 
-// Notes, quick checks and the syllabus pages: only while they're switched on (src/lib/site.ts).
-test.skip(!features.studyNotes, "Study notes are switched off");
+// The syllabus and topic pages: only while they are switched on (src/lib/site.ts).
+test.skip(!features.syllabus, "The syllabus is switched off");
 
 const EXAM = "/exams/kerala-hc-assistant";
 const TOPIC = `${EXAM}/indian-constitution-polity`;

@@ -66,7 +66,7 @@ or on github.com → **New repository** (private, no README) and then:
 
 ```powershell
 git remote add origin https://github.com/YOUR-USER/studypods.git
-git push -u origin master
+git push -u origin main
 ```
 
 ✅ **Checkpoint:** the repo page on github.com shows the code, and `.env.local` is **not** in it.
@@ -175,7 +175,7 @@ The person does this at <https://vercel.com>:
 | `NEXT_PUBLIC_SITE_URL`                 | For now `https://studypods.vercel.app` (the URL Vercel will give; fix it after the first deploy if different). No trailing slash. |
 | `NEXT_PUBLIC_SUPABASE_URL`             | `https://abcdxyz.supabase.co`                                                               |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_...`                                                                        |
-| `DATABASE_URL`                         | The **Transaction pooler** URL, port **6543**                                               |
+| `DATABASE_URL`                         | The **Session pooler** URL, port **5432** (not 6543: see Troubleshooting)                   |
 | `SUPABASE_SECRET_KEY`                  | `sb_secret_...`                                                                             |
 | `CRON_SECRET`                          | 64 random hex characters, generated with the command below                                  |
 | `AI_ENABLED`                           | `false`                                                                                     |
@@ -271,7 +271,7 @@ Details: README → "Payments (Razorpay)".
 
 ## Shipping updates later
 
-- **Code changes:** `git push` to `master`. Vercel builds and deploys automatically.
+- **Code changes:** `git push` to `main`. Vercel builds and deploys automatically.
 - **Database changes** (a new file appears in `drizzle/`): run Part 0.3's migrate command against the
   live database **before** pushing the code that needs it.
 - **Env var changes:** edit in Vercel, then **Redeploy** (always needed for `NEXT_PUBLIC_*`).
@@ -289,7 +289,7 @@ Details: README → "Payments (Razorpay)".
 | Google shows **"Access blocked: app has not completed verification"** or only some accounts can sign in | The consent screen is still in *Testing*. Publish it (Part 1, step 2).                                                       |
 | After Google, you land on `localhost:3000` or see "Sign-in didn't complete" | Supabase Site URL / Redirect URLs don't include the live URL (Part 4).                                                                     |
 | Login page says "Sign-in is not configured yet"                         | `NEXT_PUBLIC_SUPABASE_URL` / `..._PUBLISHABLE_KEY` missing in Vercel, or added after the build. Add them and **Redeploy**.                      |
-| Pages error with database messages; logs mention `prepared statement`   | `DATABASE_URL` in Vercel must be the **Transaction pooler, port 6543**.                                                                         |
+| Links do nothing, pages hang or show "Something went wrong"; Supabase shows queries stuck in `ClientRead` | `DATABASE_URL` points at the Transaction pooler (6543), which can hang when a page sends several queries at once. Use the **Session pooler, port 5432**, and redeploy. |
 | `password authentication failed`                                        | Wrong password, or special characters not URL-encoded in the connection string.                                                               |
 | `getaddrinfo ENOTFOUND db.xxxx.supabase.co` or a connect timeout from scripts | You used the Direct connection (IPv6). Use the **Session pooler (5432)** URL.                                                           |
 | `db:copy-content` says the live database already has an exam            | Content was already copied. Nothing to do. Don't force it.                                                                                     |

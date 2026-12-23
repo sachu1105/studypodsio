@@ -46,7 +46,7 @@ for (const theme of ["light", "dark"] as const) {
     });
 
     test("public pages", async ({ page }) => {
-      const syllabus = features.studyNotes ? [EXAM, await firstTopicPath(page)] : [];
+      const syllabus = features.syllabus ? [EXAM, await firstTopicPath(page)] : [];
       for (const path of ["/", ...syllabus, "/pyq", "/pyq/analysis", "/current-affairs", "/login", "/bundles"]) await audit(page, path);
 
       await page.goto("/bundles");

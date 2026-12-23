@@ -201,6 +201,8 @@ export type TopicPageData = {
   subtopics: { title: string; slug: string }[];
   files: { id: string; title: string; sizeBytes: number | null }[];
   questionCount: number;
+  /** How many of those questions come from previous papers. */
+  pyqCount: number;
   prev: { title: string; slug: string } | null;
   next: { title: string; slug: string } | null;
 };
@@ -244,14 +246,18 @@ export const getTopicPage = unstable_cache(
       );
     if (!row) return null;
 
-    const [files, [{ n, important }], ordered] = await Promise.all([
+    const [files, [{ n, important, pyq }], ordered] = await Promise.all([
       db
         .select({ id: s.topicFiles.id, title: s.topicFiles.title, sizeBytes: s.topicFiles.sizeBytes })
         .from(s.topicFiles)
         .where(eq(s.topicFiles.topicId, row.topicId))
         .orderBy(asc(s.topicFiles.createdAt)),
       db
-        .select({ n: count(), important: sql<number>`count(*) filter (where ${s.questions.isImportant})`.mapWith(Number) })
+        .select({
+          n: count(),
+          important: sql<number>`count(*) filter (where ${s.questions.isImportant})`.mapWith(Number),
+          pyq: sql<number>`count(*) filter (where ${s.questions.source} = 'pyq')`.mapWith(Number),
+        })
         .from(s.questions)
         .where(
           and(
@@ -297,11 +303,12 @@ export const getTopicPage = unstable_cache(
       subtopics: ordered.filter((t) => t.parentId === row.topicId).map(link),
       files,
       questionCount: Number(n),
+      pyqCount: Number(pyq),
       prev: idx > 0 ? link(reading[idx - 1]) : null,
       next: idx >= 0 && idx < reading.length - 1 ? link(reading[idx + 1]) : null,
     };
   },
-  ["topic-page"],
+  ["topic-page-v2"],
   cacheOpts,
 );
 

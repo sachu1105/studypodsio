@@ -17,9 +17,9 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "4mb" },
   },
   async redirects() {
-    // Syllabus and topic pages (notes, quick checks) are switched off until there's content for them.
+    // Syllabus and topic pages can be switched off (features.syllabus in src/lib/site.ts).
     // Temporary redirects, so search engines don't forget the pages for when they come back.
-    return features.studyNotes ? [] : [{ source: "/exams/:path*", destination: "/pyq", permanent: false }];
+    return features.syllabus ? [] : [{ source: "/exams/:path*", destination: "/pyq", permanent: false }];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

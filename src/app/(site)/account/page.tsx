@@ -116,7 +116,7 @@ export default async function AccountPage() {
               <li key={sub.id} className="rounded-2xl border bg-card p-4">
                 <p className="leading-snug font-medium">{sub.name}</p>
                 <div className="mt-3 space-y-3 text-sm">
-                  {features.studyNotes && (
+                  {features.syllabus && (
                     <div>
                       <p className="flex justify-between gap-2">
                         <span className="text-muted-foreground">Topics done</span>
@@ -161,7 +161,7 @@ export default async function AccountPage() {
               {progress.weak.map((t) => (
                 <li key={t.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                   <span className="min-w-0 flex-1">
-                    {features.studyNotes ? (
+                    {features.syllabus ? (
                       <Link
                         href={`/exams/${progress.examSlug}/${t.slug}`}
                         className="block font-medium hover:text-primary hover:underline"
@@ -176,7 +176,7 @@ export default async function AccountPage() {
                       correct)
                     </span>
                   </span>
-                  {features.studyNotes && (
+                  {features.syllabus && (
                     <Button asChild variant="soft" size="sm">
                       <Link href={`/exams/${progress.examSlug}/${t.slug}#practice`}>
                         Revise this topic
@@ -246,7 +246,7 @@ export default async function AccountPage() {
             </h2>
             {standalone.length === 0 && papers.length === 0 ? (
               <div className="rounded-xl border border-dashed p-8 text-center">
-                {features.studyNotes ? (
+                {features.syllabus ? (
                   <>
                     <p className="text-muted-foreground">
                       Practise the descriptive test: write, compare with a model answer, score

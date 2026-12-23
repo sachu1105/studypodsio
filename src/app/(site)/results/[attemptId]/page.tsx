@@ -206,7 +206,7 @@ export default async function ResultPage({
                       {t.correct}/{t.total} correct
                     </span>
                   </span>
-                  {features.studyNotes && t.published && (
+                  {features.syllabus && t.published && (
                     <Button asChild size="sm" variant="soft">
                       <Link href={`/exams/${attempt.examSlug}/${t.slug}#practice`}>Practise this topic</Link>
                     </Button>

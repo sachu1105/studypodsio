@@ -43,6 +43,7 @@ export default async function HomePage() {
   ]);
 
   const notes = features.studyNotes;
+  const syllabusOn = features.syllabus;
   const freePapers = papers.filter((p) => p.access === "free").length;
   const stats = (
     notes && exam
@@ -274,7 +275,7 @@ export default async function HomePage() {
               Know what&apos;s coming
             </h2>
           </div>
-          {notes && (
+          {syllabusOn && (
             <Link
               href={examHref(exam?.slug)}
               className="group inline-flex items-center gap-1.5 rounded-md font-medium text-primary hover:text-primary-hover"
@@ -313,7 +314,7 @@ export default async function HomePage() {
             </CardContent>
             <CardFooter className="bg-subtle/70 text-sm text-muted-foreground">
               <BellRing className="size-4 shrink-0 text-primary" aria-hidden="true" />
-              We update these the day the notification is out.
+              Always confirm dates on the official recruitment portal.
             </CardFooter>
           </Card>
 
@@ -328,7 +329,7 @@ export default async function HomePage() {
                   <CardDescription className="mt-0.5">
                     {exam.totals.subjects} {exam.totals.subjects === 1 ? "subject" : "subjects"} ·{" "}
                     {exam.totals.topics} {exam.totals.topics === 1 ? "topic" : "topics"}
-                    {notes &&
+                    {syllabusOn &&
                       exam.totals.questions > 0 &&
                       ` · ${exam.totals.questions} practice questions`}
                   </CardDescription>
@@ -342,7 +343,7 @@ export default async function HomePage() {
                         <span
                           className={cn(
                             "w-7 shrink-0 font-display text-xl font-medium text-muted-foreground tabular-nums",
-                            notes && "transition-colors group-hover:text-primary",
+                            syllabusOn && "transition-colors group-hover:text-primary",
                           )}
                           aria-hidden="true"
                         >
@@ -352,7 +353,7 @@ export default async function HomePage() {
                           <span
                             className={cn(
                               "block font-medium",
-                              notes && "transition-colors group-hover:text-primary",
+                              syllabusOn && "transition-colors group-hover:text-primary",
                             )}
                           >
                             {sub.name}
@@ -364,7 +365,7 @@ export default async function HomePage() {
                         <span className="hidden shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-muted-foreground tabular-nums sm:inline">
                           {sub.topics.length} {sub.topics.length === 1 ? "topic" : "topics"}
                         </span>
-                        {notes && (
+                        {syllabusOn && (
                           <ChevronRight
                             className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
                             aria-hidden="true"
@@ -374,7 +375,7 @@ export default async function HomePage() {
                     );
                     return (
                       <li key={sub.id}>
-                        {notes ? (
+                        {syllabusOn ? (
                           <Link
                             href={`${examHref(exam.slug)}#subject-${sub.id}`}
                             className="group flex items-center gap-4 rounded-lg px-2 py-3 transition-colors hover:bg-subtle sm:px-3"
@@ -395,11 +396,11 @@ export default async function HomePage() {
                   {notes ? "Notes and practice for every topic" : "From the official syllabus"}
                 </span>
                 <Link
-                  href={notes ? examHref(exam.slug) : "/pyq/analysis"}
+                  href={syllabusOn ? examHref(exam.slug) : "/pyq/analysis"}
                   className="group inline-flex items-center gap-1 rounded-md font-medium text-primary hover:text-primary-hover"
                 >
-                  {notes ? (
-                    "Start studying"
+                  {syllabusOn ? (
+                    "See the full syllabus"
                   ) : (
                     <>
                       <BarChart3 className="size-4" aria-hidden="true" /> Which topics come up most

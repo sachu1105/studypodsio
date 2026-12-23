@@ -10,7 +10,7 @@ type NavItem = { href: string; label: string; icon: typeof House };
 
 const items: NavItem[] = [
   { href: "/", label: "Home", icon: House },
-  ...(features.studyNotes ? [{ href: examHref(), label: "Syllabus", icon: BookOpenText }] : []),
+  ...(features.syllabus ? [{ href: examHref(), label: "Syllabus", icon: BookOpenText }] : []),
   { href: "/pyq", label: "Papers", icon: Timer },
   { href: "/current-affairs", label: "News", icon: Newspaper },
   { href: "/account", label: "Account", icon: CircleUser },

@@ -130,8 +130,8 @@ test("admin panel: access control, settings, import, PDFs, grants", async ({ pag
   await toastText(page, "PDF uploaded");
   await expect(page.getByText(`Constitution summary ${stamp}`)).toBeVisible();
 
-  // Students reach topic PDFs from the topic page, which only exists while study notes are switched on.
-  if (features.studyNotes) {
+  // Students reach topic PDFs from the topic page, which only exists while the syllabus is switched on.
+  if (features.syllabus) {
     await student.goto("/exams/kerala-hc-assistant/indian-constitution-polity");
     const dl = student.getByRole("link", { name: "Download" }).last();
     await expect(dl).toBeVisible();

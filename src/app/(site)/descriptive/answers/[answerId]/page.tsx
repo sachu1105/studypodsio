@@ -37,7 +37,7 @@ export default async function AnswerReviewPage({ params }: { params: Promise<{ a
     <div className="container-page py-8 sm:py-10">
       <Breadcrumbs
         items={
-          features.studyNotes
+          features.syllabus
             ? [
                 { label: "Syllabus", href: examHref() },
                 { label: q.typeTitle, href: `${examHref()}/${q.typeSlug}` },
@@ -87,7 +87,7 @@ export default async function AnswerReviewPage({ params }: { params: Promise<{ a
             </Link>
           </Button>
         )}
-        {features.studyNotes && (
+        {features.syllabus && (
           <Button asChild variant="outline">
             <Link href={`${examHref()}/${q.typeSlug}`}>
               More {q.typeTitle.toLowerCase()} questions <ArrowRight />

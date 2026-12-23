@@ -79,7 +79,8 @@ export function KeyDatesTimeline({ md, compact = false }: { md: string; compact?
               ) : (
                 <span
                   className={cn(
-                    "font-display font-medium whitespace-nowrap text-primary-soft-foreground tabular-nums",
+                    // Wraps rather than overflowing the card when an admin writes a long value.
+                    "min-w-0 font-display font-medium text-pretty break-words text-primary-soft-foreground tabular-nums",
                     compact ? "text-base" : "text-lg",
                   )}
                 >

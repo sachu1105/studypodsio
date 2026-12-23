@@ -460,7 +460,7 @@ export const getPyqAnalysis = unstable_cache(
         slug: t.slug,
         title: t.title,
         // Topic pages are switched off while study notes are (see features in lib/site).
-        href: features.studyNotes && t.isPublished ? `/exams/${examSlug}/${t.slug}` : null,
+        href: features.syllabus && t.isPublished ? `/exams/${examSlug}/${t.slug}` : null,
         subjectId: t.subjectId,
         isStaticGk: t.isStaticGk,
         counts,

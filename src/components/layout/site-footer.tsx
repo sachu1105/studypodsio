@@ -44,14 +44,14 @@ export async function SiteFooter() {
   const year = new Date().getFullYear();
 
   const study: FooterLink[] = [
-    ...(features.studyNotes ? [{ href: syllabusHref, label: "Syllabus & notes" }] : []),
+    ...(features.syllabus ? [{ href: syllabusHref, label: "Syllabus" }] : []),
     { href: "/pyq", label: "Previous papers" },
     { href: "/pyq/analysis", label: "Topic-wise analysis" },
     { href: "/current-affairs", label: "Current affairs" },
     { href: "/bundles", label: "Paper bundles" },
   ];
   // Subject links lead into the syllabus pages, so they only show while study notes are on.
-  const subjects: FooterLink[] = features.studyNotes
+  const subjects: FooterLink[] = features.syllabus
     ? (exam?.subjects ?? []).map((s) => ({
         href: `${syllabusHref}#subject-${s.id}`,
         label: s.name,

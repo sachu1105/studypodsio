@@ -35,7 +35,7 @@ const ANSWER =
   "Towards Timely Justice. Cases stay pending for years because there are too few judges, too many adjournments and slow records.";
 
 test("writing types are syllabus topics with their guides inline", async ({ page }) => {
-  test.skip(!features.studyNotes, "Study notes are switched off");
+  test.skip(!features.syllabus, "The syllabus is switched off");
   // The old descriptive hub now lands on the syllabus.
   await page.goto("/descriptive");
   await expect(page).toHaveURL(new RegExp(`${EXAM}#descriptive$`));
@@ -56,7 +56,7 @@ test("writing types are syllabus topics with their guides inline", async ({ page
 });
 
 test("write, autosave, survive offline, submit and self-score", async ({ page, context }) => {
-  test.skip(!features.studyNotes, "Study notes are switched off");
+  test.skip(!features.syllabus, "The syllabus is switched off");
   const email = uniqueEmail("desc");
   await signIn(page, email, `${EXAM}/precis`);
   await grantDescriptiveBundle(email);

@@ -22,7 +22,7 @@ export default async function WritePage({ params }: { params: Promise<{ question
   const user = await requireUser(`/descriptive/write/${questionId}`);
   const q = await getDescriptiveQuestion(questionId);
   if (!q) notFound();
-  const backHref = features.studyNotes ? `${examHref()}/${q.type.slug}` : "/pyq";
+  const backHref = features.syllabus ? `${examHref()}/${q.type.slug}` : "/pyq";
 
   if (!(await canWrite(q, user.id))) {
     return (

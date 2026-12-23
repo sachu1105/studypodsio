@@ -184,7 +184,7 @@ export default async function PyqPaperPage({ params }: Props) {
                         topic={{
                           title: q.topic.title,
                           href:
-                            features.studyNotes && q.topic.isPublished
+                            features.syllabus && q.topic.isPublished
                               ? `/exams/${paper.examSlug}/${q.topic.slug}`
                               : null,
                         }}
@@ -222,7 +222,7 @@ export default async function PyqPaperPage({ params }: Props) {
                 <li key={q.id} className="rounded-2xl border bg-card p-4 sm:p-5">
                   <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                     <span className="font-semibold text-foreground">Q{q.no ?? i + 1}</span>
-                    {features.studyNotes ? (
+                    {features.syllabus ? (
                       <Link href={`${examHref()}/${q.writingType.slug}`} className="hover:text-primary hover:underline">
                         {q.writingType.title}
                       </Link>

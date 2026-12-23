@@ -95,7 +95,7 @@ export default async function DescriptivePaperResult({ params }: { params: Promi
             <li key={q.id} id={`q-${q.id}`} className="scroll-mt-24">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-semibold">Question {q.no ?? i + 1}</span>
-                {features.studyNotes ? (
+                {features.syllabus ? (
                   <Link href={`${examHref()}/${q.typeSlug}`} className="text-muted-foreground hover:text-primary hover:underline">
                     {q.typeTitle}
                   </Link>

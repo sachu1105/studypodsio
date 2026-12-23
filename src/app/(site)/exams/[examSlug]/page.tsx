@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const exam = await getExamSyllabus(examSlug);
   if (!exam) return { title: "Exam not found" };
   const name = exam.slug === siteConfig.defaultExamSlug ? siteConfig.examSeoName : exam.name;
-  const title = `${name} Syllabus, Study Notes & Previous Papers`;
+  const title = `${name} Syllabus & Previous Year Questions`;
   return {
     title,
     description: exam.description.slice(0, 160),
@@ -40,7 +40,7 @@ export default async function ExamPage({ params }: Params) {
   if (!exam) notFound();
 
   const firstTopic = exam.subjects.find((x) => x.kind === "objective")?.topics[0];
-  // Progress ticks are for the objective topics (notes + quick check); descriptive topics are writing guides.
+  // Progress ticks are for the objective topics; descriptive topics are writing guides.
   const progressTopics = exam.subjects.filter((sub) => sub.kind === "objective").flatMap((sub) =>
     sub.topics.map((t) => ({ id: t.id, title: t.title, href: `/exams/${exam.slug}/${t.slug}` })),
   );
@@ -92,7 +92,7 @@ export default async function ExamPage({ params }: Params) {
               Syllabus
             </h2>
             <p className="text-sm text-muted-foreground">
-              Tap a topic for its study guide and a quick 5-question check.
+              Tap a topic to practise its previous year questions.
             </p>
           </div>
           {/* On phones the sidebar sits below the syllabus, so show "Continue" up here instead. */}

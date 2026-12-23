@@ -29,12 +29,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const data = await getTopicPage(examSlug, topicSlug);
   if (!data) return { title: "Topic not found" };
   const { sections } = splitSections(data.topic.contentMd);
-  const description = `${data.topic.title}: ${data.subject.name} notes${
-    data.questionCount ? ` and ${data.questionCount} practice questions` : ""
-  } for the ${data.exam.name} exam.${sections.length ? ` Covers ${sections.map((x) => x.title).slice(0, 4).join(", ")}.` : ""}`;
+  const withNotes = hasNotes(data.topic.contentMd);
+  const what = withNotes
+    ? `${data.subject.name} notes`
+    : data.questionCount
+      ? `${data.subject.name} ${questionsLabel(data).toLowerCase()}`
+      : `${data.subject.name} syllabus topic`;
+  const description = withNotes
+    ? `${data.topic.title}: ${what}${data.questionCount ? ` and ${data.questionCount} practice questions` : ""} for the ${data.exam.name} exam.${
+        sections.length ? ` Covers ${sections.map((x) => x.title).slice(0, 4).join(", ")}.` : ""
+      }`
+    : `${data.topic.title}: ${data.questionCount ? `${data.questionCount} ${questionsLabel(data).toLowerCase()}` : "a syllabus topic"} for the ${data.exam.name} exam, with answers and explanations.`;
   const url = `/exams/${data.exam.slug}/${data.topic.slug}`;
   return {
-    title: `${data.topic.title}: ${data.subject.name} notes for ${data.exam.slug === siteConfig.defaultExamSlug ? siteConfig.examSeoName : data.exam.name}`,
+    title: `${data.topic.title}: ${what} for ${data.exam.slug === siteConfig.defaultExamSlug ? siteConfig.examSeoName : data.exam.name}`,
     description: description.slice(0, 160),
     alternates: { canonical: url },
     openGraph: { type: "article", title: data.topic.title, description: description.slice(0, 200), url, images: [defaultOgImage] },
@@ -60,6 +68,10 @@ export default async function TopicPage({ params }: Params) {
   const path = `/exams/${exam.slug}/${topic.slug}`;
   const { sections } = splitSections(topic.contentMd);
   const minutes = readingMinutes(topic.contentMd);
+  // Notes are optional: a topic without them is just its questions, never an empty notes section.
+  const withNotes = hasNotes(topic.contentMd);
+  const practiceTitle = questionsLabel(data);
+  const shown = Math.min(QUICK_CHECK, questionCount);
 
   const [questions, progress] = user
     ? await Promise.all([
@@ -101,12 +113,17 @@ export default async function TopicPage({ params }: Params) {
           {topic.title}
         </h1>
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="size-4" aria-hidden="true" /> {minutes} min read
-          </span>
+          {withNotes && (
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="size-4" aria-hidden="true" /> {minutes} min read
+            </span>
+          )}
           {questionCount > 0 && (
             <span className="inline-flex items-center gap-1.5">
-              <ListChecks className="size-4" aria-hidden="true" /> {Math.min(QUICK_CHECK, questionCount)}-question quick check
+              <ListChecks className="size-4" aria-hidden="true" />{" "}
+              {practiceTitle === QUICK_CHECK_TITLE
+                ? `${shown}-question quick check`
+                : `${shown} previous year ${shown === 1 ? "question" : "questions"}`}
             </span>
           )}
           {files.length > 0 && (
@@ -158,9 +175,11 @@ export default async function TopicPage({ params }: Params) {
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
           <div className="min-w-0 space-y-12">
-            <section aria-label="Notes">
-              <Notes markdown={topic.contentMd} />
-            </section>
+            {withNotes && (
+              <section aria-label="Notes">
+                <Notes markdown={topic.contentMd} />
+              </section>
+            )}
 
             {files.length > 0 && (
               <section aria-labelledby="pdfs-heading" className="reading">
@@ -197,31 +216,34 @@ export default async function TopicPage({ params }: Params) {
               </section>
             )}
 
-            <section id="practice" aria-labelledby="practice-heading" className="reading scroll-mt-24">
-              <h2 id="practice-heading" className="mb-1 text-xl font-medium tracking-tight">
-                Quick check
-              </h2>
-              <p className="mb-5 text-[0.9375rem] text-muted-foreground">
-                {questionCount > QUICK_CHECK
-                  ? `${QUICK_CHECK} questions picked from this topic. Pick an answer to see if you're right, with an explanation. Reload for a new set.`
-                  : "Pick an answer to see if you're right, with an explanation."}
-              </p>
-              {user ? (
-                <Practice questions={questions} />
-              ) : (
-                <div className="flex flex-col items-start gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-[0.9375rem]">
-                    Sign in free to answer {Math.min(QUICK_CHECK, questionCount) || "the"} questions from this topic and track your
-                    progress.
-                  </p>
-                  <Button asChild className="shrink-0">
-                    <Link href={`/login?next=${encodeURIComponent(`${path}#practice`)}`}>
-                      <Lock /> Sign in to practise
-                    </Link>
-                  </Button>
-                </div>
-              )}
-            </section>
+            {questionCount > 0 && (
+              <section id="practice" aria-labelledby="practice-heading" className="reading scroll-mt-24">
+                <h2 id="practice-heading" className="mb-1 text-xl font-medium tracking-tight">
+                  {practiceTitle}
+                </h2>
+                <p className="mb-5 text-[0.9375rem] text-muted-foreground">
+                  {questionCount > QUICK_CHECK
+                    ? `${QUICK_CHECK} questions picked from ${
+                        practiceTitle === QUICK_CHECK_TITLE ? "this topic" : "previous papers on this topic"
+                      }. Pick an answer to see if you're right, with an explanation. Reload for a new set.`
+                    : "Pick an answer to see if you're right, with an explanation."}
+                </p>
+                {user ? (
+                  <Practice questions={questions} />
+                ) : (
+                  <div className="flex flex-col items-start gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-[0.9375rem]">
+                      Sign in free to answer {shown} {shown === 1 ? "question" : "questions"} from this topic and track your progress.
+                    </p>
+                    <Button asChild className="shrink-0">
+                      <Link href={`/login?next=${encodeURIComponent(`${path}#practice`)}`}>
+                        <Lock /> Sign in to practise
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+              </section>
+            )}
 
             {pyq && (
               <section id="in-papers" aria-labelledby="papers-heading" className="reading scroll-mt-24">
@@ -232,7 +254,9 @@ export default async function TopicPage({ params }: Params) {
                   <span className="min-w-0 flex-1 text-[0.9375rem]">
                     {pyq.years.length
                       ? `Asked in ${pyq.years.length} of ${pyq.papers} papers, ${fmtPct(pyq.avgPct)} of each paper on average.`
-                      : `Not asked in the last ${pyq.papers} papers.`}
+                      : pyq.papers === 1
+                        ? "Not asked in the last paper."
+                        : `Not asked in the last ${pyq.papers} papers.`}
                   </span>
                   <Button asChild variant="outline" size="sm">
                     <Link href="/pyq">
@@ -254,7 +278,7 @@ export default async function TopicPage({ params }: Params) {
               </section>
             )}
 
-            {user && (
+            {user && (withNotes || questionCount > 0) && (
               <div className="reading flex flex-col items-start gap-4 rounded-xl border bg-subtle p-5 sm:flex-row sm:items-center sm:justify-between">
                 <p className="font-medium">Finished this topic?</p>
                 <MarkComplete topicId={topic.id} initial={completed} />
@@ -278,14 +302,16 @@ export default async function TopicPage({ params }: Params) {
                         </a>
                       </li>
                     ))}
-                    <li>
-                      <a
-                        href="#practice"
-                        className="block rounded-lg px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                      >
-                        Quick check
-                      </a>
-                    </li>
+                    {questionCount > 0 && (
+                      <li>
+                        <a
+                          href="#practice"
+                          className="block rounded-lg px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                        >
+                          {practiceTitle}
+                        </a>
+                      </li>
+                    )}
                     {pyq && (
                       <li>
                         <a
@@ -316,9 +342,10 @@ function TopicJsonLd({ data }: { data: TopicPageData }) {
       data={{
         "@context": "https://schema.org",
         "@type": "LearningResource",
-        name: `${data.topic.title}: ${data.subject.name} notes`,
+        name: `${data.topic.title}: ${data.subject.name} ${hasNotes(data.topic.contentMd) ? "notes" : "questions"}`,
         url: `${site}/exams/${data.exam.slug}/${data.topic.slug}`,
-        learningResourceType: data.subject.kind === "descriptive" ? "Writing guide" : "Study notes",
+        learningResourceType:
+          data.subject.kind === "descriptive" ? "Writing guide" : hasNotes(data.topic.contentMd) ? "Study notes" : "Practice questions",
         educationalLevel: "Competitive exam",
         about: data.topic.title,
         teaches: data.topic.title,
@@ -338,6 +365,17 @@ function TopicJsonLd({ data }: { data: TopicPageData }) {
 
 /** Questions in a topic's quick check. */
 const QUICK_CHECK = 5;
+const QUICK_CHECK_TITLE = "Quick check";
+
+/** True when an admin has written notes for the topic. */
+function hasNotes(md: string | null | undefined) {
+  return Boolean(md?.trim());
+}
+
+/** "Previous year questions" when every question on the topic comes from a previous paper. */
+function questionsLabel(data: Pick<TopicPageData, "questionCount" | "pyqCount">) {
+  return data.questionCount > 0 && data.pyqCount === data.questionCount ? "Previous year questions" : QUICK_CHECK_TITLE;
+}
 
 /** Essay, Précis, Letter…: the writing guide inline, then questions to write. Public, like the old /descriptive pages. */
 function DescriptiveTopic({ data, writing }: { data: TopicPageData; writing: NonNullable<Awaited<ReturnType<typeof getWritingType>>> }) {
