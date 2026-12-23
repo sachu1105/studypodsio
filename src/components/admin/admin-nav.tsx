@@ -11,6 +11,7 @@ import {
   ExternalLink,
   FileQuestion,
   Flag,
+  Gauge,
   History,
   LayoutDashboard,
   Menu,
@@ -39,6 +40,7 @@ const main: NavItem[] = [
   { href: "/admin/current-affairs", label: "Current affairs", icon: Newspaper },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/activity", label: "Activity log", icon: Activity },
+  { href: "/admin/usage", label: "Usage", icon: Gauge },
 ];
 
 /** Less frequent: folded away under "More". */
