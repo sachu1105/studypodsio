@@ -20,14 +20,16 @@ function createDb(): DB {
   if (!url) {
     throw new Error("DATABASE_URL is not set. See .env.example.");
   }
+  // `next build` runs several workers at once, next to the live site's own connections.
+  const building = process.env.NEXT_PHASE === "phase-production-build";
   const client = postgres(url, {
     // Supabase's poolers don't support prepared statements in transaction mode; keep them off.
     prepare: false,
     // Production uses the session pooler (port 5432), where every client is a real connection and
     // the free plan allows about 15 in total. Many function instances start at once after an import
     // clears the page cache, so each instance keeps few connections and lets them go quickly.
-    max: process.env.NODE_ENV === "production" ? 2 : 3,
-    idle_timeout: 10,
+    max: building ? 1 : process.env.NODE_ENV === "production" ? 2 : 3,
+    idle_timeout: building ? 5 : 10,
   });
   return drizzle(client, { schema, casing: "snake_case" });
 }

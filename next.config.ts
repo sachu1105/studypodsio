@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // Bulk question imports send the file text to a server action.
     serverActions: { bodySizeLimit: "4mb" },
+    // Each build worker opens its own database connection, and the session pooler only has ~15
+    // slots shared with the live site: a few workers keep the build well inside that.
+    cpus: 2,
   },
   async redirects() {
     // Syllabus and topic pages can be switched off (features.syllabus in src/lib/site.ts).
