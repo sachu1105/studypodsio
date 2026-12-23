@@ -16,9 +16,9 @@ export default async function AdminSettingsPage() {
           <TextAreaField
             name="keyDatesMd"
             label="Key dates (Markdown)"
-            rows={6}
+            rows={14}
             defaultValue={settings?.keyDatesMd ?? ""}
-            hint="One per line, e.g. - **Last date to apply:** 15 January 2027"
+            hint="One per line, e.g. - **Last date to apply:** 26 December 2026. Write Awaited for dates not out yet. Lines above a line with only --- show on the home page; lines below it appear only under Full notification details."
             textareaClassName="font-mono text-sm"
           />
           <TextField

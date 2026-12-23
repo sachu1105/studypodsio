@@ -3,7 +3,7 @@ import { defaultOgImage, siteConfig } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, CalendarDays, Timer } from "lucide-react";
-import { KeyDatesTimeline } from "@/components/content/key-dates";
+import { KeyDatesTimeline, NotificationDetails } from "@/components/content/key-dates";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { OverallProgress, SyllabusProgressProvider } from "@/components/syllabus/progress";
 import { SyllabusTree } from "@/components/syllabus/syllabus-tree";
@@ -111,6 +111,7 @@ export default async function ExamPage({ params }: Params) {
             </CardHeader>
             <CardContent className="text-[0.9375rem]">
               <KeyDatesTimeline md={settings.keyDatesMd} compact />
+              <NotificationDetails md={settings.keyDatesMd} className="mt-5" />
             </CardContent>
           </Card>
           {exam.totals.papers > 0 && (

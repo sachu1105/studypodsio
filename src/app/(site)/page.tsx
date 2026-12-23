@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { CaHomeWidget } from "@/components/ca/home-widget";
 import { FeatureCards } from "@/components/home/feature-cards";
-import { KeyDatesTimeline, keyDatesAllPending } from "@/components/content/key-dates";
+import { KeyDatesTimeline, keyDatesAllPending, NotificationDetails } from "@/components/content/key-dates";
 import { OptionButton } from "@/components/practice/option-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -311,6 +311,7 @@ export default async function HomePage() {
             </CardHeader>
             <CardContent className="flex-1 pt-3 pb-7 text-[0.9375rem]">
               <KeyDatesTimeline md={settings.keyDatesMd} />
+              <NotificationDetails md={settings.keyDatesMd} className="mt-6" />
             </CardContent>
             <CardFooter className="bg-subtle/70 text-sm text-muted-foreground">
               <BellRing className="size-4 shrink-0 text-primary" aria-hidden="true" />

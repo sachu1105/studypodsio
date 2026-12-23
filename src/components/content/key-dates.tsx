@@ -1,9 +1,24 @@
+import { FileText } from "lucide-react";
 import { MarkdownContent } from "@/components/content/markdown";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 type KeyDate = { label: string; value: string; pending: boolean };
 
 const PENDING = /^(to be announced|tba|tbd|not announced|awaited|soon)\.?$/i;
+
+/**
+ * The key dates field has two parts, split by a line that is just "---": the lines above it are the short
+ * timeline on the home and exam pages; the lines below are extra notification details (fee, pay, vacancies…)
+ * shown, together with the short list, in the "Full notification details" dialog. No "---" means no details.
+ */
+export function splitKeyDates(md: string): { summary: string; details: string } {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const at = lines.findIndex((l) => /^\s*-{3,}\s*$/.test(l));
+  if (at === -1) return { summary: md, details: "" };
+  return { summary: lines.slice(0, at).join("\n").trim(), details: lines.slice(at + 1).join("\n").trim() };
+}
 
 /**
  * Admins write key dates as a Markdown list: "- **Label:** value". When every line has that shape we draw
@@ -27,7 +42,8 @@ export function parseKeyDates(md: string): KeyDate[] | null {
   return items;
 }
 
-export function KeyDatesTimeline({ md, compact = false }: { md: string; compact?: boolean }) {
+export function KeyDatesTimeline({ md: full, compact = false }: { md: string; compact?: boolean }) {
+  const md = splitKeyDates(full).summary;
   if (!md.trim()) {
     return <p className="text-muted-foreground">Dates will be posted here once announced.</p>;
   }
@@ -96,7 +112,47 @@ export function KeyDatesTimeline({ md, compact = false }: { md: string; compact?
 }
 
 /** True when nothing in the key dates has been announced yet: drives the "Awaiting notification" chip. */
-export function keyDatesAllPending(md: string) {
+export function keyDatesAllPending(full: string) {
+  const md = splitKeyDates(full).summary;
   const items = parseKeyDates(md);
   return !md.trim() || (items !== null && items.every((i) => i.pending));
+}
+
+/**
+ * "Full notification details" button and dialog: the short key dates plus the details below "---".
+ * Renders nothing when the admin hasn't written any details.
+ */
+export function NotificationDetails({ md, className }: { md: string; className?: string }) {
+  const { summary, details } = splitKeyDates(md);
+  if (!details) return null;
+  const all = [summary, details].filter(Boolean).join("\n");
+  const items = parseKeyDates(all);
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" className={className}>
+          <FileText /> Full notification details
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogTitle>Notification details</DialogTitle>
+        <DialogDescription>From the official notification. Always confirm on the recruitment portal.</DialogDescription>
+        {items ? (
+          <dl className="divide-y rounded-xl border text-[0.9375rem]">
+            {items.map((item, i) => (
+              <div key={`${item.label}-${i}`} className="grid gap-x-4 gap-y-0.5 px-4 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                <dt className="text-muted-foreground">{item.label}</dt>
+                <dd className={cn("min-w-0 font-medium break-words", item.pending && "text-muted-foreground")}>
+                  <MarkdownContent className="[&_p]:my-0">{item.value}</MarkdownContent>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <MarkdownContent>{all}</MarkdownContent>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
 }
