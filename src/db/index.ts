@@ -21,10 +21,13 @@ function createDb(): DB {
     throw new Error("DATABASE_URL is not set. See .env.example.");
   }
   const client = postgres(url, {
-    // Supabase's transaction pooler (port 6543) does not support prepared statements.
+    // Supabase's poolers don't support prepared statements in transaction mode; keep them off.
     prepare: false,
-    max: process.env.NODE_ENV === "production" ? 5 : 3,
-    idle_timeout: 20,
+    // Production uses the session pooler (port 5432), where every client is a real connection and
+    // the free plan allows about 15 in total. Many function instances start at once after an import
+    // clears the page cache, so each instance keeps few connections and lets them go quickly.
+    max: process.env.NODE_ENV === "production" ? 2 : 3,
+    idle_timeout: 10,
   });
   return drizzle(client, { schema, casing: "snake_case" });
 }
