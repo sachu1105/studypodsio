@@ -14,6 +14,7 @@ import { MESH_CHIP, PremiumMesh } from "@/components/bundles/premium-backdrop";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { bundleScope, FREE_ANSWER_PREVIEW, type PaperSummary, type PaperYear } from "@/lib/pyq";
+import { paperHref } from "@/lib/pyq-href";
 import { cn, fmtNum } from "@/lib/utils";
 
 export function PaperCard({ paper, owned }: { paper: PaperSummary; owned?: boolean }) {
@@ -90,13 +91,13 @@ export function PaperCard({ paper, owned }: { paper: PaperSummary; owned?: boole
         )}
         <div className="flex gap-2">
           <Button asChild variant="outline" className="flex-1">
-            <Link href={`/pyq/${paper.id}`}>
+            <Link href={paperHref(paper)}>
               <Eye /> {objective ? "View questions" : "View paper"}
             </Link>
           </Button>
           {objective && (
             <Button asChild variant="outline" className="flex-1">
-              <Link href={`/pyq/${paper.id}/analysis`}>
+              <Link href={`${paperHref(paper)}/analysis`}>
                 <BarChart3 /> Analysis
               </Link>
             </Button>
@@ -326,7 +327,7 @@ function PackPaper({ paper, owned }: { paper: PaperSummary; owned: boolean }) {
           variant="ghost"
           className={cn("rounded-full text-white hover:bg-white/15 hover:text-white", MESH_CHIP)}
         >
-          <Link href={`/pyq/${paper.id}`}>
+          <Link href={paperHref(paper)}>
             <Eye /> {objective ? "View questions" : "View paper"}
           </Link>
         </Button>
@@ -337,7 +338,7 @@ function PackPaper({ paper, owned }: { paper: PaperSummary; owned: boolean }) {
             variant="ghost"
             className="rounded-full text-white/85 hover:bg-white/10 hover:text-white"
           >
-            <Link href={`/pyq/${paper.id}/analysis`}>
+            <Link href={`${paperHref(paper)}/analysis`}>
               <BarChart3 /> Analysis
             </Link>
           </Button>

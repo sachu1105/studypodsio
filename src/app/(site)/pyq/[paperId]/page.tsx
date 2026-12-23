@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { BarChart3, Clock, Lock, PenLine, PlayCircle } from "lucide-react";
-import { z } from "zod";
 import { MarkdownContent } from "@/components/content/markdown";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import {
@@ -22,25 +21,30 @@ import {
   getPaperAnswers,
   getPaperModelAnswers,
   getPyqPaper,
+  resolvePaperParam,
   type PaperDetail,
 } from "@/lib/pyq";
+import { paperHref } from "@/lib/pyq-href";
 import { fmtNum } from "@/lib/utils";
 import { examHref, features } from "@/lib/site";
 
+/** paperId: the paper's slug (2022-objective); an id from an older link redirects to the slug. */
 type Props = { params: Promise<{ paperId: string }> };
 
-async function load(paperId: string) {
-  if (!z.uuid().safeParse(paperId).success) return null;
-  return getPyqPaper(paperId);
+async function load(param: string) {
+  const ref = await resolvePaperParam(param);
+  if (!ref) return null;
+  const paper = await getPyqPaper(ref.id);
+  return paper && { paper, legacyId: ref.legacyId };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const paper = await load((await params).paperId);
+  const paper = (await load((await params).paperId))?.paper;
   if (!paper) return {};
   return {
     title: `Kerala High Court Assistant ${paper.year} ${paper.type === "objective" ? "Objective" : "Descriptive"} Question Paper${paper.access === "free" ? " with Answers" : ""}`,
     description: `All ${paper.questionCount} questions of the Kerala High Court Assistant ${paper.year} ${paper.type} paper${paper.access === "free" ? ", with answers and explanations" : ""}.`,
-    alternates: { canonical: `/pyq/${paper.id}` },
+    alternates: { canonical: paperHref(paper) },
   };
 }
 
@@ -64,8 +68,10 @@ function groupBySubject(paper: PaperDetail) {
 }
 
 export default async function PyqPaperPage({ params }: Props) {
-  const paper = await load((await params).paperId);
-  if (!paper) notFound();
+  const found = await load((await params).paperId);
+  if (!found) notFound();
+  if (found.legacyId) permanentRedirect(paperHref(found.paper));
+  const { paper } = found;
   const user = await getUser();
   const canSee = await canSeePaperAnswers(paper, user?.id ?? null);
   const objective = paper.type === "objective";
@@ -138,7 +144,7 @@ export default async function PyqPaperPage({ params }: Props) {
           )}
           {objective && (
             <Button asChild size="sm" variant="ghost">
-              <Link href={`/pyq/${paper.id}/analysis`}>
+              <Link href={`${paperHref(paper)}/analysis`}>
                 <BarChart3 /> Analysis
               </Link>
             </Button>

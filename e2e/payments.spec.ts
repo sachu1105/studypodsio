@@ -23,8 +23,8 @@ const BUNDLE = "Previous Year Questions Pack (sample)";
 
 /** The newest published paper in the sample bundle (the seed puts the 2024 descriptive paper there). */
 async function paidPaper() {
-  const [row] = await sql<{ id: string; year: number; bundle_id: string }[]>`
-    select p.id, p.year, b.id as bundle_id
+  const [row] = await sql<{ id: string; year: number; type: "objective" | "descriptive"; bundle_id: string }[]>`
+    select p.id, p.year, p.paper_type as type, b.id as bundle_id
     from public.pyq_papers p join public.bundles b on b.id = p.bundle_id
     where b.title = ${BUNDLE} and p.access = 'bundle' and p.is_published
     order by p.year desc limit 1`;
@@ -61,7 +61,7 @@ test("bundle page, webhook signature, idempotent unlock and refund", async ({ pa
   await expect(unlock).toHaveText(/Unlock.* for ₹/);
   await unlock.click();
   await expect(page.getByRole("heading", { level: 1, name: BUNDLE })).toBeVisible();
-  await expect(page.locator(`a[href="/pyq/${paper.id}"]`)).toBeVisible();
+  await expect(page.locator(`a[href="/pyq/${paper.year}-${paper.type}"]`)).toBeVisible();
   await expectNoHorizontalScroll(page);
 
   // Bundles listing.

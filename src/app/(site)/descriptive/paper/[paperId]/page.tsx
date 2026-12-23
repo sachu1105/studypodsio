@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { getUser } from "@/lib/auth";
 import { getPaperTest } from "@/lib/descriptive";
 import { canSeePaperAnswers, getPyqPaper } from "@/lib/pyq";
+import { paperHref } from "@/lib/pyq-href";
 import { finaliseExpiredAttempts } from "@/lib/tests";
 import { fmtNum } from "@/lib/utils";
 
@@ -47,7 +48,7 @@ export default async function DescriptivePaperIntro({ params }: Params) {
       <Breadcrumbs
         items={[
           { label: "Previous year papers", href: "/pyq" },
-          { label: `${paper.year} paper`, href: `/pyq/${paper.id}` },
+          { label: `${paper.year} paper`, href: paperHref(paper) },
           { label: "Timed" },
         ]}
       />

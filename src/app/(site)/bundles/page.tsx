@@ -8,6 +8,7 @@ import { getActiveBundles } from "@/lib/bundles";
 export const metadata: Metadata = {
   title: "Paper bundles",
   description: "Previous year paper bundles for Kerala High Court Assistant preparation. One-time price, unlimited attempts.",
+  alternates: { canonical: "/bundles" },
 };
 export const revalidate = 300;
 

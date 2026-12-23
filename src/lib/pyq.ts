@@ -2,8 +2,10 @@ import "server-only";
 
 import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
+import { z } from "zod";
 import { getDb, isDbConfigured, schema as s } from "@/db";
 import { CONTENT_TAG } from "@/lib/content";
+import { parsePaperSlug } from "@/lib/pyq-href";
 import { features, siteConfig } from "@/lib/site";
 import { userHasBundle } from "@/lib/tests";
 
@@ -171,6 +173,19 @@ export const getPyqPapers = unstable_cache(
   ["pyq-papers-v2"],
   cacheOpts,
 );
+
+/**
+ * The paper a /pyq/[paper] address names: its slug (2022-objective) or, from links made before slugs, its id.
+ * legacyId: the caller should redirect to the slug address. A slug matches within the default exam first.
+ */
+export async function resolvePaperParam(param: string): Promise<{ id: string; legacyId: boolean } | null> {
+  if (z.uuid().safeParse(param).success) return { id: param, legacyId: true };
+  const ref = parsePaperSlug(param);
+  if (!ref) return null;
+  const matches = (await getPyqPapers()).filter((p) => p.year === ref.year && p.type === ref.type);
+  const paper = matches.find((p) => p.examSlug === siteConfig.defaultExamSlug) ?? matches[0];
+  return paper ? { id: paper.id, legacyId: false } : null;
+}
 
 export type PaperYear = {
   year: number;

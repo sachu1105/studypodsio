@@ -4,6 +4,7 @@ import { ArrowLeft, Bookmark, CalendarClock, CalendarDays, Clock, Layers, Newspa
 import { z } from "zod";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { CategoryChips } from "@/components/ca/category-chips";
+import { JsonLd } from "@/components/seo/json-ld";
 import { EditionSection, EditionStatusCard } from "@/components/ca/edition";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ import {
   todayIST,
 } from "@/lib/ca/constants";
 import { getCaCategoriesWithNews, getCaFeed, getPublishedDigests, getRecentEditions } from "@/lib/ca/queries";
+import { publicEnv } from "@/lib/env";
 import { defaultOgImage, siteConfig } from "@/lib/site";
 
 const paramsSchema = z.object({
@@ -31,14 +33,19 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const p = paramsSchema.parse(await searchParams);
-  const topic = p.category ? `${CA_CATEGORY_LABELS[p.category]} current affairs` : "Current affairs";
-  const description = `Daily ${p.category ? CA_CATEGORY_LABELS[p.category].toLowerCase() + " " : ""}current affairs for the Kerala High Court Assistant exam: a new edition every weekday at 12 noon, each story in a few lines with its source, and a weekly digest.`;
+  // Names the exam: "Current affairs" alone matches nothing anyone searches for.
+  const title = p.category
+    ? `${CA_CATEGORY_LABELS[p.category]} Current Affairs for ${siteConfig.examSeoName}`
+    : `Daily Current Affairs for ${siteConfig.examSeoName}`;
+  // "Kerala" stays a proper noun; other labels read as plain words mid-sentence.
+  const label = p.category ? (p.category === "kerala" ? "Kerala" : CA_CATEGORY_LABELS[p.category].toLowerCase()) : null;
+  const description = `Daily ${label ? label + " " : ""}current affairs for the Kerala High Court Assistant exam: a new edition every weekday at 12 noon, each story in a few lines with its source, and a weekly digest.`;
   return {
-    title: topic,
+    title,
     description,
     alternates: { canonical: p.category ? `/current-affairs?category=${p.category}` : "/current-affairs" },
     robots: p.q || p.before ? { index: false, follow: true } : undefined,
-    openGraph: { title: `${topic} · ${siteConfig.name}`, description, images: [defaultOgImage] },
+    openGraph: { title: `${title} · ${siteConfig.name}`, description, images: [defaultOgImage] },
   };
 }
 
@@ -66,6 +73,7 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
 
   return (
     <BookmarksProvider>
+      {!filtered && !p.before && <CurrentAffairsJsonLd updated={latest?.publishedAt ?? null} />}
       <div className="container-page py-8 sm:py-12">
         <header className="max-w-3xl">
           <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm text-muted-foreground">
@@ -257,5 +265,36 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
         </div>
       </div>
     </BookmarksProvider>
+  );
+}
+
+/** The feed as a regularly updated collection page, with its place in the site. */
+function CurrentAffairsJsonLd({ updated }: { updated: string | null }) {
+  const site = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const url = `${site}/current-affairs`;
+  return (
+    <JsonLd
+      data={[
+        {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: `Daily Current Affairs for ${siteConfig.examSeoName}`,
+          description: `Exam-relevant news for the ${siteConfig.examSeoName} exam: a new edition every weekday, each story in a few lines with its source.`,
+          url,
+          inLanguage: "en-IN",
+          isAccessibleForFree: true,
+          ...(updated ? { dateModified: updated } : {}),
+          isPartOf: { "@type": "WebSite", name: siteConfig.name, url: `${site}/` },
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: siteConfig.name, item: `${site}/` },
+            { "@type": "ListItem", position: 2, name: "Current affairs", item: url },
+          ],
+        },
+      ]}
+    />
   );
 }

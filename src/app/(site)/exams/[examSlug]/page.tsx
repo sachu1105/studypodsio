@@ -10,6 +10,7 @@ import { SyllabusTree } from "@/components/syllabus/syllabus-tree";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getActiveExams, getExamSyllabus, getSiteSettings } from "@/lib/content";
+import { clipText } from "@/lib/utils";
 
 export const revalidate = 3600;
 
@@ -28,9 +29,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const title = `${name} Syllabus & Previous Year Questions`;
   return {
     title,
-    description: exam.description.slice(0, 160),
+    description: clipText(exam.description, 160),
     alternates: { canonical: `/exams/${exam.slug}` },
-    openGraph: { title, description: exam.description.slice(0, 200), url: `/exams/${exam.slug}`, images: [defaultOgImage] },
+    openGraph: { title, description: clipText(exam.description, 200), url: `/exams/${exam.slug}`, images: [defaultOgImage] },
   };
 }
 

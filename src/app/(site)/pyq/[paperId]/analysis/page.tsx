@@ -1,34 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Eye, PlayCircle } from "lucide-react";
-import { z } from "zod";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { StaticVsCurrent, SubjectShareTable, TopTopics } from "@/components/pyq/analysis-parts";
 import { HeatLegend } from "@/components/pyq/heatmap";
 import { Button } from "@/components/ui/button";
 import { heatClass } from "@/lib/heat";
-import { getPyqAnalysis, getPyqPaper } from "@/lib/pyq";
+import { getPyqAnalysis, getPyqPaper, resolvePaperParam } from "@/lib/pyq";
+import { paperHref } from "@/lib/pyq-href";
 import { cn, fmtNum } from "@/lib/utils";
 
 type Props = { params: Promise<{ paperId: string }> };
 
-async function load(paperId: string) {
-  if (!z.uuid().safeParse(paperId).success) return null;
-  const paper = await getPyqPaper(paperId);
+/** paperId: the paper's slug (2022-objective); an id from an older link redirects to the slug. */
+async function load(param: string) {
+  const ref = await resolvePaperParam(param);
+  if (!ref) return null;
+  const paper = await getPyqPaper(ref.id);
   if (!paper || paper.type !== "objective") return null;
-  return paper;
+  return { paper, legacyId: ref.legacyId };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const paper = await load((await params).paperId);
+  const paper = (await load((await params).paperId))?.paper;
   if (!paper) return {};
-  return { title: `${paper.year} paper analysis`, description: `Topic-wise breakdown of the ${paper.title}.` };
+  return {
+    title: `Kerala High Court Assistant ${paper.year} Question Paper Analysis: Topic-wise`,
+    description: `Topic-wise analysis of the Kerala High Court Assistant ${paper.year} objective paper: which subjects and topics were asked, how many questions each, and how hard.`,
+    alternates: { canonical: `${paperHref(paper)}/analysis` },
+  };
 }
 
 export default async function PaperAnalysisPage({ params }: Props) {
-  const paper = await load((await params).paperId);
-  if (!paper) notFound();
+  const found = await load((await params).paperId);
+  if (!found) notFound();
+  if (found.legacyId) permanentRedirect(`${paperHref(found.paper)}/analysis`);
+  const { paper } = found;
   const analysis = await getPyqAnalysis(paper.examSlug, paper.id);
   const outdated = paper.questions.filter((q) => q.isOutdated).length;
   const diff = { easy: 0, medium: 0, hard: 0 };
@@ -41,7 +49,7 @@ export default async function PaperAnalysisPage({ params }: Props) {
       <Breadcrumbs
         items={[
           { label: "Previous year papers", href: "/pyq" },
-          { label: `${year} objective`, href: `/pyq/${paper.id}` },
+          { label: `${year} objective`, href: paperHref(paper) },
           { label: "Analysis" },
         ]}
       />
@@ -60,7 +68,7 @@ export default async function PaperAnalysisPage({ params }: Props) {
           </Button>
         )}
         <Button asChild size="sm" variant="outline">
-          <Link href={`/pyq/${paper.id}`}>
+          <Link href={paperHref(paper)}>
             <Eye /> View questions
           </Link>
         </Button>

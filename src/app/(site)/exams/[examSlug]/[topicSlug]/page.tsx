@@ -21,6 +21,7 @@ import { publicEnv } from "@/lib/env";
 import { readingMinutes, splitSections } from "@/lib/markdown";
 import { getPracticeQuestions } from "@/lib/practice";
 import { getTopicPyqSummary } from "@/lib/pyq";
+import { clipText } from "@/lib/utils";
 
 type Params = { params: Promise<{ examSlug: string; topicSlug: string }> };
 
@@ -43,9 +44,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const url = `/exams/${data.exam.slug}/${data.topic.slug}`;
   return {
     title: `${data.topic.title}: ${what} for ${data.exam.slug === siteConfig.defaultExamSlug ? siteConfig.examSeoName : data.exam.name}`,
-    description: description.slice(0, 160),
+    description: clipText(description, 160),
     alternates: { canonical: url },
-    openGraph: { type: "article", title: data.topic.title, description: description.slice(0, 200), url, images: [defaultOgImage] },
+    openGraph: { type: "article", title: data.topic.title, description: clipText(description, 200), url, images: [defaultOgImage] },
   };
 }
 

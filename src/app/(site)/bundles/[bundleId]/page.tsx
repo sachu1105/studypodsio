@@ -25,6 +25,7 @@ import { getUser } from "@/lib/auth";
 import { getBundlePage, type BundlePageData, type BundlePaper } from "@/lib/bundles";
 import { activeCheckout } from "@/lib/payments";
 import { FREE_ANSWER_PREVIEW } from "@/lib/pyq";
+import { paperHref } from "@/lib/pyq-href";
 import { fmtNum } from "@/lib/utils";
 import { userHasBundle } from "@/lib/tests";
 
@@ -43,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: bundle.title,
     description: bundle.description || `${bundle.papers.length} previous year papers for ${bundle.examTitle}.`,
+    alternates: { canonical: `/bundles/${bundle.id}` },
   };
 }
 
@@ -163,7 +165,7 @@ export default async function BundlePage({ params }: Props) {
                 {bundle.freePapers.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-4">
                     <span className="flex flex-wrap items-center gap-2">
-                      <Link href={`/pyq/${p.id}`} className="font-medium hover:text-primary hover:underline">
+                      <Link href={paperHref(p)} className="font-medium hover:text-primary hover:underline">
                         {p.year} {p.type === "objective" ? "objective" : "descriptive"} paper
                       </Link>
                       <Badge variant="success">Free</Badge>
@@ -222,7 +224,7 @@ function IncludedPaper({ paper, owned }: { paper: BundlePaper; owned: boolean })
     <li className="rounded-2xl border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href={`/pyq/${paper.id}`} className="font-medium hover:text-primary hover:underline">
+          <Link href={paperHref(paper)} className="font-medium hover:text-primary hover:underline">
             {paperName(paper)}
           </Link>
           <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -242,7 +244,7 @@ function IncludedPaper({ paper, owned }: { paper: BundlePaper; owned: boolean })
           </p>
         </div>
         <Button asChild size="sm" variant="outline">
-          <Link href={`/pyq/${paper.id}`}>
+          <Link href={paperHref(paper)}>
             <Eye /> {owned || !objective ? "Open paper" : `See ${FREE_ANSWER_PREVIEW} free answers`}
           </Link>
         </Button>

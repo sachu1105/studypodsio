@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const digest = await load((await params).slug);
   if (!digest) return { title: "Weekly digest not found" };
   const range = formatWeekRange(digest.weekStart, digest.weekEnd);
-  const title = `Current affairs: ${range}`;
+  const title = `Current Affairs ${range}: ${siteConfig.examSeoName}`;
   const description = `${digest.items.length} current affairs stories from ${range} for the Kerala High Court Assistant exam, grouped by topic.`;
   return {
     title,

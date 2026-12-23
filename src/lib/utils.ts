@@ -38,3 +38,17 @@ export function countWords(text: string) {
 export function fmtNum(n: number) {
   return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
 }
+
+/**
+ * Shortens text to at most `max` characters for a meta description: ends on a whole word with "…", never
+ * mid-word. Prefers ending at a sentence when one finishes in the last third.
+ */
+export function clipText(text: string, max: number) {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const head = t.slice(0, max - 1);
+  const sentence = head.lastIndexOf(". ");
+  if (sentence >= max * 0.66) return head.slice(0, sentence + 1);
+  const space = head.lastIndexOf(" ");
+  return `${(space > 0 ? head.slice(0, space) : head).replace(/[\s,;:–-]+$/, "")}…`;
+}

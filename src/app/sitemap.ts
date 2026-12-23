@@ -3,6 +3,7 @@ import { getActiveBundles } from "@/lib/bundles";
 import { getCaSitemapEntries } from "@/lib/ca/queries";
 import { getActiveExams, getAllTopicPaths } from "@/lib/content";
 import { getPyqPapers } from "@/lib/pyq";
+import { paperHref } from "@/lib/pyq-href";
 import { isDbConfigured } from "@/db";
 import { publicEnv } from "@/lib/env";
 import { features } from "@/lib/site";
@@ -27,8 +28,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entries.push({ url: `${site}/pyq/analysis`, changeFrequency: "monthly", priority: 0.7 });
   }
   for (const p of papers) {
-    entries.push({ url: `${site}/pyq/${p.id}`, changeFrequency: "yearly", priority: 0.6 });
-    if (p.type === "objective") entries.push({ url: `${site}/pyq/${p.id}/analysis`, changeFrequency: "yearly", priority: 0.5 });
+    entries.push({ url: `${site}${paperHref(p)}`, changeFrequency: "yearly", priority: 0.6 });
+    if (p.type === "objective") entries.push({ url: `${site}${paperHref(p)}/analysis`, changeFrequency: "yearly", priority: 0.5 });
   }
 
   // Syllabus and topic pages only while study notes are switched on (they redirect otherwise).
