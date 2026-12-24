@@ -3,8 +3,9 @@
 - `studypods-icon-source.png`: the SP app icon as the designer supplied it.
 - `studypods-icon-1024.png`: the cleaned master (crisp edges, transparent corners).
 
-The SP icon is used only as the app and browser icon. Everywhere else the site uses the StudyPods wordmark
-(`src/components/layout/logo.tsx`).
+The SP icon is the app and browser icon, and it sits in front of the StudyPods wordmark in the site header
+(`<Logo withMark />` in `src/components/layout/logo.tsx`). Everywhere else (footer, login, admin, share image)
+shows the wordmark alone.
 
 Generated from the source (kept in sync by hand if the icon changes):
 
