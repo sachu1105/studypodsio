@@ -14,6 +14,7 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   const entries: MetadataRoute.Sitemap = [{ url: `${site}/`, changeFrequency: "weekly", priority: 1 }];
+  entries.push({ url: `${site}/kerala-high-court-assistant`, changeFrequency: "weekly", priority: 0.9 });
   entries.push({ url: `${site}/feedback`, changeFrequency: "yearly", priority: 0.3 });
   if (!isDbConfigured) return entries;
 

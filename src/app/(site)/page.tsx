@@ -315,7 +315,15 @@ export default async function HomePage() {
             </CardContent>
             <CardFooter className="bg-subtle/70 text-sm text-muted-foreground">
               <BellRing className="size-4 shrink-0 text-primary" aria-hidden="true" />
-              Always confirm dates on the official recruitment portal.
+              <span>
+                Always confirm dates on the official recruitment portal.{" "}
+                <Link
+                  href="/kerala-high-court-assistant"
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Eligibility, pattern and how to apply
+                </Link>
+              </span>
             </CardFooter>
           </Card>
 

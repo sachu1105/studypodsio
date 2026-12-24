@@ -113,6 +113,12 @@ export default async function ExamPage({ params }: Params) {
             <CardContent className="text-[0.9375rem]">
               <KeyDatesTimeline md={settings.keyDatesMd} compact />
               <NotificationDetails md={settings.keyDatesMd} className="mt-5" />
+              <Link
+                href="/kerala-high-court-assistant"
+                className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Full exam guide: eligibility, pattern, how to apply <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
             </CardContent>
           </Card>
           {exam.totals.papers > 0 && (

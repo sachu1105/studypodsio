@@ -44,6 +44,7 @@ export async function SiteFooter() {
   const year = new Date().getFullYear();
 
   const study: FooterLink[] = [
+    { href: "/kerala-high-court-assistant", label: "HCA 2026 exam guide" },
     ...(features.syllabus ? [{ href: syllabusHref, label: "Syllabus" }] : []),
     { href: "/pyq", label: "Previous papers" },
     { href: "/pyq/analysis", label: "Topic-wise analysis" },
