@@ -17,11 +17,18 @@ const FLIGHT_MS = 7700;
 
 type Phase = "write" | "flying" | "thanks";
 
-export function FeedbackLetter({ account }: { account: { name: string; email: string | null } | null }) {
+export function FeedbackLetter({
+  account,
+  initialRating = null,
+}: {
+  account: { name: string; email: string | null } | null;
+  /** From the rating card: 4–5 stars open as "Just love", 1–3 as "A suggestion" (what would make it better). */
+  initialRating?: number | null;
+}) {
   const id = useId();
   const [phase, setPhase] = useState<Phase>("write");
-  const [kind, setKind] = useState<FeedbackKind>("suggestion");
-  const [rating, setRating] = useState<number | null>(null);
+  const [kind, setKind] = useState<FeedbackKind>(initialRating && initialRating >= 4 ? "love" : "suggestion");
+  const [rating, setRating] = useState<number | null>(initialRating);
   const [hovered, setHovered] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const [name, setName] = useState(account?.name ?? "");

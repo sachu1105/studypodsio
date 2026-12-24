@@ -9,6 +9,7 @@ import { InlineMd } from "@/components/content/inline-md";
 import { MarkdownContent } from "@/components/content/markdown";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { OptionButton, type OptionState } from "@/components/practice/option-button";
+import { ReviewPrompt } from "@/components/feedback/review-prompt";
 import { ReportQuestion } from "@/components/test/report-question";
 import { ScoreTrend } from "@/components/test/score-trend";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { getProfile, requireUser } from "@/lib/auth";
 import { isDescriptiveAttempt } from "@/lib/descriptive";
 import { getAttemptResult } from "@/lib/results";
+import { shouldAskForReview } from "@/lib/review-prompt";
 import { cn, fmtNum } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Test result", robots: { index: false } };
@@ -58,6 +60,8 @@ export default async function ResultPage({
   }
   if (!result.submitted) redirect(`/tests/${result.attempt.testId}/attempt`);
   const { attempt, review, sections, topics, time, rank, history } = result;
+  // Right after a finished paper is when a rating comes most naturally. Never on someone else's result.
+  const askReview = attempt.userId === user.id && (await shouldAskForReview(user.id));
 
   const correct = attempt.correct ?? 0;
   const wrong = attempt.wrong ?? 0;
@@ -153,6 +157,8 @@ export default async function ResultPage({
           ))}
         </dl>
       </section>
+
+      {askReview && <ReviewPrompt className="mt-4" />}
 
       <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">
         {sections.length > 1 && (

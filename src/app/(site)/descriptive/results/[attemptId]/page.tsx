@@ -6,12 +6,14 @@ import { z } from "zod";
 import { MarkdownContent } from "@/components/content/markdown";
 import { AnswerCompare } from "@/components/descriptive/answer-compare";
 import { SelfScore } from "@/components/descriptive/self-score";
+import { ReviewPrompt } from "@/components/feedback/review-prompt";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { getPaperAttempt, getPaperBoxes, paperQuestionsForRun } from "@/lib/descriptive";
 import { getPaperModelAnswers } from "@/lib/pyq";
+import { shouldAskForReview } from "@/lib/review-prompt";
 import { fmtNum } from "@/lib/utils";
 import { examHref, features } from "@/lib/site";
 
@@ -31,10 +33,11 @@ export default async function DescriptivePaperResult({ params }: { params: Promi
   if (!att) notFound();
   if (!att.submittedAt) redirect(`/descriptive/paper/${att.paperId}/attempt`);
 
-  const [questions, keys, boxes] = await Promise.all([
+  const [questions, keys, boxes, askReview] = await Promise.all([
     paperQuestionsForRun(att.paperId),
     getPaperModelAnswers(att.paperId),
     getPaperBoxes(att.id),
+    shouldAskForReview(user.id),
   ]);
   const written = questions.filter((q) => (boxes.get(q.id)?.wordCount ?? 0) > 0);
   const scored = written.filter((q) => boxes.get(q.id)?.selfScore != null);
@@ -85,6 +88,8 @@ export default async function DescriptivePaperResult({ params }: { params: Promi
           </nav>
         )}
       </div>
+
+      {askReview && <ReviewPrompt className="mt-4" />}
 
       <ol className="mt-8 space-y-10">
         {questions.map((q, i) => {

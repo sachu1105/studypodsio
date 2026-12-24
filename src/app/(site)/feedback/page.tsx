@@ -9,8 +9,11 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-export default async function FeedbackPage() {
-  const [user, profile] = await Promise.all([getUser(), getProfile()]);
+export default async function FeedbackPage({ searchParams }: { searchParams: Promise<{ rating?: string }> }) {
+  const [user, profile, { rating }] = await Promise.all([getUser(), getProfile(), searchParams]);
+  // ?rating=1..5: a star tapped on the "Finding StudyPods useful?" card arrives already chosen.
+  const r = Number(rating);
+  const initialRating = Number.isInteger(r) && r >= 1 && r <= 5 ? r : null;
   return (
     // Clipped sideways: the envelope flies off past the edge of the screen.
     <div className="overflow-x-clip">
@@ -19,7 +22,10 @@ export default async function FeedbackPage() {
         <p className="mt-2 mb-7 text-muted-foreground">
           An idea, a problem or something you enjoyed: tell us, and it helps us make StudyPods better for you.
         </p>
-        <FeedbackLetter account={user && { name: profile?.fullName || displayName(user), email: user.email }} />
+        <FeedbackLetter
+          account={user && { name: profile?.fullName || displayName(user), email: user.email }}
+          initialRating={initialRating}
+        />
       </div>
     </div>
   );
