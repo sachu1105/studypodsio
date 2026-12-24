@@ -14,7 +14,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/65">
       <div className="container-page flex h-16 items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Link href="/" aria-label="StudyPods home" className="flex h-10 items-center justify-self-start rounded-lg">
-          <Logo withMark />
+          <Logo />
         </Link>
 
         <nav aria-label="Main" className="hidden md:block">
