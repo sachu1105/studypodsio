@@ -245,6 +245,9 @@ Everything is at `/admin` (admins only; everyone else gets a 404).
 - **Descriptive test:** writing types are the topics of the descriptive section (add one there). Each has
   guides (Markdown with a live preview) and questions with a passage, word limit, marks, a model answer
   and marking points (the rubric builder shows whether the points add up to the marks).
+- **Letters** (`/admin/feedback`): suggestions, help requests and star ratings from the public `/feedback` page
+  (open to signed-out visitors too), with the average rating, Reply (opens your mail app), Mark read and Delete.
+  The newest unread letters also show on the admin's own account page.
 - **Question reports:** students' "Report an error" flags, with Fixed / Dismiss.
 - **Tests:** set the kind (full mock, subject, topic, important, weekly), duration, marks and negative
   marks, when answers are shown (after submit, after each question, or the student's choice), sections,
@@ -274,7 +277,7 @@ details), the target, success or failure, the IP and the browser.
 | Kind    | Logged                                                                                                    |
 | ------- | --------------------------------------------------------------------------------------------------------- |
 | Sign-in | code requested, sign-up (first sign-in), sign-in (email code, email link, Google), wrong code, sign-out   |
-| Student | test/paper started and submitted (with score), written answer submitted and self-scored, question report, topic done, news saved, PDF opened |
+| Student | test/paper started and submitted (with score), written answer submitted and self-scored, question report, letter sent (not its text), topic done, news saved, PDF opened |
 | Admin   | every create, update, delete, move, publish, import and export in the admin, grants and revokes, payment mode, settings |
 | Payment | checkout opened, payment confirmed or failed, Razorpay webhooks (paid, failed, refunded), demo purchases |
 | System  | the daily and weekly current-affairs jobs                                                                 |
@@ -440,6 +443,8 @@ suites run on a Pixel 7 viewport:
   cron auth and idempotency, the review queue (edit, approve, bulk approve, reject, MCQ edit, delete
   and add), manual add, the public feed, filters and search, bookmarks, the weekly digest and quiz,
   quick revise and the home widget. Cleans up its own rows.
+- `feedback.spec.ts`: a letter from a signed-out visitor and from a student, the envelope animation, reduced motion,
+  and the admin inbox. Cleans up its own rows.
 - `a11y.spec.ts`: axe WCAG 2.1 AA checks on public, student and admin pages, the test runner, the
   confirm dialog and results, in light and dark mode.
 

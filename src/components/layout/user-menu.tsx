@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, ClipboardList, LayoutDashboard, LogOut, User } from "lucide-react";
+import { ChevronDown, ClipboardList, LayoutDashboard, LogOut, Mail, User } from "lucide-react";
 import { signOut } from "@/app/(auth)/login/actions";
 import {
   DropdownMenu,
@@ -65,6 +65,11 @@ export function UserMenu({ name, email, isAdmin, onSignOut }: UserMenuProps) {
           <DropdownMenuItem asChild>
             <Link href="/account#attempts">
               <ClipboardList /> My attempts
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href={isAdmin ? "/admin/feedback" : "/feedback"}>
+              <Mail /> {isAdmin ? "Letters from students" : "Write to us"}
             </Link>
           </DropdownMenuItem>
           {isAdmin && (

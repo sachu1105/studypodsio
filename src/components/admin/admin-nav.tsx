@@ -14,6 +14,7 @@ import {
   Gauge,
   History,
   LayoutDashboard,
+  Mail,
   Menu,
   Network,
   Newspaper,
@@ -39,6 +40,7 @@ const main: NavItem[] = [
   { href: "/admin/descriptive", label: "Writing guides", icon: PenLine },
   { href: "/admin/current-affairs", label: "Current affairs", icon: Newspaper },
   { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/feedback", label: "Letters", icon: Mail },
   { href: "/admin/activity", label: "Activity log", icon: Activity },
   { href: "/admin/usage", label: "Usage", icon: Gauge },
 ];

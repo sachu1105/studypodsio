@@ -60,6 +60,7 @@ export async function SiteFooter() {
   const account: FooterLink[] = [
     { href: "/account", label: "My account" },
     { href: "/login", label: "Sign in" },
+    { href: "/feedback", label: "Write to us" },
   ];
 
   // mt-16/24: always a clear gap between the page and the footer, however little the page holds.

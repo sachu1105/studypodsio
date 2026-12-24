@@ -74,6 +74,7 @@ export type PaperType = (typeof paperTypeEnum.enumValues)[number];
 export type TestKind = (typeof testKindEnum.enumValues)[number];
 export type AnswerReveal = (typeof answerRevealEnum.enumValues)[number];
 export type AttemptMode = (typeof attemptModeEnum.enumValues)[number];
+export type FeedbackKind = "suggestion" | "help" | "love";
 export type RubricPoint = { point: string; marks: number };
 
 // ── Users ────────────────────────────────────────────────────────
@@ -438,6 +439,31 @@ export const questionReports = pgTable(
   (t) => [index("question_reports_status_idx").on(t.status, t.createdAt)],
 );
 
+/** Letters from the /feedback page: suggestions, help requests and kind words, with an optional star rating. */
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Null when sent signed out. */
+    userId: uuid("user_id").references(() => profiles.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<FeedbackKind>().notNull(),
+    rating: smallint("rating"),
+    message: text("message").notNull().default(""),
+    /** What they signed the letter with; empty if they left it blank. */
+    name: text("name").notNull().default(""),
+    /** Where to reply: the account email, or whatever a signed-out visitor chose to leave. */
+    email: text("email"),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt,
+  },
+  (t) => [
+    index("feedback_created_idx").on(t.createdAt.desc()),
+    index("feedback_user_idx").on(t.userId, t.createdAt),
+    check("feedback_rating_check", sql`${t.rating} is null or ${t.rating} between 1 and 5`),
+    check("feedback_not_empty_check", sql`${t.rating} is not null or ${t.message} <> ''`),
+  ],
+);
+
 // ── Descriptive test ─────────────────────────────────────────────
 /** A question of the descriptive test. Its topic is a writing type (a topic under the descriptive subject). */
 export const descriptiveQuestions = pgTable(
@@ -786,3 +812,4 @@ export type DescriptiveQuestion = typeof descriptiveQuestions.$inferSelect;
 export type WritingGuide = typeof writingGuides.$inferSelect;
 export type DescriptiveAttempt = typeof descriptiveAttempts.$inferSelect;
 export type QuestionReport = typeof questionReports.$inferSelect;
+export type Feedback = typeof feedback.$inferSelect;

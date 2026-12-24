@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { ChevronRight, Package } from "lucide-react";
+import { AccountLetters } from "@/components/feedback/account-letters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getDb, schema as s } from "@/db";
@@ -104,6 +105,8 @@ export default async function AccountPage() {
           </Button>
         </form>
       </div>
+
+      {profile?.role === "admin" && <AccountLetters isAdmin />}
 
       <section aria-labelledby="progress-heading" className="mt-8">
         <h2 id="progress-heading" className="mb-3 text-lg font-medium">
@@ -369,6 +372,8 @@ export default async function AccountPage() {
           )}
         </section>
       </div>
+
+      {profile?.role !== "admin" && <AccountLetters isAdmin={false} />}
     </div>
   );
 }
