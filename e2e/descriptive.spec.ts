@@ -1,26 +1,20 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import postgres from "postgres";
-import { expectNoHorizontalScroll, signIn, uniqueEmail } from "./helpers";
+import { databaseUrl, expectNoHorizontalScroll, signIn, uniqueEmail } from "./helpers";
 import { features } from "../src/lib/site";
 
 /*
  * Descriptive: each writing type is a syllabus topic with its guides inline; write an answer (autosave,
  * offline copy, reload), submit, compare with the model answer and self-score; the timed descriptive
- * paper. Uses the seeded précis/letter guides and the sample 2024 descriptive paper (in the paid bundle).
+ * paper. Uses the seeded précis/letter guides and the newest descriptive paper, whichever that is.
  */
 
-function databaseUrl() {
-  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
-  const env = readFileSync(".env.local", "utf8");
-  return /^DATABASE_URL=(.+)$/m.exec(env)?.[1]?.trim() ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
-}
 const sql = postgres(databaseUrl(), { max: 1, prepare: false });
 test.afterAll(() => sql.end());
 
 const EXAM = "/exams/kerala-hc-assistant";
 
-/** The sample descriptive paper (and its questions) is paid: give this student its bundle, as a demo purchase would. */
+/** The newest descriptive paper. If it is paid, this student gets its bundle, as a demo purchase would. */
 async function grantDescriptiveBundle(email: string) {
   const [paper] = await sql<{ id: string; bundle_id: string | null }[]>`
     select id, bundle_id from public.pyq_papers where paper_type = 'descriptive' and is_published order by year desc limit 1`;
@@ -131,9 +125,19 @@ test("timed descriptive paper: write, submit, review, score", async ({ page }) =
   await dialog.getByRole("button", { name: "Submit paper" }).click();
   await page.waitForURL(/\/descriptive\/results\//);
 
-  await expect(page.getByText("2 of 2 answered")).toBeVisible();
+  const questions = await sql<{ marks: string; rubric: { marks: number }[] }[]>`
+    select marks, rubric from public.descriptive_questions
+    where pyq_paper_id = ${paper.id} and is_published order by pyq_question_no, sort_order`;
+  const maxMarks = questions.reduce((sum, q) => sum + Number(q.marks), 0);
+  await expect(page.getByText(`2 of ${questions.length} answered`)).toBeVisible();
   const q1 = page.locator("li[id^='q-']").first();
-  await q1.getByLabel(/Keeps all key ideas/).check();
-  await q1.getByRole("button", { name: "Save my score" }).click();
-  await expect(page.getByText(/^4\s*\/ 20$/)).toBeVisible();
+  const [point] = questions[0].rubric;
+  if (point) {
+    await q1.getByRole("checkbox").first().check();
+    await q1.getByRole("button", { name: "Save my score" }).click();
+    await expect(page.getByText(new RegExp(`^${Number(point.marks)}\\s*/ ${maxMarks}$`))).toBeVisible();
+  } else {
+    // Real papers may have no marking points; self-scoring itself is covered by the test above.
+    await expect(q1.getByText("No marking points for this question yet.")).toBeVisible();
+  }
 });

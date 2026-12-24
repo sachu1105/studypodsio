@@ -1,5 +1,7 @@
-import { expect, test } from "@playwright/test";
-import { expectNoHorizontalScroll, signIn, uniqueEmail } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import postgres from "postgres";
+import { databaseUrl, expectNoHorizontalScroll, signIn, uniqueEmail } from "./helpers";
+import { splitSections } from "../src/lib/markdown";
 import { features } from "../src/lib/site";
 
 // The syllabus and topic pages: only while they are switched on (src/lib/site.ts).
@@ -8,6 +10,21 @@ test.skip(!features.syllabus, "The syllabus is switched off");
 const EXAM = "/exams/kerala-hc-assistant";
 const TOPIC = `${EXAM}/indian-constitution-polity`;
 const SHOTS = process.env.SHOTS_DIR;
+
+const sql = postgres(databaseUrl(), { max: 1, prepare: false });
+test.afterAll(() => sql.end());
+
+/** The topic's notes, as written in the database: one accordion row per section, only the first one open. */
+async function expectNotes(page: Page) {
+  const [topic] = await sql<{ content_md: string }[]>`
+    select content_md from public.topics where slug = ${TOPIC.split("/").pop()!}`;
+  const { sections } = splitSections(topic.content_md);
+  expect(sections.length, "the topic has notes").toBeGreaterThan(1);
+  const row = (i: number) => page.locator(`details[id="${sections[i].id}"]`);
+  await expect(row(0).locator("summary")).toHaveText(sections[0].title);
+  await expect(row(0)).toHaveAttribute("open");
+  await expect(row(1)).not.toHaveAttribute("open");
+}
 
 test("public pages and signed-out gate", async ({ page }) => {
   await page.goto("/");
@@ -23,7 +40,7 @@ test("public pages and signed-out gate", async ({ page }) => {
 
   // Notes are public (search engines read them); practice needs sign-in.
   await page.goto(TOPIC);
-  await expect(page.getByText("Making of the Constitution").first()).toBeVisible();
+  await expectNotes(page);
   await expect(page.locator("#practice").getByRole("link", { name: "Sign in to practise" })).toBeVisible();
   await expect(page.locator('script[type="application/ld+json"]').first()).toBeAttached();
 
@@ -38,8 +55,7 @@ test("student journey: sign in, notes, quick check, progress, previous paper, re
   await expect(page).toHaveURL(TOPIC);
 
   // Notes render in accordion sections; first section open.
-  await expect(page.getByText("Making of the Constitution").first()).toBeVisible();
-  await expect(page.getByText("came into force on").first()).toBeVisible();
+  await expectNotes(page);
   await expectNoHorizontalScroll(page);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/03-topic.png`, fullPage: true });
 
@@ -74,8 +90,10 @@ test("student journey: sign in, notes, quick check, progress, previous paper, re
   await expectNoHorizontalScroll(page);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/05-papers.png`, fullPage: true });
 
-  // Attempt the free 2024 sample paper.
+  // Attempt the newest free paper.
   await page.getByRole("link", { name: "Attempt" }).first().click();
+  await page.waitForURL(/\/tests\/[0-9a-f-]{36}$/);
+  const paperTitle = await page.getByRole("heading", { level: 1 }).innerText();
   await page.getByLabel("I have read the instructions").check();
   await page.getByRole("button", { name: "Start test" }).click();
   await page.waitForURL(/\/attempt$/);
@@ -111,5 +129,5 @@ test("student journey: sign in, notes, quick check, progress, previous paper, re
 
   // Account shows the attempt.
   await page.goto("/account");
-  await expect(page.getByText(/Sample objective paper 2024/).first()).toBeVisible();
+  await expect(page.getByText(paperTitle).first()).toBeVisible();
 });

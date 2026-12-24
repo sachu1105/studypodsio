@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoHorizontalScroll, signIn, uniqueEmail } from "./helpers";
+import postgres from "postgres";
+import { databaseUrl, expectNoHorizontalScroll, signIn, uniqueEmail } from "./helpers";
 import { features } from "../src/lib/site";
 
 /**
@@ -11,6 +12,20 @@ import { features } from "../src/lib/site";
  */
 
 const EXAM = "/exams/kerala-hc-assistant";
+
+// Its own throwaway bundle: there may be nothing on sale. It has no papers, so the public bundle list leaves it out.
+const sql = postgres(databaseUrl(), { max: 1, prepare: false });
+let bundleId = "";
+test.beforeAll(async () => {
+  [{ id: bundleId }] = await sql<{ id: string }[]>`
+    insert into public.bundles (exam_id, title, description, price_inr, compare_at_inr, is_active)
+    select id, 'E2E accessibility bundle', 'Made by e2e/a11y.spec.ts', 49, 149, true
+    from public.exams order by created_at limit 1 returning id`;
+});
+test.afterAll(async () => {
+  if (bundleId) await sql`delete from public.bundles where id = ${bundleId}`;
+  await sql.end();
+});
 
 async function audit(page: Page, path: string) {
   await page.goto(path);
@@ -48,11 +63,8 @@ for (const theme of ["light", "dark"] as const) {
     test("public pages", async ({ page }) => {
       const syllabus = features.syllabus ? [EXAM, await firstTopicPath(page)] : [];
       for (const path of ["/", ...syllabus, "/pyq", "/pyq/analysis", "/current-affairs", "/login", "/bundles"]) await audit(page, path);
-
-      await page.goto("/bundles");
-      await page.getByRole("link", { name: "View bundle" }).first().click();
-      await page.waitForURL(/\/bundles\/[0-9a-f-]{36}$/);
-      await audit(page, new URL(page.url()).pathname);
+      await audit(page, `/bundles/${bundleId}`);
+      await expect(page.getByRole("heading", { level: 1, name: "E2E accessibility bundle" })).toBeVisible();
     });
 
     test("student and admin pages", async ({ page }) => {

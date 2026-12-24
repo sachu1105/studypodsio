@@ -1,6 +1,14 @@
+import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 
 const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
+
+/** The local database, for tests that read what the site should show or add their own rows. */
+export function databaseUrl() {
+  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+  const env = readFileSync(".env.local", "utf8");
+  return /^DATABASE_URL=(.+)$/m.exec(env)?.[1]?.trim() ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+}
 
 /** Reads the latest 6-digit sign-in code sent to `email` from the local Mailpit inbox. */
 export async function latestOtp(email: string, after: number): Promise<string> {
