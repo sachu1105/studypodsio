@@ -44,7 +44,7 @@ export function InstallBanner() {
   return (
     <section
       aria-label="Install the app"
-      className="fixed inset-x-3 bottom-[calc(57px+0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md animate-in items-center gap-3 rounded-2xl border bg-popover p-3 text-popover-foreground shadow-lg fade-in-0 slide-in-from-bottom-4 motion-reduce:animate-none md:hidden print:hidden"
+      className="fixed inset-x-3 bottom-[calc(var(--mobile-nav-space)+0.75rem)] z-30 mx-auto flex max-w-md animate-in items-center gap-3 rounded-2xl border bg-popover p-3 text-popover-foreground shadow-lg fade-in-0 slide-in-from-bottom-4 transition-[translate] duration-300 ease-out peer-data-hidden/tabs:translate-y-19 motion-reduce:animate-none md:hidden print:hidden"
     >
       <Image src="/icons/icon-192.png" alt="" width={40} height={40} unoptimized className="size-10 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">

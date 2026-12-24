@@ -15,8 +15,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <SiteFooter />
-      <InstallBanner />
+      {/* Before the banner, which moves down when the tab bar hides. */}
       <MobileNav />
+      <InstallBanner />
       <Suspense fallback={null}>
         <SignOutNotice />
       </Suspense>

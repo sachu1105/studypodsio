@@ -56,6 +56,9 @@
   --warning-soft-foreground: oklch(0.42 0.09 75);
 
   --radius: 0.875rem;
+
+  /* From the bottom of the screen to the top of the floating mobile tab bar (its height plus the gap below). */
+  --mobile-nav-space: calc(4rem + max(0.75rem, env(safe-area-inset-bottom)));
 }
 
 .dark {
@@ -231,9 +234,9 @@
   background-image: linear-gradient(100deg, var(--ink-from), var(--ink-to));
 }
 
-/* Space for the fixed mobile bottom navigation. */
+/* Space for the floating mobile tab bar. */
 @utility pb-mobile-nav {
-  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--mobile-nav-space) + 1rem);
 
   @media (width >= 48rem) {
     padding-bottom: 0;

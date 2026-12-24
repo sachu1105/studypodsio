@@ -203,7 +203,7 @@ export function Practice({ questions }: { questions: ClientQuestion[] }) {
       )}
 
       {mode === "single" && q ? (
-        <div className="rounded-2xl border bg-card">
+        <div data-keep-tab-bar className="rounded-2xl border bg-card">
           <div className="flex items-center justify-between gap-2 border-b px-4 py-3 sm:px-5">
             <span className="shrink-0 whitespace-nowrap text-sm font-medium">
               Question {index + 1} <span className="text-muted-foreground">of {total}</span>
@@ -235,7 +235,7 @@ export function Practice({ questions }: { questions: ClientQuestion[] }) {
             />
           </div>
           {/* Sticky on phones so Next stays under the thumb, above the tab bar. */}
-          <div className="sticky bottom-[calc(57px+env(safe-area-inset-bottom))] flex gap-3 rounded-b-2xl border-t bg-card/95 px-4 py-3 backdrop-blur sm:px-5 md:bottom-0">
+          <div className="sticky bottom-[calc(var(--mobile-nav-space)+0.5rem)] flex gap-3 rounded-b-2xl border-t bg-card/95 px-4 py-3 backdrop-blur sm:px-5 md:bottom-0">
             <Button
               variant="outline"
               onClick={() => setIndex((i) => Math.max(i - 1, 0))}
