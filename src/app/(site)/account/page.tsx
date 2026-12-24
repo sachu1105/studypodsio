@@ -3,6 +3,7 @@ import Link from "next/link";
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { ChevronRight, Package } from "lucide-react";
 import { AccountLetters } from "@/components/feedback/account-letters";
+import { InstallCard } from "@/components/install/install-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getDb, schema as s } from "@/db";
@@ -105,6 +106,8 @@ export default async function AccountPage() {
           </Button>
         </form>
       </div>
+
+      <InstallCard />
 
       {profile?.role === "admin" && <AccountLetters isAdmin />}
 

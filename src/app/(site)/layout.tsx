@@ -1,3 +1,4 @@
+import { InstallBanner } from "@/components/install/install-banner";
 import { AnnouncementBanner } from "@/components/layout/announcement-banner";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -12,6 +13,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <SiteFooter />
+      <InstallBanner />
       <MobileNav />
     </div>
   );
