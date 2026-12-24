@@ -264,8 +264,12 @@ Details: README → "Payments (Razorpay)".
    - Supabase → Auth → URL Configuration: Site URL + add `https://studypods.in/auth/callback`
    - Razorpay webhook URL (if set up)
    - Google Cloud: nothing to change (its redirect goes to Supabase)
-3. Optional, Google Search Console: add the property with the **HTML tag** method, put the `content="…"`
-   value in Vercel env `GOOGLE_SITE_VERIFICATION`, redeploy, then verify and submit `/sitemap.xml`.
+   - Once `NEXT_PUBLIC_SITE_URL` names the new domain, pages on `studypodsio.vercel.app` redirect there
+     permanently by themselves (`legacyHostRedirects` in `next.config.ts`). `/api` and `/auth` are left
+     alone, so a webhook still pointing at the old URL keeps working until you update it.
+3. Google Search Console: add a **Domain** property for `studypods.in` and verify it with the TXT record it
+   gives you (add it in the registrar's DNS). Submit `https://studypods.in/sitemap.xml`. If the vercel.app
+   address was verified before, use **Settings → Change of address** on that property.
 
 ---
 
