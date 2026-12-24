@@ -79,7 +79,7 @@ export default async function HomePage() {
             "@type": "EducationalOrganization",
             name: siteConfig.name,
             url: `${site}/`,
-            logo: `${site}/apple-icon`,
+            logo: `${site}/icons/icon-512.png`,
             description: siteConfig.description,
           },
           {

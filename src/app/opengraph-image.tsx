@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { defaultOgImage, features, siteConfig } from "@/lib/site";
+import { defaultOgImage, features } from "@/lib/site";
 
 export const alt = defaultOgImage.alt;
 export const size = { width: 1200, height: 630 };
@@ -25,22 +25,10 @@ export default function OpengraphImage() {
           color: INK,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: 22,
-              background: "linear-gradient(135deg, #02985f, #1d9999)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <div style={{ width: 22, height: 22, borderRadius: 11, background: "#fff" }} />
-            <div style={{ width: 22, height: 22, borderRadius: 11, background: "#fff", opacity: 0.6 }} />
-          </div>
-          <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: -1 }}>{siteConfig.name}</div>
+        {/* The wordmark, as in the site header: "Study" in ink, "Pods" in the accent. */}
+        <div style={{ display: "flex", fontSize: 46, fontWeight: 700, letterSpacing: -1.5 }}>
+          <span>Study</span>
+          <span style={{ color: PRIMARY }}>Pods</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
