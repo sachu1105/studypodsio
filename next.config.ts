@@ -15,7 +15,8 @@ const LEGACY_HOST = "studypodsio.vercel.app";
  * One address for search engines and visitors: every page on the old Vercel host moves permanently to the
  * custom domain. Inactive until NEXT_PUBLIC_SITE_URL is switched, so it can never point at a domain that
  * isn't live yet. Left alone: /api (payment webhooks and crons configured with the old URL must keep
- * working) and /auth (a sign-in started on the old host has its code cookie there).
+ * working), /auth (a sign-in started on the old host has its code cookie there) and Google's verification
+ * file (public/google….html), so the old Search Console property stays verified for its change of address.
  */
 function legacyHostRedirects() {
   const site = process.env.NEXT_PUBLIC_SITE_URL;
@@ -24,7 +25,7 @@ function legacyHostRedirects() {
   if (host === LEGACY_HOST || host.startsWith("localhost")) return [];
   return [
     {
-      source: "/:path((?!api/|auth/).*)",
+      source: "/:path((?!api/|auth/|google[0-9a-f]+\\.html$).*)",
       has: [{ type: "host" as const, value: LEGACY_HOST }],
       destination: `${origin}/:path`,
       permanent: true,
