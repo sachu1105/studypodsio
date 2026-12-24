@@ -31,6 +31,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const p of papers) {
     entries.push({ url: `${site}${paperHref(p)}`, changeFrequency: "yearly", priority: 0.6 });
     if (p.type === "objective") entries.push({ url: `${site}${paperHref(p)}/analysis`, changeFrequency: "yearly", priority: 0.5 });
+    // The timed version of a descriptive paper.
+    else entries.push({ url: `${site}/descriptive/paper/${p.id}`, changeFrequency: "yearly", priority: 0.5 });
   }
 
   // Syllabus and topic pages only while study notes are switched on (they redirect otherwise).
@@ -54,6 +56,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: ca.latest ?? undefined,
     changeFrequency: "daily",
     priority: 0.8,
+  });
+  entries.push({
+    url: `${site}/current-affairs/revise`,
+    lastModified: ca.latest ?? undefined,
+    changeFrequency: "daily",
+    priority: 0.5,
   });
   for (const e of ca.editions) {
     entries.push({
