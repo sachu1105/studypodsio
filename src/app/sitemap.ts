@@ -54,6 +54,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "daily",
     priority: 0.8,
   });
+  for (const e of ca.editions) {
+    entries.push({
+      url: `${site}/current-affairs/${e.date}`,
+      lastModified: e.updatedAt ? new Date(e.updatedAt) : undefined,
+      changeFrequency: "yearly",
+      priority: 0.6,
+    });
+  }
   for (const d of ca.digests) {
     entries.push({
       url: `${site}/current-affairs/week/${d.slug}`,

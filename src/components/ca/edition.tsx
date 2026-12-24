@@ -16,6 +16,9 @@ import { cn } from "@/lib/utils";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** A day's edition on its own page. */
+export const editionHref = (date: string) => `/current-affairs/${date}`;
+
 /** "Today's edition", "Yesterday's edition", or the weekday. */
 export function editionLabel(date: string, today: string) {
   if (date === today) return "Today's edition";
@@ -108,36 +111,47 @@ function groupByCategory(items: CaPublicItem[]) {
  * - "grouped": one card per category (the normal view);
  * - "flat": one card, no category labels (when filtered to one category);
  * - "search": one card, each item labelled with its category.
+ *
+ * In the feed, the day's heading links to the day's own page. `standalone`: on that page, where the page
+ * already has the date as its h1, the section drops its own heading and the headings inside move up a level.
  */
 export function EditionSection({
   edition,
   today,
   mode,
+  standalone = false,
 }: {
   edition: CaEdition;
   today: string;
   mode: "grouped" | "flat" | "search";
+  standalone?: boolean;
 }) {
   const id = `edition-${edition.date}`;
   const groups = groupByCategory(edition.items);
   const count = edition.items.length;
+  const GroupHeading = standalone ? "h2" : "h3";
+  const itemLevel = standalone ? 3 : 4;
 
   return (
-    <section aria-labelledby={id} className="scroll-mt-24">
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <div>
-          <p className="text-sm font-medium text-primary">{editionLabel(edition.date, today)}</p>
-          <h2 id={id} className="mt-0.5 text-2xl font-medium">
-            {formatCaWeekday(edition.date)}
-          </h2>
+    <section aria-labelledby={standalone ? undefined : id} aria-label={standalone ? "Stories" : undefined} className="scroll-mt-24">
+      {!standalone && (
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+          <div>
+            <p className="text-sm font-medium text-primary">{editionLabel(edition.date, today)}</p>
+            <h2 id={id} className="mt-0.5 text-2xl font-medium">
+              <Link href={editionHref(edition.date)} className="hover:text-primary hover:underline">
+                {formatCaWeekday(edition.date)}
+              </Link>
+            </h2>
+          </div>
+          <p className="text-sm text-muted-foreground tabular-nums">
+            {plural(count, "story", "stories")}
+            {edition.publishedAt && ` · published ${formatCaTime(edition.publishedAt)}`}
+          </p>
         </div>
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {plural(count, "story", "stories")}
-          {edition.publishedAt && ` · published ${formatCaTime(edition.publishedAt)}`}
-        </p>
-      </div>
+      )}
 
-      <div className="mt-5 space-y-4">
+      <div className={cn("space-y-4", !standalone && "mt-5")}>
         {mode === "grouped" ? (
           groups.map((g) => {
             const Icon = CA_CATEGORY_ICONS[g.category];
@@ -152,9 +166,9 @@ export function EditionSection({
                   <span className="inline-flex size-7 items-center justify-center rounded-lg bg-primary-soft text-primary-soft-foreground">
                     <Icon className="size-4" aria-hidden="true" />
                   </span>
-                  <h3 id={`${id}-${g.category}-h`} className="font-medium">
+                  <GroupHeading id={`${id}-${g.category}-h`} className="font-medium">
                     {CA_CATEGORY_LABELS[g.category]}
-                  </h3>
+                  </GroupHeading>
                   <span className="text-sm text-muted-foreground tabular-nums">{g.items.length}</span>
                 </div>
                 <div className="divide-y px-4 sm:px-5">
@@ -162,7 +176,7 @@ export function EditionSection({
                     <CaItemEntry
                       key={item.id}
                       item={item}
-                      headingLevel={4}
+                      headingLevel={itemLevel}
                       showDate={false}
                       showCategory={false}
                       editionDate={edition.date}
@@ -179,6 +193,7 @@ export function EditionSection({
                 <CaItemEntry
                   key={item.id}
                   item={item}
+                  headingLevel={standalone ? 2 : 3}
                   showDate={false}
                   showCategory={mode === "search"}
                   editionDate={edition.date}

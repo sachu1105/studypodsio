@@ -5,11 +5,10 @@ import { z } from "zod";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { CategoryChips } from "@/components/ca/category-chips";
 import { JsonLd } from "@/components/seo/json-ld";
-import { EditionSection, EditionStatusCard } from "@/components/ca/edition";
+import { EditionSection, EditionStatusCard, editionHref } from "@/components/ca/edition";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  addDays,
   CA_CATEGORIES,
   CA_CATEGORY_LABELS,
   CA_EDITION_TIME_LABEL,
@@ -225,10 +224,10 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
                   Recent editions
                 </h2>
                 <ul className="mt-3 divide-y border-y">
-                  {editions.map((e, i) => (
+                  {editions.map((e) => (
                     <li key={e.date}>
                       <Link
-                        href={i === 0 ? "/current-affairs" : `/current-affairs?before=${addDays(e.date, 1)}`}
+                        href={editionHref(e.date)}
                         className="group flex items-center justify-between gap-3 py-2.5 text-sm"
                       >
                         <span className="font-medium group-hover:text-primary">{formatCaWeekday(e.date)}</span>
