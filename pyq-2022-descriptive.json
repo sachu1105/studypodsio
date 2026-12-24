@@ -4,7 +4,7 @@
     "year": 2022,
     "type": "descriptive",
     "title": "Kerala High Court Assistant Descriptive Test 2022",
-    "duration_minutes": 75,
+    "duration_minutes": 60,
     "total_marks": 60,
     "access": "free",
     "source_note": "Question paper code 22002, High Court of Kerala Assistant recruitment 2022 (descriptive part). Free to practise; no answer key is published for the descriptive test."
@@ -18,7 +18,7 @@
       "instructions": "Section I. Write the précis in 90–100 words, in your own words.",
       "word_limit": 100,
       "marks": 10,
-      "suggested_minutes": 15,
+      "suggested_minutes": 12,
       "important": true
     },
     {
@@ -28,7 +28,7 @@
       "passage": "Criminal law tries to strike a balance between the rights of those who feel their lives may be threatened, and the rights of those who are – or who may be mistakenly perceived as – a threat. A key component of this difficult balancing act is the doctrine of self-defence. Related issues include battered spouse syndrome, the duty to retreat, and police use of deadly force.\n\nSelf-defence has a long history in law. As the doctrine is traditionally defined, a person is legally allowed to use force – including deadly force – when he reasonably believes that he, or another person, is in imminent danger of death or serious bodily injury from an assailant. The person claiming the right to self-defense must not be the initial aggressor, and the amount of force used must not be excessive.\n\nThe doctrine of self-defence is usually based on what a person reasonably believes. This means that it's possible to act legally in self-defence even if you are mistaken about the threat, as long as your mistake is reasonable. If you kill another person because you honestly but unreasonably thought the person was trying to kill you, that's still criminal homicide, but your charge might be reduced from murder to manslaughter.\n\nThe doctrine of self-defence can be used in defence not only of yourself, but also of others. The law has long taken the position that you're never allowed to take another person's life on the ground of necessity. This means that even if killing one person will save another person's life – or 10 lives, or 100 lives – you can't do it. But if one person is actually trying to kill another person, you can kill the first person to save the second person's life.\n\nThe traditional definition of self-defence requires that the perceived threat be imminent. This means you can't act in self-defence prematurely, killing someone because you believe they're likely to attack you in the future. Nor can you act in self-defence belatedly, killing them after the attack is over and you're no longer in any immediate danger.",
       "instructions": "Section II. Answer all ten questions, numbering each answer. Not more than three sentences each; 2 marks each.",
       "marks": 20,
-      "suggested_minutes": 25,
+      "suggested_minutes": 20,
       "important": true
     },
     {
@@ -38,7 +38,7 @@
       "instructions": "Section III. Choose any two of the three topics (questions 3, 4 and 5) and write a short essay of around 150 words on each. 15 marks each.",
       "word_limit": 150,
       "marks": 15,
-      "suggested_minutes": 17
+      "suggested_minutes": 12
     },
     {
       "no": 4,
@@ -47,7 +47,7 @@
       "instructions": "Section III. Choose any two of the three topics (questions 3, 4 and 5) and write a short essay of around 150 words on each. 15 marks each.",
       "word_limit": 150,
       "marks": 15,
-      "suggested_minutes": 17
+      "suggested_minutes": 12
     },
     {
       "no": 5,
@@ -56,7 +56,7 @@
       "instructions": "Section III. Choose any two of the three topics (questions 3, 4 and 5) and write a short essay of around 150 words on each. 15 marks each.",
       "word_limit": 150,
       "marks": 15,
-      "suggested_minutes": 17
+      "suggested_minutes": 12
     }
   ]
 }

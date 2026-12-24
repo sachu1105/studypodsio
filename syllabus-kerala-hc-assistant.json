@@ -1,0 +1,204 @@
+{
+  "exam": "kerala-hc-assistant",
+  "subjects": [
+    {
+      "slug": "general-english",
+      "name": "General English",
+      "kind": "objective",
+      "marks": 50,
+      "topics": [
+        {
+          "slug": "synonyms-antonyms",
+          "title": "Synonyms & Antonyms",
+          "published": true
+        },
+        {
+          "slug": "idioms-phrases",
+          "title": "Idioms & Phrases",
+          "published": true
+        },
+        {
+          "slug": "phrasal-verbs",
+          "title": "Phrasal Verbs",
+          "published": true
+        },
+        {
+          "slug": "one-word-substitutions",
+          "title": "One-word Substitutions",
+          "published": true
+        },
+        {
+          "slug": "prepositions-articles",
+          "title": "Prepositions & Articles",
+          "published": true
+        },
+        {
+          "slug": "tenses-subject-verb-agreement",
+          "title": "Tenses & Subject-Verb Agreement",
+          "published": true
+        },
+        {
+          "slug": "active-passive-voice",
+          "title": "Active & Passive Voice",
+          "published": true
+        },
+        {
+          "slug": "direct-indirect-speech",
+          "title": "Direct & Indirect Speech",
+          "published": true
+        },
+        {
+          "slug": "sentence-correction",
+          "title": "Sentence Correction",
+          "published": true
+        },
+        {
+          "slug": "reading-comprehension",
+          "title": "Reading Comprehension",
+          "published": true
+        }
+      ]
+    },
+    {
+      "slug": "general-knowledge",
+      "name": "General Knowledge",
+      "kind": "objective",
+      "marks": 40,
+      "topics": [
+        {
+          "slug": "indian-constitution-polity",
+          "title": "Indian Constitution & Polity",
+          "published": true
+        },
+        {
+          "slug": "indian-history-freedom-movement",
+          "title": "Indian History & Freedom Movement",
+          "published": true
+        },
+        {
+          "slug": "kerala-renaissance",
+          "title": "Kerala History & Renaissance",
+          "published": true
+        },
+        {
+          "slug": "indian-geography",
+          "title": "Indian Geography",
+          "published": true
+        },
+        {
+          "slug": "kerala-geography",
+          "title": "Kerala Geography",
+          "published": true
+        },
+        {
+          "slug": "general-science",
+          "title": "General Science",
+          "published": true
+        },
+        {
+          "slug": "information-technology",
+          "title": "Information Technology",
+          "published": true
+        },
+        {
+          "slug": "national-current-affairs",
+          "title": "National Current Affairs",
+          "is_static_gk": false,
+          "published": true
+        },
+        {
+          "slug": "kerala-current-affairs",
+          "title": "Kerala Current Affairs",
+          "is_static_gk": false,
+          "published": true
+        },
+        {
+          "slug": "national-international-events",
+          "title": "Important National & International Events",
+          "is_static_gk": false,
+          "published": true
+        }
+      ]
+    },
+    {
+      "slug": "mathematics-mental-ability",
+      "name": "Basic Mathematics & Mental Ability",
+      "kind": "objective",
+      "marks": 10,
+      "topics": [
+        {
+          "slug": "percentages",
+          "title": "Percentages",
+          "published": true
+        },
+        {
+          "slug": "ratio-proportion",
+          "title": "Ratio & Proportion",
+          "published": true
+        },
+        {
+          "slug": "profit-loss",
+          "title": "Profit & Loss",
+          "published": true
+        },
+        {
+          "slug": "simple-compound-interest",
+          "title": "Simple & Compound Interest",
+          "published": true
+        },
+        {
+          "slug": "time-work",
+          "title": "Time & Work",
+          "published": true
+        },
+        {
+          "slug": "time-speed-distance",
+          "title": "Time, Speed & Distance",
+          "published": true
+        },
+        {
+          "slug": "number-series",
+          "title": "Number Series",
+          "published": true
+        },
+        {
+          "slug": "coding-decoding",
+          "title": "Coding & Decoding",
+          "published": true
+        },
+        {
+          "slug": "logical-reasoning",
+          "title": "Logical Reasoning",
+          "published": true
+        },
+        {
+          "slug": "basic-mathematical-operations",
+          "title": "Basic Mathematical Operations",
+          "published": true
+        }
+      ]
+    },
+    {
+      "slug": "descriptive",
+      "name": "Descriptive Test",
+      "kind": "descriptive",
+      "topics": [
+        {
+          "slug": "essay",
+          "title": "Essay",
+          "published": true
+        },
+        {
+          "slug": "precis",
+          "title": "Précis",
+          "published": true
+        },
+        {
+          "slug": "comprehension",
+          "title": "Comprehension",
+          "published": true
+        }
+      ]
+    }
+  ]
+}
