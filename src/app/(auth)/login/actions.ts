@@ -138,6 +138,7 @@ export async function signOut() {
     await audit({ action: "auth.sign_out", actor: { id: user.id, email: user.email }, target: { type: "user", id: user.id }, summary: "Signed out" });
   }
   const supabase = await createClient();
-  await supabase.auth.signOut();
-  redirect("/");
+  const { error } = await supabase.auth.signOut();
+  // SignOutNotice in the site layout turns this into a message.
+  redirect(error ? "/?signed-out=failed" : "/?signed-out=1");
 }

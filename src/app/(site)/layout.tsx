@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { SignOutNotice } from "@/components/auth/sign-out-notice";
 import { InstallBanner } from "@/components/install/install-banner";
 import { AnnouncementBanner } from "@/components/layout/announcement-banner";
 import { MobileNav } from "@/components/layout/mobile-nav";
@@ -15,6 +17,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteFooter />
       <InstallBanner />
       <MobileNav />
+      <Suspense fallback={null}>
+        <SignOutNotice />
+      </Suspense>
     </div>
   );
 }
