@@ -3,8 +3,7 @@
 import { Heart, LoaderCircle, Send, Star } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Stars } from "@/components/feedback/stars";
-import { Logo } from "@/components/layout/logo";
+import { EnvelopeFlight, WaxSeal } from "@/components/feedback/envelope";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { FeedbackKind } from "@/db/schema";
@@ -14,7 +13,7 @@ import { cn } from "@/lib/utils";
 import styles from "./letter.module.css";
 
 /** Length of the envelope animation in letter.module.css. */
-const FLIGHT_MS = 4000;
+const FLIGHT_MS = 7700;
 
 type Phase = "write" | "flying" | "thanks";
 
@@ -208,81 +207,26 @@ export function FeedbackLetter({ account }: { account: { name: string; email: st
       )}
 
       {phase === "flying" && (
-        <div className={styles.stage} aria-hidden="true" data-testid="envelope">
-          <svg className={styles.trail} viewBox="0 0 384 320" fill="none">
-            <path d="M0 300 C 90 330, 130 190, 200 180 S 330 90, 380 10" stroke="currentColor" strokeWidth="2.5" strokeDasharray="2 10" strokeLinecap="round" />
-          </svg>
-          <div className={styles.envelope}>
-            <div className={styles.back} />
-            <div className={styles.flap}>
-              <svg viewBox="0 0 288 132" preserveAspectRatio="none">
-                <path d="M12 0 H276 Q288 0 288 12 V18 L154 123 Q144 131 134 123 L0 18 V12 Q0 0 12 0 Z" fill="var(--env-flap)" />
-              </svg>
-            </div>
-            <div className={styles.letter}>
-              <div className="flex h-full flex-col overflow-hidden rounded-lg border bg-card p-4 text-sm shadow-md">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-display font-semibold">Dear StudyPods,</span>
-                  {rating && <Stars rating={rating} className="[&_svg]:size-3" />}
-                </div>
-                <p className="mt-1.5 line-clamp-4 flex-1 break-words text-muted-foreground">{message}</p>
-                <p className="mt-1.5 truncate font-display font-semibold">With love{name.trim() && `, ${name.trim()}`}</p>
-              </div>
-            </div>
-            <div className={styles.pocket}>
-              <svg viewBox="0 0 288 192" preserveAspectRatio="none">
-                <path d="M0 8 L134 108 Q144 115 154 108 L288 8 V180 Q288 192 276 192 H12 Q0 192 0 180 Z" fill="var(--env-pocket)" />
-                <path d="M4 188 L112 92 M284 188 L176 92" stroke="var(--env-inside)" strokeOpacity="0.45" strokeWidth="1.5" />
-              </svg>
-            </div>
-            <div className={styles.seal}>
-              <span className="grid size-12 place-items-center rounded-full bg-danger shadow-md">
-                <Heart className="size-6 fill-white text-white" />
-              </span>
-            </div>
-          </div>
-        </div>
+        <EnvelopeFlight message={message.trim()} name={name.trim()} rating={rating} />
       )}
 
       {phase === "thanks" && (
-        // The same deep green in light and dark mode: white text sits on the dark side, the light stays top right.
-        <div className="relative isolate flex min-h-[30rem] flex-col overflow-hidden rounded-3xl bg-[#04433c] p-6 text-white sm:p-9">
-          <div className={styles.glass} aria-hidden="true">
-            <div className={styles.glow} />
-            <div className={styles.ribs} />
-            <div className={styles.grain} />
-          </div>
-          <div className="flex items-start justify-between" aria-hidden="true">
-            <Logo className="[&>span]:text-[#a6f76f]" />
-            <Heart className={cn(styles.heart, "size-9 fill-[#04433c] text-[#04433c]")} />
-          </div>
-          <div className={cn(styles.thanks, "mt-auto pt-40")}>
-            <h2
-              ref={thanksRef}
-              tabIndex={-1}
-              className={cn(
-                "max-w-full leading-[1.02] font-semibold tracking-[-0.04em] break-words outline-none",
-                name.trim().length > 12 ? "text-4xl sm:text-5xl" : "text-5xl sm:text-6xl",
-              )}
-            >
-              Thank you{name.trim() && `, ${name.trim()}`}!
-            </h2>
-            <p className="mt-4 max-w-sm break-words text-white/90">
-              Your letter has reached us, and we read every one.
-              {kind === "help" && replyTo && ` We'll reply to ${replyTo}.`}
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild className="bg-[#a6f76f] text-[#04332e] hover:bg-[#bdfb92] focus-visible:outline-white">
-                <Link href="/">Back to studying</Link>
-              </Button>
-              <Button
-                variant="outline"
-                onClick={writeAnother}
-                className="border-white/40 bg-[#04332e]/60 text-white hover:bg-[#04332e] focus-visible:outline-white"
-              >
-                Write another
-              </Button>
-            </div>
+        <div className={cn(styles.thanks, "flex min-h-[24rem] flex-col items-center justify-center rounded-2xl border bg-card px-6 py-12 text-center")}>
+          <WaxSeal className="size-16" />
+          <h2 ref={thanksRef} tabIndex={-1} className="mt-5 max-w-full text-2xl font-medium tracking-tight break-words outline-none sm:text-3xl">
+            Thank you{name.trim() && `, ${name.trim()}`}!
+          </h2>
+          <p className="mt-2 max-w-md break-words text-muted-foreground">
+            Your letter has reached us, and we read every one.
+            {kind === "help" && replyTo && ` We'll reply to ${replyTo}.`}
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Button asChild>
+              <Link href="/">Back to studying</Link>
+            </Button>
+            <Button variant="outline" onClick={writeAnother}>
+              Write another
+            </Button>
           </div>
         </div>
       )}

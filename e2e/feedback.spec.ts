@@ -35,7 +35,7 @@ test("letters: sent signed out and signed in, read by an admin", async ({ page, 
   await page.getByRole("button", { name: "Send letter" }).click();
   await expect(page.getByTestId("envelope")).toBeVisible();
   await expectNoHorizontalScroll(page);
-  await expect(page.getByRole("heading", { name: "Thank you, Anu!" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Thank you, Anu!" })).toBeFocused({ timeout: 12_000 });
   const [row] = await sql`select * from public.feedback where message like ${`${tag} more%`}`;
   expect(row).toMatchObject({ kind: "suggestion", rating: 4, name: "Anu", email: null, user_id: null, read_at: null });
 
