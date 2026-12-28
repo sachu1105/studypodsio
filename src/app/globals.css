@@ -218,6 +218,23 @@
   }
 }
 
+/* A page that is one column of reading (max-w-3xl), on the centre line. */
+@utility container-article {
+  --article-pad: 1rem;
+  width: 100%;
+  max-width: calc(48rem + 2 * var(--article-pad));
+  margin-inline: auto;
+  padding-inline: var(--article-pad);
+
+  @media (width >= 40rem) {
+    --article-pad: 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    --article-pad: 2.5rem;
+  }
+}
+
 /* Long-form reading width and size (notes, practice, explanations). Prose uses the body face. */
 @utility reading {
   max-width: var(--container-reading);
@@ -240,6 +257,24 @@
 
   @media (width >= 48rem) {
     padding-bottom: 0;
+  }
+}
+
+/* The arcs of the home page's score ring. */
+@theme {
+  --animate-draw: draw 450ms ease-out both;
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 100;
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
   }
 }
 

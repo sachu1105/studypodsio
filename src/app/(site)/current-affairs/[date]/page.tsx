@@ -65,7 +65,7 @@ export default async function EditionPage({ params }: Props) {
   return (
     <BookmarksProvider>
       <EditionJsonLd date={edition.date} publishedAt={edition.publishedAt} headlines={edition.items.map((i) => i.title)} />
-      <div className="container-page py-8 sm:py-12">
+      <div className="container-article py-8 sm:py-12">
         <div className="print:hidden">
           <Breadcrumbs items={[{ label: "Current affairs", href: "/current-affairs" }, { label: day }]} />
         </div>

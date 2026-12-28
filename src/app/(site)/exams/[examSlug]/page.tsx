@@ -10,6 +10,7 @@ import { SyllabusTree } from "@/components/syllabus/syllabus-tree";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getActiveExams, getExamSyllabus, getSiteSettings } from "@/lib/content";
+import { getPyqAnalysis } from "@/lib/pyq";
 import { clipText } from "@/lib/utils";
 
 export const revalidate = 3600;
@@ -37,7 +38,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function ExamPage({ params }: Params) {
   const { examSlug } = await params;
-  const [exam, settings] = await Promise.all([getExamSyllabus(examSlug), getSiteSettings()]);
+  const [exam, settings, analysis] = await Promise.all([
+    getExamSyllabus(examSlug),
+    getSiteSettings(),
+    getPyqAnalysis(examSlug),
+  ]);
   if (!exam) notFound();
 
   const firstTopic = exam.subjects.find((x) => x.kind === "objective")?.topics[0];
@@ -45,6 +50,12 @@ export default async function ExamPage({ params }: Params) {
   const progressTopics = exam.subjects.filter((sub) => sub.kind === "objective").flatMap((sub) =>
     sub.topics.map((t) => ({ id: t.id, title: t.title, href: `/exams/${exam.slug}/${t.slug}` })),
   );
+  const asked = analysis?.years.length
+    ? {
+        years: analysis.years.map((y) => y.year),
+        byTopic: new Map(analysis.topics.map((t) => [t.id, t.total])),
+      }
+    : null;
   const stats = [
     { label: "Subjects", value: exam.totals.subjects },
     { label: "Topics", value: exam.totals.topics },
@@ -93,12 +104,12 @@ export default async function ExamPage({ params }: Params) {
               Syllabus
             </h2>
             <p className="text-sm text-muted-foreground">
-              Tap a topic to practise its previous year questions.
+              Open a subject, then choose a topic to practise.
             </p>
           </div>
           {/* On phones the sidebar sits below the syllabus, so show "Continue" up here instead. */}
           <OverallProgress topics={progressTopics} testsHref="/pyq" className="mb-5 lg:hidden" />
-          <SyllabusTree examSlug={exam.slug} subjects={exam.subjects} />
+          <SyllabusTree examSlug={exam.slug} subjects={exam.subjects} asked={asked} />
         </section>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">

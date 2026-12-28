@@ -4,6 +4,7 @@ import { HideOnPaths } from "@/components/layout/hide-on-paths";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { getExamSyllabus } from "@/lib/content";
+import { getPyqPapers } from "@/lib/pyq";
 import { examHref, features, siteConfig } from "@/lib/site";
 
 type FooterLink = { href: string; label: string };
@@ -39,7 +40,7 @@ function FooterColumn({
 
 /** Server component: the subject list comes from the same cached syllabus query as the pages. */
 export async function SiteFooter() {
-  const exam = await getExamSyllabus(siteConfig.defaultExamSlug);
+  const [exam, papers] = await Promise.all([getExamSyllabus(siteConfig.defaultExamSlug), getPyqPapers()]);
   const syllabusHref = examHref(exam?.slug);
   const year = new Date().getFullYear();
 
@@ -49,7 +50,8 @@ export async function SiteFooter() {
     { href: "/pyq", label: "Previous papers" },
     { href: "/pyq/analysis", label: "Topic-wise analysis" },
     { href: "/current-affairs", label: "Current affairs" },
-    { href: "/bundles", label: "Paper bundles" },
+    // Nothing to sell while every paper is free: the bundles page would be empty.
+    ...(papers.some((p) => p.access === "bundle") ? [{ href: "/bundles", label: "Paper bundles" }] : []),
   ];
   // Subject links lead into the syllabus pages, so they only show while study notes are on.
   const subjects: FooterLink[] = features.syllabus
@@ -138,8 +140,8 @@ export async function SiteFooter() {
           </div>
           <FooterColumn title="Study" links={study} />
           <FooterColumn title="Account" links={account} className="sm:order-last" />
-          {/* Full width on phones (long subject names); between Study and Account from sm up. */}
-          <FooterColumn title="Subjects" links={subjects} className="col-span-2 sm:col-span-1" />
+          {/* Not on phones: the Syllabus tab is one tap away. Between Study and Account from sm up. */}
+          <FooterColumn title="Subjects" links={subjects} className="hidden sm:block" />
         </div>
 
         <div className="flex flex-col gap-2 border-t py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">

@@ -32,7 +32,7 @@ export default async function CaBookmarksPage() {
 
   return (
     <BookmarksProvider>
-      <div className="container-page py-8 sm:py-12">
+      <div className="container-article py-8 sm:py-12">
         <Link href="/current-affairs" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ChevronLeft className="size-4" aria-hidden="true" /> Current affairs
         </Link>

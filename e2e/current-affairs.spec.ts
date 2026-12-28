@@ -262,8 +262,8 @@ test("current affairs: ingest, review, publish, read, bookmark, weekly digest, r
 
     // ── Home widget ──────────────────────────────────────────────
     await visitor.goto("/");
-    await expect(visitor.getByRole("heading", { name: "This week's current affairs" })).toBeVisible();
-    await expect(visitor.getByRole("link", { name: "Read the digest" })).toHaveAttribute(
+    await expect(visitor.getByRole("heading", { name: /Read the day.s news/ })).toBeVisible();
+    await expect(visitor.getByRole("link", { name: "Weekly digest" })).toHaveAttribute(
       "href",
       /\/current-affairs\/week\//,
     );

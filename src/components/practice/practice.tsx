@@ -25,7 +25,7 @@ function optionState(answer: Answer | undefined, key: Opt): OptionState {
   return "dimmed";
 }
 
-function useAnswers() {
+export function useAnswers() {
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [, startTransition] = useTransition();
 
@@ -63,15 +63,20 @@ function SourceBadge({ q }: { q: ClientQuestion }) {
   return <Badge variant="primary">PYQ{q.pyqYear ? ` ${q.pyqYear}` : ""}</Badge>;
 }
 
-function Feedback({ answer }: { answer: Answer | undefined }) {
+function Feedback({ answer, quiet }: { answer: Answer | undefined; quiet?: boolean }) {
   if (!answer?.result) return null;
   const { isCorrect, correct, explanation } = answer.result;
   return (
     <div
       role="status"
       className={cn(
-        "mt-4 rounded-xl border p-4",
-        isCorrect ? "border-success/40 bg-success-soft/50" : "border-danger/40 bg-danger-soft/50",
+        "mt-4 animate-in rounded-xl p-4 duration-500 fade-in-0 slide-in-from-top-2 motion-reduce:animate-none",
+        // Quiet: the options already carry the colour, so the explanation is left to be read.
+        quiet
+          ? "bg-muted/60"
+          : isCorrect
+            ? "border border-success/40 bg-success-soft/50"
+            : "border border-danger/40 bg-danger-soft/50",
       )}
     >
       <p className={cn("font-semibold", isCorrect ? "text-success-soft-foreground" : "text-danger-soft-foreground")}>
@@ -82,18 +87,21 @@ function Feedback({ answer }: { answer: Answer | undefined }) {
   );
 }
 
-function QuestionBlock({
+export function QuestionBlock({
   q,
   index,
   total,
   answer,
   onChoose,
+  large,
 }: {
   q: ClientQuestion;
   index: number;
   total: number;
   answer: Answer | undefined;
   onChoose: (key: Opt) => void;
+  /** Bigger question text, and no source badge: for a card that names the source itself. */
+  large?: boolean;
 }) {
   return (
     <fieldset>
@@ -101,8 +109,15 @@ function QuestionBlock({
         Question {index + 1} of {total}
       </legend>
       <div className="mb-4 flex items-start gap-3">
-        <p className="flex-1 text-[1.0625rem] leading-relaxed font-medium whitespace-pre-line">{q.text}</p>
-        <SourceBadge q={q} />
+        <p
+          className={cn(
+            "flex-1 font-medium whitespace-pre-line",
+            large ? "text-lg leading-snug text-pretty sm:mb-1 sm:text-[1.375rem]" : "text-[1.0625rem] leading-relaxed",
+          )}
+        >
+          {q.text}
+        </p>
+        {!large && <SourceBadge q={q} />}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
         {q.options.map((o) => (
@@ -116,7 +131,7 @@ function QuestionBlock({
           />
         ))}
       </div>
-      <Feedback answer={answer} />
+      <Feedback answer={answer} quiet={large} />
     </fieldset>
   );
 }

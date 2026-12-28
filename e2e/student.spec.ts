@@ -34,7 +34,37 @@ test("public pages and signed-out gate", async ({ page }) => {
 
   await page.goto(EXAM);
   await expect(page.getByRole("heading", { name: "Syllabus" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Indian Constitution & Polity/ })).toBeVisible();
+  // Every subject starts closed; opening one shows its topics.
+  const polity = page.getByRole("link", { name: /Indian Constitution & Polity/ });
+  const gk = page.locator("details", { has: page.locator(`a[href="${EXAM}/indian-constitution-polity"]`) });
+  await expect(page.locator('details[id^="subject-"][open]')).toHaveCount(0);
+  await expect(polity).toBeHidden();
+  await gk.locator("summary").click();
+  await expect(polity).toBeVisible();
+  await expect(polity).toContainText(/asked in/);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/02-syllabus-open.png` });
+  // Back from a topic keeps it open.
+  await polity.click();
+  await expect(page).toHaveURL(TOPIC);
+  await page.goBack();
+  await expect(polity).toBeVisible();
+  // A link to a subject opens that subject, both on arrival and from the same page.
+  const last = page.locator('details[id^="subject-"]').nth(1);
+  const id = await last.getAttribute("id");
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto("/pyq");
+  await page.goto(`${EXAM}#${id}`);
+  await expect(page.locator('details[id^="subject-"][open]')).toHaveCount(1);
+  await expect(page.locator(`details#${id}`)).toHaveAttribute("open", "");
+  await page.locator(`details#${id} > summary`).click();
+  await expect(page.locator(`details#${id}`)).not.toHaveAttribute("open");
+  await page.evaluate((x) => {
+    const a = document.createElement("a");
+    a.href = `#${x}`;
+    document.body.append(a);
+    a.click();
+  }, id);
+  await expect(page.locator(`details#${id}`)).toHaveAttribute("open", "");
   await expectNoHorizontalScroll(page);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/02-syllabus.png`, fullPage: true });
 
@@ -83,6 +113,9 @@ test("student journey: sign in, notes, quick check, progress, previous paper, re
   await expect(page.getByRole("button", { name: "Completed" })).toBeVisible();
   await page.goto(EXAM);
   await expect(page.getByText(/1 of \d+ topics done/).first()).toBeVisible();
+  // Only the subject with the next topic opens by itself.
+  await expect(page.locator('details[id^="subject-"][open]')).toHaveCount(1);
+  await expect(page.getByText("Up next", { exact: true })).toBeVisible();
 
   // Previous papers.
   await page.goto("/pyq");

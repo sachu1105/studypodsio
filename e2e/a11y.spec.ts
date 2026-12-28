@@ -63,6 +63,14 @@ for (const theme of ["light", "dark"] as const) {
     test("public pages", async ({ page }) => {
       const syllabus = features.syllabus ? [EXAM, await firstTopicPath(page)] : [];
       for (const path of ["/", ...syllabus, "/pyq", "/pyq/analysis", "/current-affairs", "/login", "/bundles"]) await audit(page, path);
+      if (features.syllabus) {
+        // The subjects start closed, which hides their topics from the scan above.
+        await page.goto(EXAM);
+        for (const subject of await page.locator('details[id^="subject-"] > summary').all()) await subject.click();
+        await expect(page.locator('details[id^="subject-"]:not([open])')).toHaveCount(0);
+        await expectNoHorizontalScroll(page);
+        expect(await scan(page), "axe violations on the opened syllabus").toEqual([]);
+      }
       await audit(page, `/bundles/${bundleId}`);
       await expect(page.getByRole("heading", { level: 1, name: "E2E accessibility bundle" })).toBeVisible();
     });

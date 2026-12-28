@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 /*
  * Expanding feature cards. On md+ the three cards share one row; the hovered (or keyboard-focused) card grows and
  * the others shrink, with flex-grow animated. Each card's scene is wider than a collapsed card, so it is cropped on
- * the right until the card opens up. Practice starts open. Phones get a plain stack.
+ * the right until the card opens up. Practice starts open. Phones get one row to swipe,
+ * so the cards add one card of height, not three.
  */
 
 function NotesScene() {
@@ -131,7 +132,7 @@ function MockScene() {
           </span>
         </div>
         <div>
-          <p className="font-semibold">2024 objective paper</p>
+          <p className="font-semibold">2022 objective paper</p>
           <p className="text-sm text-white/70">10 answered · 2 for review · 3 left</p>
         </div>
       </div>
@@ -291,12 +292,12 @@ const NOTES_CARDS = (syllabusHref: string): Card[] => [
 
 function CardRow({ cards }: { cards: Card[] }) {
   return (
-    <ul className="group/cards mt-10 flex flex-col gap-4 sm:mt-12 md:h-[27rem] md:flex-row md:gap-3">
+    <ul className="group/cards -mx-4 mt-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] sm:mt-12 md:mx-0 md:h-[27rem] md:overflow-visible md:px-0">
       {cards.map((c) => (
         <li
           key={c.title}
           className={cn(
-            "md:min-w-0 md:basis-0 md:transition-[flex-grow] md:duration-500 md:ease-[cubic-bezier(0.2,0.8,0.2,1)] md:motion-reduce:transition-none",
+            "w-[85%] max-w-sm shrink-0 snap-start md:w-auto md:max-w-none md:shrink md:min-w-0 md:basis-0 md:transition-[flex-grow] md:duration-500 md:ease-[cubic-bezier(0.2,0.8,0.2,1)] md:motion-reduce:transition-none",
             // Hover or keyboard focus opens a card; the default-open card closes while another one is open.
             c.open
               ? "md:grow-[1.9] md:group-focus-within/cards:grow md:group-hover/cards:grow"

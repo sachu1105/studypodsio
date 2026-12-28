@@ -43,6 +43,7 @@ export default async function PyqPage() {
   // Signed-in students see "Unlocked" on papers from bundles they own instead of the price.
   const ownedBundles = user ? await ownedBundleIds(user.id) : new Set<string>();
   const free = papers.filter((p) => p.access === "free").length;
+  const hasPaid = papers.some((p) => p.access === "bundle");
   const span =
     years.length > 1 ? `${years.at(-1)!.year} to ${years[0].year}` : years.length === 1 ? `${years[0].year}` : null;
 
@@ -102,27 +103,29 @@ export default async function PyqPage() {
             </Button>
           </section>
 
-          <section className="rounded-2xl border bg-card p-5">
-            <h2 className="flex items-center gap-2 text-base font-medium">
-              <Sparkles className="size-4 text-primary" aria-hidden="true" /> Free and premium
-            </h2>
-            <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-muted-foreground">
-              <li>
-                <span className="font-medium text-foreground">Free:</span> every question of every paper, and the
-                descriptive papers in full.
-              </li>
-              <li>
-                <span className="font-medium text-foreground">Premium:</span> timed attempts of the objective papers
-                and the full answer key with explanations. Pay once per pack, no subscription.
-              </li>
-            </ul>
-            <Link
-              href="/bundles"
-              className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-            >
-              See paper packs <ArrowRight className="size-3.5" aria-hidden="true" />
-            </Link>
-          </section>
+          {hasPaid && (
+            <section className="rounded-2xl border bg-card p-5">
+              <h2 className="flex items-center gap-2 text-base font-medium">
+                <Sparkles className="size-4 text-primary" aria-hidden="true" /> Free and premium
+              </h2>
+              <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-muted-foreground">
+                <li>
+                  <span className="font-medium text-foreground">Free:</span> every question of every paper, and the
+                  descriptive papers in full.
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">Premium:</span> timed attempts of the objective papers
+                  and the full answer key with explanations. Pay once per pack, no subscription.
+                </li>
+              </ul>
+              <Link
+                href="/bundles"
+                className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              >
+                See paper packs <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </section>
+          )}
         </aside>
       </div>
     </div>

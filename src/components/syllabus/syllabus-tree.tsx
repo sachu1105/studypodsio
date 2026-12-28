@@ -1,27 +1,40 @@
 import Link from "next/link";
-import { ChevronDown, ChevronRight, CornerDownRight, FileQuestion, PenLine } from "lucide-react";
+import { ChevronDown, ChevronRight, CornerDownRight, PenLine } from "lucide-react";
 import { SubjectProgress, TopicBadge, TopicTick } from "@/components/syllabus/progress";
+import { SubjectDetails } from "@/components/syllabus/subject-details";
 import type { SyllabusSubject, SyllabusTopic } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
-/** "2.3" for a topic, "2.3.1" for a subtopic. Topics arrive in reading order (each topic, then its subtopics). */
-function numbering(topics: SyllabusTopic[], subjectNo: number) {
-  const out = new Map<string, string>();
-  let t = 0;
-  let sub = 0;
-  for (const topic of topics) {
-    if (topic.parentId) out.set(topic.id, `${subjectNo}.${t}.${++sub}`);
-    else {
-      sub = 0;
-      out.set(topic.id, `${subjectNo}.${++t}`);
-    }
-  }
-  return out;
-}
-
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-export function SyllabusTree({ examSlug, subjects }: { examSlug: string; subjects: SyllabusSubject[] }) {
+/** How often each topic was asked in the published objective papers. */
+export type AskedInPapers = { years: number[]; byTopic: Map<string, number> };
+
+/** The one line under a topic's name. What the papers asked comes first; without papers, what there is to practise. */
+function topicFact(topic: SyllabusTopic, subject: SyllabusSubject, asked: AskedInPapers | null) {
+  if (subject.kind === "objective" && asked) {
+    const n = asked.byTopic.get(topic.id) ?? 0;
+    const where = asked.years.length === 1 ? `in ${asked.years[0]}` : `in ${asked.years.length} papers`;
+    if (n > 0) return `${n} asked ${where}`;
+    // A parent may only be asked through its subtopics, which show their own counts.
+    return subject.topics.some((t) => t.parentId === topic.id) ? null : `Not asked ${where}`;
+  }
+  if (topic.questionCount === 0) return null;
+  return subject.kind === "descriptive"
+    ? plural(topic.questionCount, "question", "questions")
+    : plural(topic.questionCount, "practice question", "practice questions");
+}
+
+/** Subjects closed, so the whole exam fits on one screen; each opens to its topics (see SubjectDetails). */
+export function SyllabusTree({
+  examSlug,
+  subjects,
+  asked,
+}: {
+  examSlug: string;
+  subjects: SyllabusSubject[];
+  asked: AskedInPapers | null;
+}) {
   if (subjects.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
@@ -33,14 +46,13 @@ export function SyllabusTree({ examSlug, subjects }: { examSlug: string; subject
   return (
     <div className="space-y-4">
       {subjects.map((subject, i) => {
-        const questions = subject.topics.reduce((n, t) => n + t.questionCount, 0);
-        const numbers = numbering(subject.topics, i + 1);
         const mainCount = subject.topics.filter((t) => !t.parentId).length;
         return (
-          <details
+          <SubjectDetails
             key={subject.id}
-            id={`subject-${subject.id}`}
-            open
+            subjectId={subject.id}
+            anchors={[`subject-${subject.id}`, ...(subject.kind === "descriptive" ? ["descriptive"] : [])]}
+            topicIds={subject.topics.map((t) => t.id)}
             className="group scroll-mt-24 overflow-hidden rounded-2xl border bg-card"
           >
             <summary
@@ -57,20 +69,12 @@ export function SyllabusTree({ examSlug, subjects }: { examSlug: string; subject
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[1.0625rem] leading-snug font-semibold">
                   {subject.name}
-                  {subject.marks !== null && (
-                    <span className="font-normal text-muted-foreground"> · {subject.marks} marks</span>
-                  )}
                 </span>
                 <span className="text-sm text-muted-foreground">
+                  {subject.marks !== null && `${subject.marks} marks · `}
                   {subject.kind === "descriptive"
                     ? plural(mainCount, "writing type", "writing types")
                     : plural(mainCount, "topic", "topics")}
-                  {questions > 0 &&
-                    ` · ${
-                      subject.kind === "descriptive"
-                        ? plural(questions, "question", "questions")
-                        : plural(questions, "practice question", "practice questions")
-                    }`}
                 </span>
               </span>
               {subject.kind === "objective" && <SubjectProgress topicIds={subject.topics.map((t) => t.id)} />}
@@ -80,7 +84,9 @@ export function SyllabusTree({ examSlug, subjects }: { examSlug: string; subject
             </summary>
 
             <ul className="divide-y border-t">
-              {subject.topics.map((topic, j) => (
+              {subject.topics.map((topic, j) => {
+                const fact = topicFact(topic, subject, asked);
+                return (
                 <li key={topic.id}>
                   <Link
                     href={`/exams/${examSlug}/${topic.slug}`}
@@ -97,9 +103,6 @@ export function SyllabusTree({ examSlug, subjects }: { examSlug: string; subject
                     )}
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                        <span className="text-sm font-medium text-muted-foreground tabular-nums">
-                          {numbers.get(topic.id)}
-                        </span>
                         <span
                           className={cn(
                             "leading-snug transition-colors group-hover/topic:text-primary",
@@ -110,19 +113,7 @@ export function SyllabusTree({ examSlug, subjects }: { examSlug: string; subject
                         </span>
                         {subject.kind === "objective" && <TopicBadge topicId={topic.id} isFirst={i === 0 && j === 0} />}
                       </span>
-                      {(topic.questionCount > 0 || topic.weightageNote) && (
-                        <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
-                          {topic.questionCount > 0 && (
-                            <span className="inline-flex items-center gap-1.5">
-                              <FileQuestion className="size-3.5" aria-hidden="true" />
-                              {subject.kind === "descriptive"
-                                ? plural(topic.questionCount, "question", "questions")
-                                : plural(topic.questionCount, "practice question", "practice questions")}
-                            </span>
-                          )}
-                          {topic.weightageNote && <span>{topic.weightageNote}</span>}
-                        </span>
-                      )}
+                      {fact && <span className="text-sm text-muted-foreground">{fact}</span>}
                     </span>
                     <span aria-hidden="true" className="hidden text-sm font-medium text-primary opacity-0 transition-opacity group-hover/topic:opacity-100 sm:inline">
                       Open
@@ -133,9 +124,10 @@ export function SyllabusTree({ examSlug, subjects }: { examSlug: string; subject
                     />
                   </Link>
                 </li>
-              ))}
+                );
+              })}
             </ul>
-          </details>
+          </SubjectDetails>
         );
       })}
     </div>

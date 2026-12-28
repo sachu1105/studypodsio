@@ -3,7 +3,7 @@ import "server-only";
 import { and, asc, desc, eq, gte, ilike, inArray, lt, lte, or, sql, type SQL } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { getDb, isDbConfigured, schema as s } from "@/db";
-import { addDays, CA_CATEGORIES, CA_TAG, mondayOf, todayIST, type CaCategoryKey } from "@/lib/ca/constants";
+import { addDays, CA_CATEGORIES, CA_TAG, todayIST, type CaCategoryKey } from "@/lib/ca/constants";
 
 /** What the public pages show for one item. Never includes the feed's own text. */
 export type CaPublicItem = {
@@ -256,21 +256,31 @@ export const getPublishedDigests = unstable_cache(
   cacheOpts,
 );
 
-/** Home widget: this week so far (Monday to today), plus the latest published digest. */
+/**
+ * Home page: three stories from the latest edition, whichever day that was, from different categories where it can
+ * (Kerala and national first: the exam asks those most), plus the latest published digest.
+ */
 export const getCaHomeWidget = unstable_cache(
-  async (): Promise<{ weekStart: string; items: CaPublicItem[]; total: number; latestDigest: CaDigestSummary | null }> => {
-    const weekStart = mondayOf(todayIST());
-    if (!isDbConfigured) return { weekStart, items: [], total: 0, latestDigest: null };
-    const db = getDb();
-    const cond = and(published, gte(s.caItems.eventDate, weekStart), lte(s.caItems.eventDate, todayIST()));
-    const [items, [{ n }], digests] = await Promise.all([
-      db.select(publicColumns).from(s.caItems).where(cond).orderBy(desc(s.caItems.eventDate), desc(s.caItems.publishedAt)).limit(4),
-      db.select({ n: sql<number>`count(*)`.mapWith(Number) }).from(s.caItems).where(cond),
+  async (): Promise<{ items: CaPublicItem[]; latestDigest: CaDigestSummary | null }> => {
+    if (!isDbConfigured) return { items: [], latestDigest: null };
+    const [rows, digests] = await Promise.all([
+      getDb()
+        .select({ ...publicColumns, edition: editionDate })
+        .from(s.caItems)
+        .where(and(published, lte(s.caItems.eventDate, todayIST())))
+        .orderBy(desc(editionDate), desc(s.caItems.eventDate), desc(s.caItems.publishedAt))
+        .limit(60),
       getPublishedDigests(1),
     ]);
-    return { weekStart, items, total: n, latestDigest: digests[0] ?? null };
+    const rank = (c: CaCategoryKey) => (c === "kerala" ? -1 : categoryRank.get(c)!);
+    const edition = rows.filter((r) => r.edition === rows[0].edition).sort((a, b) => rank(a.category) - rank(b.category));
+    const firsts = edition.filter((r, i) => edition.findIndex((x) => x.category === r.category) === i);
+    const items = [...firsts, ...edition.filter((r) => !firsts.includes(r))]
+      .slice(0, 3)
+      .map(({ edition: _edition, ...item }) => item);
+    return { items, latestDigest: digests[0] ?? null };
   },
-  ["ca-home"],
+  ["ca-home-v3"],
   cacheOpts,
 );
 

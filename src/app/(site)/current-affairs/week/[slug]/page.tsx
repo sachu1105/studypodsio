@@ -44,7 +44,7 @@ export default async function WeeklyDigestPage({ params }: Props) {
 
   return (
     <BookmarksProvider>
-      <div className="container-page py-8 sm:py-12">
+      <div className="container-article py-8 sm:py-12">
         <Link
           href="/current-affairs"
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground print:hidden"

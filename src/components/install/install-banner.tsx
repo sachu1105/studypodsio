@@ -37,8 +37,8 @@ export function InstallBanner() {
     if (installed) remember();
   }, [installed]);
 
-  // The account page has its own install card; topic pages have the practice buttons in the same spot.
-  const hiddenHere = pathname === "/account" || /^\/exams\/[^/]+\/[^/]+/.test(pathname);
+  // The account page has its own install card; on the home and topic pages it would cover the question.
+  const hiddenHere = pathname === "/" || pathname === "/account" || /^\/exams\/[^/]+\/[^/]+/.test(pathname);
   if (!ready || installed || dismissed || platform === "desktop" || hiddenHere) return null;
 
   return (

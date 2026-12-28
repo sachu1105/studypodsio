@@ -251,24 +251,28 @@ export default async function TopicPage({ params }: Params) {
                 <h2 id="papers-heading" className="mb-3 text-xl font-medium tracking-tight">
                   In previous papers
                 </h2>
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
-                  <span className="min-w-0 flex-1 text-[0.9375rem]">
-                    {pyq.years.length
+                <div className="rounded-xl border bg-card p-5">
+                  <p className="text-[0.9375rem]">
+                    {pyq.years.length && pyq.papers === 1
+                      ? `${fmtPct(pyq.avgPct)} of the ${pyq.years[0]} paper was on this topic.`
+                      : pyq.years.length
                       ? `Asked in ${pyq.years.length} of ${pyq.papers} papers, ${fmtPct(pyq.avgPct)} of each paper on average.`
                       : pyq.papers === 1
                         ? "Not asked in the last paper."
                         : `Not asked in the last ${pyq.papers} papers.`}
-                  </span>
-                  <Button asChild variant="outline" size="sm">
-                    <Link href="/pyq">
-                      <History /> Attempt a paper
-                    </Link>
-                  </Button>
-                  <Button asChild variant="ghost" size="sm">
-                    <Link href="/pyq/analysis">
-                      <BarChart3 /> Topic analysis
-                    </Link>
-                  </Button>
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2 *:grow sm:*:grow-0">
+                    <Button asChild variant="outline">
+                      <Link href="/pyq">
+                        <History /> Attempt a paper
+                      </Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                      <Link href="/pyq/analysis">
+                        <BarChart3 /> Topic analysis
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
                 {!topic.isStaticGk && (
                   <p className="mt-3 flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-sm text-warning-soft-foreground">

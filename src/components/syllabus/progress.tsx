@@ -51,6 +51,9 @@ export function SyllabusProgressProvider({
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }
 
+/** loaded is null until it is known whether the student is signed in. */
+export const useSyllabusProgress = () => useContext(ProgressContext);
+
 export function TopicTick({ topicId }: { topicId: string }) {
   const { loaded } = useContext(ProgressContext);
   const done = loaded?.completed.has(topicId) ?? false;
@@ -86,11 +89,12 @@ export function SubjectProgress({ topicIds }: { topicIds: string[] }) {
   const done = topicIds.filter((id) => loaded.completed.has(id)).length;
   const pct = Math.round((done / topicIds.length) * 100);
   return (
-    <span className="hidden items-center gap-2.5 sm:flex">
+    <span className="flex shrink-0 items-center gap-2.5">
       <span className="text-sm text-muted-foreground tabular-nums">
         {done}/{topicIds.length}
+        <span className="sr-only"> done</span>
       </span>
-      <span className="h-1.5 w-16 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+      <span className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-muted sm:block" aria-hidden="true">
         <span className="block h-full rounded-full bg-ink transition-[width]" style={{ width: `${pct}%` }} />
       </span>
     </span>

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { MarkdownContent } from "@/components/content/markdown";
 import { getDb, schema as s } from "@/db";
 import { getUser } from "@/lib/auth";
+import { isFreeQuestion } from "@/lib/free-questions";
 
 const schema = z.object({
   questionId: z.uuid(),
@@ -13,6 +14,7 @@ const schema = z.object({
 
 /**
  * Reveals the answer for one practice question, only after the user has chosen an option.
+ * Signed out, only the home page's free questions are answered.
  * Returns the explanation already rendered on the server (no Markdown library in the browser).
  */
 export async function checkPracticeAnswer(input: { questionId: string; selected: string }) {
@@ -20,7 +22,8 @@ export async function checkPracticeAnswer(input: { questionId: string; selected:
   if (!parsed.success) return { ok: false as const, error: "Invalid answer." };
 
   const user = await getUser();
-  if (!user) return { ok: false as const, error: "Please sign in to practise." };
+  if (!user && !(await isFreeQuestion(parsed.data.questionId)))
+    return { ok: false as const, error: "Please sign in to practise." };
 
   const [q] = await getDb()
     .select({ correct: s.questions.correctOption, explanation: s.questions.explanationMd })
