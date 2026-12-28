@@ -75,15 +75,16 @@ export function HomeHero({
 
       <div className="flex flex-col items-center px-4 pt-4 text-center sm:px-12 sm:pt-12 lg:items-start lg:py-20 lg:pr-4 lg:pl-14 lg:text-left xl:pl-16">
         {intro}
-        <div className="mt-8 hidden flex-wrap gap-3 lg:flex">
+        <div className={cn("mt-8 hidden gap-3 lg:flex", !next && "flex-wrap")}>
           {waiting ? (
             <Skeleton className="h-12 w-80 rounded-full" />
           ) : (
             <>
               {next ? (
-                <Button asChild size="lg" className="max-w-full">
-                  <Link href={next.href}>
-                    <span className="truncate">Continue: {next.title}</span> <ArrowRight />
+                <Button asChild size="lg">
+                  {/* The topic goes under the buttons: a long name in here pushed the second button to a new line. */}
+                  <Link href={next.href} aria-label={`Continue: ${next.title}`}>
+                    Continue <ArrowRight />
                   </Link>
                 </Button>
               ) : (
@@ -118,6 +119,11 @@ export function HomeHero({
             </>
           )}
         </div>
+        {next && (
+          <p className="mt-3 hidden max-w-full truncate text-sm text-muted-foreground lg:block">
+            Up next: <span className="font-medium text-foreground">{next.title}</span>
+          </p>
+        )}
         {stats}
       </div>
 
