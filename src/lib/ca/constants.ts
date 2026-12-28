@@ -116,6 +116,15 @@ export function editionStatus(latestEdition: string | null, now = new Date()): E
   return { kind: due ? "soon" : "late", next: today };
 }
 
+/**
+ * When an uploaded file's stories count as published, which decides their edition. A file dated before
+ * today (a late upload) goes to noon IST on its own day; any other file is published now.
+ */
+export function editionPublishedAt(fileDate: string | undefined, now = new Date()): Date {
+  if (!fileDate || fileDate >= todayIST(now)) return now;
+  return new Date(Date.parse(`${fileDate}T00:00:00Z`) + CA_EDITION_HOUR * 60 * 60 * 1000 - IST_OFFSET_MS);
+}
+
 const timeFmt = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 /** "12:04 pm" in IST. */
 export const formatCaTime = (iso: string) => timeFmt.format(new Date(iso)).replace(/\s?([ap])\.?m\.?/i, " $1m").toLowerCase();

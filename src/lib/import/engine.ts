@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq, inArray, max, or } from "drizzle-orm";
 import type { z } from "zod";
 import { getDb, schema as s } from "@/db";
-import { CA_CATEGORY_LABELS } from "@/lib/ca/constants";
+import { CA_CATEGORY_LABELS, editionPublishedAt, formatCaWeekday, todayIST } from "@/lib/ca/constants";
 import { pgCode } from "@/lib/db-errors";
 import { JsonSyntaxError, lineForPath, parseJsonWithLines } from "@/lib/import/json-pos";
 import {
@@ -946,7 +946,16 @@ async function importCurrentAffairs(
   });
   if (report.errors.length) return;
 
+  if (opts.publish && toInsert.length && data.date && data.date < todayIST()) {
+    report.warnings.push({
+      line: at(["date"]),
+      path: "/date",
+      message: `This file is dated ${formatCaWeekday(data.date)}, so its stories go into that day's edition, not today's.`,
+    });
+  }
+
   const status = opts.publish ? ("published" as const) : ("draft" as const);
+  const publishedAt = opts.publish ? editionPublishedAt(data.date) : null;
   const defaultTags = [data.exam ?? siteConfig.defaultExamSlug];
   for (const n of toInsert) {
     const [item] = await tx
@@ -961,7 +970,7 @@ async function importCurrentAffairs(
         sourceUrl: n.sourceUrl,
         status,
         createdBy: "admin",
-        publishedAt: opts.publish ? new Date() : null,
+        publishedAt,
       })
       .returning({ id: s.caItems.id });
     if (n.mcqs.length) {
