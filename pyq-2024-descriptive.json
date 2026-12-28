@@ -1,0 +1,63 @@
+{
+  "exam": "kerala-hc-assistant",
+  "paper": {
+    "year": 2024,
+    "type": "descriptive",
+    "title": "Kerala High Court Assistant Descriptive Test 2024",
+    "exam_date": "2024-10-27",
+    "duration_minutes": 60,
+    "total_marks": 60,
+    "access": "free",
+    "source_note": "Question paper code 24034, High Court of Kerala Assistant recruitment 2024 (descriptive part). Free to practise; no answer key is published for the descriptive test."
+  },
+  "questions": [
+    {
+      "no": 1,
+      "writing_type": "precis",
+      "prompt": "Read the following passage and write a précis of the content, reducing it to around one-third of its length.",
+      "passage": "People today are much cleverer than they were in previous generations. A study of 72 countries found that average IQs rose by 2.2 points a decade between 1948 and 2020. This stunning change is known as the \"Flynn effect\" after James Flynn, the scientist who first noticed it. Flynn was initially baffled by his discovery. It took millions of years for the brain to evolve. How could it improve so rapidly over just a few decades?\n\nThe answer is largely that people were becoming better nourished and mentally stimulated. Just as muscles need food and exercise to grow strong, so the brain needs the right nutrients and activity to develop. Kids today are much less likely to be malnourished than they were in past decades, and more likely to go to school. Yet there is no room for complacency.\n\nYoung minds today are being squandered in two ways. In rich countries, the Flynn effect has largely run its course and educational attainment there has levelled off. By far the graver problem, however, is that in poor and middle-income countries, many children are still too ill-fed to reach their cognitive potential.\n\nGlobally, 22% of under-fives—roughly 150m children—are malnourished to the point of stunting. That means their brains are likely to be stunted, too. Half the world's children suffer micronutrient deficiency, which can also impede brain development. Poor nutrition and a lack of stimulation can translate into a loss of as many as 15 IQ points. This has woeful consequences: one study found stunting led to incomes being 25% lower. Damage incurred during the \"golden window\" of the first 1,000 days after conception is likely to be permanent.\n\nSome argue that human intelligence will matter less as people outsource their thinking to artificial intelligence. To assume this would be as foolish as betting 100 years ago that the invention of the car would make it unnecessary to walk. In the workplace, human intelligence and AI will probably complement each other. And brains are for the joy of thinking, as well as earning money. Steven Pinker of Harvard University calls intelligence \"a tailwind in life\", helping people adapt rationally to new challenges or a changing environment. For the modest price of a simple, balanced diet, the next generation can have a stronger tailwind. It would not only be wrong to refuse them. It would be stupid.",
+      "instructions": "Section I. One-third of this passage is about 130 words. Use your own words.",
+      "word_limit": 130,
+      "marks": 10,
+      "suggested_minutes": 12,
+      "important": true
+    },
+    {
+      "no": 2,
+      "writing_type": "comprehension",
+      "prompt": "Read the following passage and answer the questions given below in not more than three sentences each. (10 × 2 = 20 marks)\n\n1. What are the ordeals experienced by women who have been victimized by an intimate partner or a stranger?\n2. What are the findings of Tolman and Rosen and Sullivan and Bybee regarding violence against women?\n3. Why do women stay back with their attackers even after undergoing too much of domestic violence?\n4. What are the harsh realities assaulted women deal with in life?\n5. How is violence explained in the passage?\n6. What is advocacy service?\n7. What are the reasons associated with the violence against pregnant women?\n8. What is the tactic used by people who abuse women? Why?\n9. How have the communities reacted to violence against women?\n10. What is the central argument of this passage?",
+      "passage": "Violence against women affects the ability of women to achieve full functioning in the world. I define violence against women as physical, sexual, and emotional violence against women and girls by intimates, acquaintances, or strangers. Like many researchers, I view it as a patriarchal mechanism for controlling women, defined particularly by the use of power, force, manipulation, and isolation.\n\nWomen who have been victimized by an intimate partner or a stranger often experience fear, shame, and isolation. People who abuse women may use the tactic of isolation by deliberately isolating them from friends, family, work, and social institutions. These abusers often perceive connections with others in the community as a threat to their system of power and control. Women tend to be cut off from law enforcement, courts, healthcare systems, and other sources of social support. According to Sullivan, it has been suggested that a critical reason so many women remain with or return to their assailants is a lack of access to community resources; specifically, housing, legal assistance, employment, education, finances, childcare and social support systems. This isolation from such social support is so pervasive that the most common form of intervention with survivors of violence is advocacy services. The purpose of such advocacy services is to enhance the quality of women's lives by improving their access to community resources and increasing the social support available to them. Furthermore, because of the nature of the isolation associated with a problem such as violence against women and the fact that it is understood as a community rather than individual problem, many communities have developed community response teams to violence consisting of representatives of various institutions in the community.\n\nWomen who have been assaulted or battered may be dealing with the realities of Post-Traumatic Stress Disorder (PTSD), anxiety, depression, and other physical health problems. Tolman and Rosen found that women who experienced domestic violence in the past year reported three times as many mental health disorders as their non-abused counterparts. Sullivan and Bybee found that when abuse in an intimate relationship ceased, the victim's physical health improved. Nasir and Hyder identified domestic violence among pregnant women in developing countries as a significant global health issue. The main risk factors in their research were identified as belonging to a low-income group, little education in both partners, and unplanned pregnancy. Many survivors of violence must cope with memories of traumatic events, thoughts of suicide, and the effects of physical injuries. The ongoing effects of violence—physical and emotional—can be barriers to women's ability to engage in the community, get vocational training and education, and work in both formal and informal sectors.",
+      "instructions": "Section II. Answer all ten questions, numbering each answer. Not more than three sentences each; 2 marks each.",
+      "marks": 20,
+      "suggested_minutes": 20,
+      "important": true
+    },
+    {
+      "no": 3,
+      "writing_type": "essay",
+      "prompt": "Write a short essay of around 150 words on: The practical use of Artificial Intelligence in jurisprudence.",
+      "instructions": "Section III. Choose any two of the three topics (questions 3, 4 and 5) and write a short essay on each, not exceeding 150 words. 15 marks each.",
+      "word_limit": 150,
+      "marks": 15,
+      "suggested_minutes": 12
+    },
+    {
+      "no": 4,
+      "writing_type": "essay",
+      "prompt": "Write a short essay of around 150 words on: Your personal experience of climate change over the past decade.",
+      "instructions": "Section III. Choose any two of the three topics (questions 3, 4 and 5) and write a short essay on each, not exceeding 150 words. 15 marks each.",
+      "word_limit": 150,
+      "marks": 15,
+      "suggested_minutes": 12
+    },
+    {
+      "no": 5,
+      "writing_type": "essay",
+      "prompt": "Write a short essay of around 150 words on: Global impact on economic sanctions.",
+      "instructions": "Section III. Choose any two of the three topics (questions 3, 4 and 5) and write a short essay on each, not exceeding 150 words. 15 marks each.",
+      "word_limit": 150,
+      "marks": 15,
+      "suggested_minutes": 12
+    }
+  ]
+}
