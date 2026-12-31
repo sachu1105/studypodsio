@@ -4,6 +4,8 @@ import { getActiveBundles } from "@/lib/bundles";
 import { getCaSitemapEntries } from "@/lib/ca/queries";
 import { yearHref } from "@/lib/ca/years";
 import { getYearEditions } from "@/lib/ca/years/queries";
+import { getArticles } from "@/lib/constitution";
+import { articleHref } from "@/lib/constitution/href";
 import { getActiveExams, getAllTopicPaths } from "@/lib/content";
 import { getPyqPapers } from "@/lib/pyq";
 import { paperHref } from "@/lib/pyq-href";
@@ -20,6 +22,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   entries.push({ url: `${site}/kerala-high-court-assistant`, changeFrequency: "weekly", priority: 0.9 });
   entries.push({ url: `${site}/feedback`, changeFrequency: "yearly", priority: 0.3 });
   for (const p of await getLegalPages()) entries.push({ url: `${site}${p.href}`, changeFrequency: "yearly", priority: 0.2 });
+  entries.push({ url: `${site}/constitution`, changeFrequency: "monthly", priority: 0.9 });
+  for (const page of ["preamble", "schedules", "amendments"]) {
+    entries.push({ url: `${site}/constitution/${page}`, changeFrequency: "yearly", priority: 0.6 });
+  }
+  for (const a of await getArticles()) {
+    if (!a.omitted) entries.push({ url: `${site}${articleHref(a.id)}`, changeFrequency: "yearly", priority: a.fav ? 0.7 : 0.4 });
+  }
   if (!isDbConfigured) return entries;
 
   const [exams, topics, bundles, ca, papers, years] = await Promise.all([

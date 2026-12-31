@@ -264,6 +264,8 @@ export const bundles = pgTable("bundles", {
   priceInr: integer("price_inr").notNull(),
   /** Optional "was" price in whole rupees, shown struck through with a "Save X%" badge. */
   compareAtInr: integer("compare_at_inr"),
+  /** How the pack looks on the site (label, icon, colour, animation): see src/lib/bundle-look.ts. Never affects price or access. */
+  look: jsonb("look").notNull().default({}),
   isActive: boolean("is_active").notNull().default(true),
   createdAt,
   updatedAt,
@@ -581,6 +583,8 @@ export const siteSettings = pgTable(
     announcement: text("announcement").notNull().default(""),
     announcementActive: boolean("announcement_active").notNull().default(false),
     paymentMode: paymentModeEnum("payment_mode").notNull().default("razorpay"),
+    /** Home page wording. A missing field shows the built-in text: see src/lib/home-copy.ts. */
+    homeCopy: jsonb("home_copy").notNull().default({}),
     updatedAt,
   },
   (t) => [check("site_settings_singleton", sql`${t.id} = 1`)],
@@ -593,6 +597,22 @@ export const policies = pgTable("policies", {
   intro: text("intro").notNull(),
   bodyMd: text("body_md").notNull(),
   /** Shown on the page as "Last updated". */
+  updatedAt,
+});
+
+/**
+ * Changes made in Admin → Constitution. An empty field shows the built-in version (src/lib/constitution), so a row
+ * only holds what an admin wrote.
+ */
+export const constitutionEdits = pgTable("constitution_edits", {
+  /** As printed: "21A". */
+  articleId: text("article_id").primaryKey(),
+  gist: text("gist").notNull().default(""),
+  keys: text("keys").notNull().default(""),
+  tip: text("tip").notNull().default(""),
+  note: text("note").notNull().default(""),
+  /** Replaces the official text, one line per clause; two spaces of indent per level. */
+  bodyText: text("body_text").notNull().default(""),
   updatedAt,
 });
 

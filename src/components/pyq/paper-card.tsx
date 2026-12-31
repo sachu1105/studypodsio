@@ -10,9 +10,11 @@ import {
   PlayCircle,
   Sparkles,
 } from "lucide-react";
-import { MESH_CHIP, PremiumMesh } from "@/components/bundles/premium-backdrop";
+import { LookIcon } from "@/components/bundles/look-icon";
+import { LOOK_BG, lookStyle, MESH_CHIP, PremiumMesh } from "@/components/bundles/premium-backdrop";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getBundleLook } from "@/lib/looks";
 import { bundleScope, FREE_ANSWER_PREVIEW, type PaperSummary, type PaperYear } from "@/lib/pyq";
 import { paperHref } from "@/lib/pyq-href";
 import { cn, fmtNum } from "@/lib/utils";
@@ -206,7 +208,7 @@ const CHIP = "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs fo
  * Both papers of a year in one bundle: a single premium panel with the papers inside it and the price and
  * "Unlock" button once, at the foot, so it never reads as two purchases.
  */
-function PaperPack({
+async function PaperPack({
   objective,
   descriptive,
   owned,
@@ -217,6 +219,7 @@ function PaperPack({
 }) {
   const bundle = objective.bundle!;
   const scope = bundleScope(bundle);
+  const look = await getBundleLook(bundle.id);
   const save =
     bundle.compareAtInr && bundle.compareAtInr > bundle.priceInr
       ? Math.round(((bundle.compareAtInr - bundle.priceInr) / bundle.compareAtInr) * 100)
@@ -224,13 +227,13 @@ function PaperPack({
   const unlockLabel =
     bundle.papers.length === 2 ? "Unlock both" : bundle.papers.length > 2 ? `Unlock all ${bundle.papers.length}` : "Unlock";
   return (
-    <div className="rounded-2xl bg-[linear-gradient(200deg,rgb(221_247_58/0.9),rgb(143_214_33/0.35)_30%,rgb(255_255_255/0.06)_60%,rgb(30_127_69/0.55))] p-px shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_28px_-12px_rgb(0_0_0/0.3)]">
-      <div className="relative isolate overflow-hidden rounded-[calc(1rem-1px)] bg-[#052616] p-4 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] sm:p-6">
-        <PremiumMesh />
+    <div className="rounded-2xl bg-[linear-gradient(200deg,var(--look-accent),transparent_60%,var(--look-dark))] p-px shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_28px_-12px_rgb(0_0_0/0.3)]" style={lookStyle(look.color)}>
+      <div className={cn("relative isolate overflow-hidden rounded-[calc(1rem-1px)] p-4 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] sm:p-6", LOOK_BG)}>
+        <PremiumMesh color={look.color} animation={look.animation} />
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="text-lg leading-snug font-semibold sm:text-xl">
-              {owned ? `You own ${scope}` : "Two papers, one price"}
+              {owned ? `You own ${scope}` : look.headline || "Two papers, one price"}
             </h3>
             <p className="mt-1 max-w-xl text-sm text-white/80">
               {owned
@@ -241,11 +244,11 @@ function PaperPack({
           <span className={cn(CHIP, MESH_CHIP, "shrink-0")}>
             {owned ? (
               <>
-                <CheckCircle2 className="size-3.5 text-[oklch(0.9_0.15_120)]" aria-hidden="true" /> Unlocked
+                <CheckCircle2 className="size-3.5 text-[var(--look-accent,oklch(0.9_0.15_120))]" aria-hidden="true" /> Unlocked
               </>
             ) : (
               <>
-                <Sparkles className="size-3.5 text-[oklch(0.9_0.15_120)]" aria-hidden="true" /> Premium pack
+                <LookIcon name={look.icon} className="size-3.5 text-[var(--look-accent,oklch(0.9_0.15_120))]" /> {look.label || "Premium pack"}
               </>
             )}
           </span>
@@ -267,6 +270,7 @@ function PaperPack({
                     <span className={cn(CHIP, MESH_CHIP, "py-0.5")}>Save {save}%</span>
                   </>
                 )}
+                {look.offer && <span className={cn(CHIP, MESH_CHIP, "py-0.5")}>{look.offer}</span>}
               </p>
               <p className="mt-0.5 text-sm text-white/75">
                 For {scope} together. Pay once; no subscription.
@@ -289,12 +293,12 @@ function PackPaper({ paper, owned }: { paper: PaperSummary; owned: boolean }) {
   const objective = paper.type === "objective";
   const attemptHref = paperAttemptHref(paper);
   return (
-    <li className="flex flex-col rounded-xl bg-[#052616]/50 p-4 ring-1 ring-white/15 backdrop-blur-md">
+    <li className="flex flex-col rounded-xl bg-[var(--look-dark,#052616)]/50 p-4 ring-1 ring-white/15 backdrop-blur-md">
       <div className="flex items-start justify-between gap-2">
         <h4 className="leading-snug font-semibold">{objective ? "Objective test" : "Descriptive test"}</h4>
         {!owned && (
           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-white/75">
-            <CheckCircle2 className="size-3.5 text-[oklch(0.9_0.15_120)]" aria-hidden="true" /> Included
+            <CheckCircle2 className="size-3.5 text-[var(--look-accent,oklch(0.9_0.15_120))]" aria-hidden="true" /> Included
           </span>
         )}
       </div>

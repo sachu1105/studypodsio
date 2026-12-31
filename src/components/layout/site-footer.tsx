@@ -55,6 +55,7 @@ export async function SiteFooter() {
     { href: "/pyq", label: "Previous papers" },
     { href: "/pyq/analysis", label: "Topic-wise analysis" },
     { href: "/current-affairs", label: "Current affairs" },
+    { href: "/constitution", label: "Constitution" },
     // Nothing to sell while every paper is free: the bundles page would be empty.
     ...(papers.some((p) => p.access === "bundle") ? [{ href: "/bundles", label: "Paper bundles" }] : []),
   ];

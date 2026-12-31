@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getUser } from "@/lib/auth";
 import { getBundlePage, type BundlePageData, type BundlePaper } from "@/lib/bundles";
+import { getBundleLook } from "@/lib/looks";
 import { activeCheckout } from "@/lib/payments";
 import { FREE_ANSWER_PREVIEW } from "@/lib/pyq";
 import { paperHref } from "@/lib/pyq-href";
@@ -54,9 +55,10 @@ export default async function BundlePage({ params }: Props) {
   if (!bundle) notFound();
 
   const user = await getUser();
-  const [owned, checkout] = await Promise.all([
+  const [owned, checkout, look] = await Promise.all([
     user ? userHasBundle(user.id, bundle.id) : false,
     activeCheckout(),
+    getBundleLook(bundle.id),
   ]);
   const totalQuestions = bundle.papers.reduce((sum, p) => sum + p.questionCount, 0);
 
@@ -97,6 +99,7 @@ export default async function BundlePage({ params }: Props) {
             paperCount={bundle.papers.length}
             questionCount={totalQuestions}
             owned={owned}
+            look={look}
             footnote={
               owned
                 ? undefined

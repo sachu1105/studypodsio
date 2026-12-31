@@ -31,6 +31,7 @@ export const mainNav: readonly { href: string; label: string }[] = [
   ...(features.syllabus ? [{ href: examHref(), label: "Syllabus" }] : []),
   { href: "/pyq", label: "Previous papers" },
   { href: "/current-affairs", label: "Current affairs" },
+  { href: "/constitution", label: "Constitution" },
 ];
 
 /**

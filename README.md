@@ -29,6 +29,7 @@ with JSON import/export and paste-to-parse for fast entry. **No AI is needed to 
 - [Admin guide](#admin-guide)
 - [Mocks, previous papers and the descriptive test](#mocks-previous-papers-and-the-descriptive-test)
 - [Current affairs](#current-affairs)
+- [Constitution](#constitution)
 - [Testing](#testing)
 - [How it's built](#how-its-built)
 - [Project layout](#project-layout)
@@ -221,6 +222,10 @@ immediately. If content ever looks stale, use **Admin → Dashboard → Refresh 
 
 Everything is at `/admin` (admins only; everyone else gets a 404).
 
+- **Home page:** change the headlines and the sentences around them. An empty field shows the original.
+- **Constitution:** change the explanation, memory trick or text of any Article.
+- **Paid bundles → Edit → How it looks:** label, offer text, headline, icon, colour and animation of a pack.
+  Display only: the price and who gets access never depend on it.
 - **Content:** exams → subjects → topics.
   - Notes are Markdown, with a live preview. Each `##` heading becomes a collapsible section on the
     topic page.
@@ -417,6 +422,26 @@ in `.env.local`); on Vercel, set `ANTHROPIC_API_KEY`. With the flag off, no AI c
 
 **PDF.** The digest page has **Print or save as PDF**, which uses a print-friendly layout with the
 site chrome hidden. A server-generated PDF in Storage (the `pdf_path` column) isn't built yet.
+
+## Constitution
+
+`/constitution` searches all Articles, the Schedules and the amendments. Each Article has its own page.
+
+- **Text and amendment history** come from the Government of India's official PDF edition (Legislative Department), never from another website. The date of the edition is `asOf` in `src/lib/constitution/data.json`.
+- **Explanations, search words and memory tricks** are our own: `scripts/constitution/notes-*.txt`, `src/lib/constitution/memory.ts` and `extras.ts`.
+- **Small changes** need no code: Admin → Constitution. Only what you write is stored (`constitution_edits`); an empty field shows the built-in version.
+
+When a new official edition is published, download the PDF and run (needs Python and `pymupdf`):
+
+```bash
+pip install --target <pylib> pymupdf
+python -I scripts/constitution/extract.py <pylib> <official.pdf> <raw.json>
+cd scripts/constitution && python -I build.py <raw.json> extra.json ../../src/lib/constitution/data.json
+```
+
+`build.py` prints anything it could not read. Compare those Articles with the PDF, put corrections in `extra.json`, and set the new `asOf` date at the end of `build.py`.
+
+**107th Amendment (2026):** the edition of 10 September 2026 is older than it, so Articles 54, 55, 81, 82, 170, 330, 332 and 334A show the earlier wording with a notice. Pasting the new text in Admin → Constitution removes the notice.
 
 ## Testing
 

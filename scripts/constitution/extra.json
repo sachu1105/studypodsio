@@ -1,0 +1,255 @@
+{
+ "22": {
+  "note": "The 44th Amendment (1978) would shorten the limit in clause (4) from three months to two, but that change has never been brought into force.",
+  "am": []
+ },
+ "31C": {
+  "note": "In Minerva Mills (1980) the Supreme Court struck down the 42nd Amendment's wider wording. Only laws giving effect to Article 39(b) and (c) are protected. In Kesavananda Bharati (1973) it had also struck down the part of this Article that kept courts out.",
+  "am": []
+ },
+ "54": {
+  "am": [
+   {
+    "n": 107,
+    "y": 2026,
+    "wef": "2026-12-12",
+    "d": "Added the Union territory of Jammu and Kashmir to the electoral college, alongside Delhi and Puducherry."
+   }
+  ]
+ },
+ "55": {
+  "am": [
+   {
+    "n": 107,
+    "y": 2026,
+    "wef": "2026-12-12",
+    "d": "The 1971 census stays the base for the value of votes until 2051."
+   }
+  ]
+ },
+ "81": {
+  "am": [
+   {
+    "n": 107,
+    "y": 2026,
+    "wef": "2026-12-12",
+    "d": "Raised the maximum strength of the Lok Sabha from 530 to 815 members for the States, and from 20 to 35 for the Union territories."
+   }
+  ]
+ },
+ "82": {
+  "am": [
+   {
+    "n": 107,
+    "y": 2026,
+    "wef": "2026-12-12",
+    "d": "Linked the number of seats to Article 334A and extended the freeze until 2051."
+   }
+  ]
+ },
+ "170": {
+  "am": [
+   {
+    "n": 107,
+    "y": 2026,
+    "wef": "2026-12-12",
+    "d": "Raised the maximum size of a Legislative Assembly from 500 to 650 members and extended the freeze until 2051."
+   }
+  ]
+ },
+ "330": {
+  "am": [
+   {
+    "n": 107,
+    "y": 2026,
+    "wef": "2026-12-12",
+    "d": "Moved the census references for reserved seats to 2051."
+   }
+  ]
+ },
+ "332": {
+  "am": [
+   {
+    "n": 107,
+    "y": 2026,
+    "wef": "2026-12-12",
+    "d": "Continued the special provisions for Scheduled Tribe seats in five north-eastern States until 2051."
+   }
+  ]
+ },
+ "334A": {
+  "am": [
+   {
+    "n": 107,
+    "y": 2026,
+    "wef": "2026-12-12",
+    "d": "Replaced this Article. Women's reservation now starts after the first delimitation under the 107th Amendment, which increases seats by 50%."
+   }
+  ]
+ },
+ "124": {
+  "note": "Two things to know when reading the text. It says \"seven other Judges\", but Parliament has raised the number to 37 (Act 14 of 2026). It also prints wording from the 99th Amendment (National Judicial Appointments Commission), which the Supreme Court struck down on 16 October 2015. Judges are appointed through the collegium.",
+  "am": [],
+  "set": [
+   {
+    "n": 15,
+    "y": 1963,
+    "wef": "1963-10-05",
+    "d": "Added clause (2A), on how a Judge’s age is decided."
+   },
+   {
+    "n": 99,
+    "y": 2014,
+    "wef": "2015-04-13",
+    "d": "Replaced consultation with Judges by a recommendation of the National Judicial Appointments Commission.",
+    "struck": true
+   }
+  ]
+ },
+ "124A": {
+  "note": "Not in effect. The Supreme Court struck down the 99th Amendment on 16 October 2015.",
+  "am": []
+ },
+ "124B": {
+  "note": "Not in effect. The Supreme Court struck down the 99th Amendment on 16 October 2015.",
+  "am": []
+ },
+ "124C": {
+  "note": "Not in effect. The Supreme Court struck down the 99th Amendment on 16 October 2015.",
+  "am": []
+ },
+ "368": {
+  "note": "In Minerva Mills (1980) the Supreme Court struck down clauses (4) and (5). Parliament cannot change the basic structure of the Constitution (Kesavananda Bharati, 1973).",
+  "am": []
+ },
+ "370": {
+  "note": "All clauses stopped operating from 6 August 2019 (C.O. 273), apart from one saying the whole Constitution applies to Jammu and Kashmir. The Supreme Court upheld this in December 2023.",
+  "am": [
+   {
+    "n": null,
+    "y": 2019,
+    "act": "Presidential Order C.O. 273",
+    "wef": "2019-08-06",
+    "d": "Ended the operation of all clauses, except one applying the whole Constitution to Jammu and Kashmir."
+   }
+  ]
+ },
+ "300A": {
+  "am": [
+   {
+    "n": 44,
+    "y": 1978,
+    "wef": "1979-06-20",
+    "d": "Added this Article when the fundamental right to property was removed."
+   }
+  ]
+ },
+ "239A": {
+  "am": []
+ },
+ "51A": {
+  "am": [
+   {
+    "n": 42,
+    "y": 1976,
+    "wef": "1977-01-03",
+    "d": "Added this Article with ten duties, in a new Part IVA."
+   }
+  ]
+ },
+ "338A": {
+  "am": [
+   {
+    "n": 89,
+    "y": 2003,
+    "wef": "2004-02-19",
+    "d": "Added this Article, giving Scheduled Tribes a separate Commission."
+   }
+  ]
+ },
+ "350B": {
+  "am": [
+   {
+    "n": 7,
+    "y": 1956,
+    "wef": "1956-11-01",
+    "d": "Added this Article."
+   }
+  ]
+ },
+ "239AB": {
+  "am": [
+   {
+    "n": 69,
+    "y": 1991,
+    "wef": "1992-02-01",
+    "d": "Added this Article."
+   }
+  ]
+ },
+ "334": {
+  "am": [
+   {
+    "n": 104,
+    "y": 2019,
+    "wef": "2020-01-25",
+    "d": "Extended SC and ST reservation to eighty years, and let Anglo-Indian nomination end at seventy."
+   }
+  ],
+  "drop": [
+   104
+  ]
+ },
+ "243ZH": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ },
+ "243ZI": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ },
+ "243ZJ": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ },
+ "243ZK": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ },
+ "243ZL": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ },
+ "243ZM": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ },
+ "243ZN": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ },
+ "243ZO": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ },
+ "243ZP": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ },
+ "243ZQ": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ },
+ "243ZR": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ },
+ "243ZS": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ },
+ "243ZT": {
+  "note": "In 2021 the Supreme Court held that Part IXB applies only to multi-State co-operative societies, because the States had not ratified the 97th Amendment (Union of India v. Rajendra N. Shah).",
+  "am": []
+ }
+}

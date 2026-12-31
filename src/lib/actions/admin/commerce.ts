@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getDb, schema as s } from "@/db";
 import { paymentModeEnum } from "@/db/schema";
 import { audit, q } from "@/lib/audit";
+import { bundleLookSchema } from "@/lib/bundle-look";
 import { syncPaperTest } from "@/lib/pyq-sync";
 import { pingRazorpay, isRazorpayConfigured } from "@/lib/razorpay";
 import {
@@ -30,14 +31,22 @@ const bundleSchema = z.object({
   priceInr: zInt(1, 100_000),
   compareAtInr: z.preprocess((v) => (v === "" || v == null ? null : v), zInt(1, 100_000).nullable()),
   isActive: zCheckbox,
+  look: bundleLookSchema,
 }).refine((b) => b.compareAtInr == null || b.compareAtInr > b.priceInr, {
   path: ["compareAtInr"],
   message: "Must be higher than the price, or leave it empty.",
 });
 
+/** The form names the look's fields "look.color"…, which is also how their errors come back. */
+function splitLook(form: Record<string, FormDataEntryValue>) {
+  const [look, fields] = [true, false].map((want) => Object.entries(form).filter(([k]) => k.startsWith("look.") === want));
+  return { fields: Object.fromEntries(fields), look: Object.fromEntries(look.map(([k, v]) => [k.slice("look.".length), v])) };
+}
+
 export async function saveBundle(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await adminGuard();
-  const parsed = bundleSchema.safeParse(formObject(formData));
+  const { fields, look } = splitLook(formObject(formData));
+  const parsed = bundleSchema.safeParse({ ...fields, look });
   if (!parsed.success) return invalid(parsed.error);
   const { id, ...values } = parsed.data;
   let savedId = id;
@@ -49,7 +58,7 @@ export async function saveBundle(_prev: ActionState, formData: FormData): Promis
     summary: `${id ? "Updated" : "Created"} bundle ${q(values.title)} (₹${values.priceInr}${values.isActive ? "" : ", inactive"})`,
     meta: { priceInr: values.priceInr, compareAtInr: values.compareAtInr, isActive: values.isActive },
   });
-  refreshContent("/admin/bundles");
+  refreshContent("/admin/bundles", "/bundles", "/pyq");
   return ok(id ? "Bundle saved." : "Bundle created.");
 }
 

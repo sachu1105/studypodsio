@@ -3,7 +3,11 @@ import Link from "next/link";
 import { Package } from "lucide-react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { Button } from "@/components/ui/button";
+import { LookIcon } from "@/components/bundles/look-icon";
+import { LOOK_BG, lookStyle, MESH_CHIP, PremiumMesh } from "@/components/bundles/premium-backdrop";
 import { getActiveBundles } from "@/lib/bundles";
+import { getBundleLook } from "@/lib/looks";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Paper bundles",
@@ -13,7 +17,7 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function BundlesPage() {
-  const bundles = await getActiveBundles();
+  const bundles = await Promise.all((await getActiveBundles()).map(async (b) => ({ ...b, look: await getBundleLook(b.id) })));
 
   return (
     <div className="container-page py-6 sm:py-10">
@@ -33,7 +37,14 @@ export default async function BundlesPage() {
       ) : (
         <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
           {bundles.map((b) => (
-            <li key={b.id} className="flex flex-col rounded-2xl border bg-card p-5">
+            <li key={b.id} className="flex flex-col overflow-hidden rounded-2xl border bg-card p-5">
+              <div className={cn("relative isolate -mx-5 -mt-5 mb-4 flex h-24 flex-wrap content-end items-end gap-2 overflow-hidden p-4 text-xs font-medium", LOOK_BG)} style={lookStyle(b.look.color)}>
+                <PremiumMesh color={b.look.color} animation={b.look.animation} />
+                <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1", MESH_CHIP)}>
+                  <LookIcon name={b.look.icon} className="size-3.5" /> {b.look.label || "Full access pack"}
+                </span>
+                {b.look.offer && <span className={cn("rounded-full px-2.5 py-1", MESH_CHIP)}>{b.look.offer}</span>}
+              </div>
               <h2 className="text-lg font-medium leading-snug">{b.title}</h2>
               {b.description && <p className="mt-1.5 line-clamp-3 text-[0.9375rem] text-muted-foreground">{b.description}</p>}
               <p className="mt-3 text-sm text-muted-foreground">

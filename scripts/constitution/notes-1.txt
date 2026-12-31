@@ -1,0 +1,170 @@
+*1|India, that is Bharat, is a Union of States. Its territory is the States, the Union territories and any land it may acquire.|bharat, name of country, union of states, territory
+*2|Parliament can admit new States into the Union or set up new ones, on terms it thinks fit.|admit state, new state from outside
+2A|Made Sikkim an "associate State" for a short time in 1975, before it became a full State.|sikkim associate state
+*3|Parliament can make a new State from existing ones, or change a State's area, boundary or name. The President must recommend the Bill and the State's legislature is asked for its views.|telangana, state formation, rename state, boundary change
+4|Laws made under Articles 2 and 3 pass by simple majority. They do not count as constitutional amendments under Article 368.|simple majority, not an amendment
+*5|Who became a citizen on 26 January 1950: people domiciled in India who were born here, had a parent born here, or had lived here for five years.|citizen at commencement, domicile
+6|Citizenship for people who came to India from Pakistan. The dividing date is 19 July 1948.|partition migrants from pakistan
+7|People who moved to Pakistan after 1 March 1947 are not citizens, unless they came back on a resettlement permit.|partition migrants to pakistan
+8|People of Indian origin living abroad can become citizens by registering with an Indian diplomatic or consular office.|nri, overseas indian, indian origin
+*9|Anyone who voluntarily takes another country's citizenship is not an Indian citizen.|dual citizenship, foreign citizenship
+10|A citizen stays a citizen, subject to any law Parliament makes.|continue citizenship
+*11|Parliament has full power to make laws on gaining and losing citizenship. The Citizenship Act, 1955 comes from here.|citizenship act 1955, caa
+*12|For Part III, "the State" means the Union and State governments and legislatures, and all local and other authorities.|definition of state, other authorities, instrumentality
+*13|Any law that violates fundamental rights is void to that extent. This is a root of judicial review.|judicial review, void law, doctrine of eclipse, severability
+*14|Everyone is equal before the law and gets equal protection of the laws. It covers any person, not just citizens.|equality, equal protection, rule of law
+*15|The State cannot discriminate against citizens only on religion, race, caste, sex or place of birth. Special provisions for women, children, backward classes, SC/ST and EWS are allowed.|discrimination, reservation in education, ews 10 percent
+*16|Equal opportunity for citizens in government jobs, with room for reservation of posts.|government jobs, reservation in jobs, promotion quota, mandal, ews
+*17|Untouchability is abolished and practising it is an offence.|untouchability, caste, dalit, protection of civil rights act
+*18|The State gives no titles, except military and academic distinctions. Citizens cannot accept titles from a foreign State.|titles, bharat ratna, padma awards, sir
+*19|Six freedoms for citizens: speech, assembly, association, movement, residence, and profession or trade. Each can be reasonably restricted.|freedom of speech, press freedom, protest, assembly, union, movement, trade, internet
+*20|Three protections for an accused person: no punishment under a later law, no double punishment for one offence, and no forced self-incrimination.|ex post facto, double jeopardy, self incrimination, narco test
+*21|No one can be deprived of life or personal liberty except by procedure established by law. Courts read privacy, dignity, a clean environment and more into it.|right to life, privacy, dignity, puttaswamy, maneka gandhi, liberty
+*21A|The State must give free and compulsory education to children aged 6 to 14.|right to education, rte, free education, school
+*22|An arrested person must be told why, may consult a lawyer and must be produced before a magistrate within 24 hours. It also sets rules for preventive detention.|arrest, 24 hours, magistrate, lawyer, preventive detention
+*23|Bans human trafficking, begar and other forced labour.|trafficking, begar, bonded labour, slavery
+*24|No child below 14 may work in a factory, a mine or any other hazardous job.|child labour, factory, mine
+*25|Everyone may freely follow, practise and propagate a religion, subject to public order, morality and health.|religion, conscience, propagate, kirpan, secular, sabarimala
+26|Every religious denomination may run its own institutions and manage its own religious affairs and property.|religious denomination, temple management
+27|No one can be made to pay a tax whose proceeds are set aside to promote a particular religion.|religious tax
+28|No religious instruction in institutions run wholly on State funds. In aided or recognised ones, attendance needs consent.|religious instruction, school prayer
+*29|Any group of citizens with its own language, script or culture has the right to conserve it.|minority culture, language, script
+*30|Religious and linguistic minorities can set up and run educational institutions of their choice.|minority institutions, minority colleges
+*31|The old fundamental right to property. It was removed in 1978, and property is now protected by Article 300A.|right to property removed, 44th amendment
+31A|Protects land reform and similar laws from being struck down for violating Articles 14 or 19.|land reform, estates, zamindari
+*31B|Laws placed in the Ninth Schedule are protected from challenge on fundamental rights grounds. Laws added after 24 April 1973 can still be tested for basic structure.|ninth schedule, land reform laws
+31C|Protects laws made to carry out certain Directive Principles from challenge under Articles 14 and 19.|directive principles over rights, 39b 39c, minerva mills
+31D|Dealt with laws against anti-national activities. Added in 1976 and removed soon after.|anti national activities
+*32|The right to go straight to the Supreme Court to enforce fundamental rights, through five writs. Ambedkar called it the heart and soul of the Constitution.|writs, habeas corpus, mandamus, certiorari, prohibition, quo warranto, constitutional remedies, ambedkar heart and soul
+32A|Barred the Supreme Court from examining State laws under Article 32. Added in 1976 and removed soon after.|state laws validity
+33|Parliament can limit fundamental rights for the armed forces, police and intelligence services.|army, police, military rights
+34|Allows Parliament to protect officials for acts done while martial law was in force in an area.|martial law, indemnity
+35|Only Parliament, not the States, can make certain laws needed to give effect to fundamental rights.|laws for fundamental rights
+36|In Part IV, "the State" has the same meaning as in Part III.|definition of state dpsp
+*37|Directive Principles cannot be enforced in court, but they are fundamental in governing the country.|dpsp not enforceable, non justiciable
+*38|The State should build a social order based on justice, and reduce inequality.|welfare state, social order, inequality
+*39|Principles for the State: a livelihood for all, fair sharing of resources, equal pay for equal work, and protection of workers and children.|equal pay for equal work, livelihood, wealth concentration
+*39A|Equal justice and free legal aid for those who cannot afford it.|free legal aid, nalsa, lok adalat
+*40|The State should organise village panchayats and give them power to work as units of self-government.|panchayat, village, gandhian
+41|The State should, within its means, secure the right to work, to education and to public help in old age, sickness or disability.|right to work, unemployment, old age pension
+*42|Just and humane working conditions, and maternity relief.|maternity, working conditions
+43|A living wage and decent conditions for workers, and promotion of cottage industries.|living wage, cottage industry, khadi
+43A|Workers should have a part in managing industries.|worker participation
+43B|The State should promote co-operative societies.|cooperative societies
+*44|The State should try to secure a uniform civil code for all citizens.|ucc, uniform civil code, personal law
+*45|The State should provide early childhood care and education for children below six.|early childhood, below six years, anganwadi
+46|Special care for the education and economic interests of SCs, STs and other weaker sections.|weaker sections, sc st education
+47|The State should raise nutrition and public health, and work towards prohibiting intoxicating drinks and drugs.|prohibition of liquor, alcohol ban, nutrition, public health
+*48|Modern agriculture and animal husbandry, and a ban on slaughtering cows, calves and other milch and draught cattle.|cow slaughter, agriculture, cattle
+*48A|The State should protect the environment, forests and wildlife.|environment, forest, wildlife
+49|The State must protect monuments and places of national importance.|monuments, heritage
+*50|The State should keep the judiciary separate from the executive in public services.|separation of judiciary, separation of powers
+*51|India should promote international peace, honourable relations between nations and settlement of disputes by arbitration.|foreign policy, international peace, treaty
+*51A|The eleven fundamental duties of every citizen. Ten came in 1976 and the eleventh, on education of children aged 6 to 14, in 2002.|fundamental duties, national flag, anthem, swaran singh, scientific temper
+*52|There shall be a President of India.|president
+*53|The Union's executive power rests with the President, who is also supreme commander of the defence forces.|executive power, supreme commander, armed forces
+*54|The President is elected by an electoral college: elected MPs, plus elected MLAs of the States and of Delhi, Puducherry and Jammu and Kashmir.|presidential election, electoral college
+*55|How the President is elected: proportional representation by single transferable vote and secret ballot, with a value for each vote.|vote value, single transferable vote, mla vote value
+56|The President holds office for five years, and may resign to the Vice-President.|president term, five years, resignation
+57|A person who has been President can stand for election again.|re-election president
+*58|To be President you must be a citizen, at least 35, and qualified for the Lok Sabha, with no office of profit.|president qualification, age 35
+59|The President cannot be a member of any legislature or hold another office of profit. Pay cannot be cut during the term.|president conditions, salary
+60|The President's oath, taken before the Chief Justice of India.|president oath
+*61|The President can be impeached only for violating the Constitution. Either House can start it, and each needs two-thirds of its total membership.|impeachment
+62|An election to fill the President's post must be held before the term ends, or within six months if it falls vacant.|vacancy president, six months
+*63|There shall be a Vice-President of India.|vice president
+*64|The Vice-President is the ex officio Chairman of the Rajya Sabha.|rajya sabha chairman, vice president
+65|The Vice-President acts as President when the post is vacant or the President cannot act.|acting president
+*66|The Vice-President is elected by all members of both Houses of Parliament, elected and nominated. Minimum age is 35.|vice president election, qualification
+67|The Vice-President's term is five years. Removal needs a Rajya Sabha resolution agreed to by the Lok Sabha.|vice president term, removal
+68|Rules for holding an election when the Vice-President's post is about to fall or has fallen vacant.|vice president vacancy
+69|The Vice-President's oath, taken before the President.|vice president oath
+70|Parliament can provide for who carries out the President's functions in unforeseen situations.|president contingencies
+71|Disputes about the election of a President or Vice-President go to the Supreme Court, whose decision is final.|election dispute president
+*72|The President can pardon, reprieve, respite, remit, suspend or commute sentences, including death sentences and court-martial punishments.|pardon, mercy petition, death sentence, clemency
+73|The Union's executive power covers whatever Parliament can make laws on.|union executive power
+*74|A Council of Ministers headed by the Prime Minister advises the President, who must act on that advice after asking for one reconsideration.|council of ministers, prime minister, aid and advice
+*75|The President appoints the Prime Minister, and other Ministers on the PM's advice. The Council answers collectively to the Lok Sabha and is capped at 15% of its strength.|appointment of prime minister, collective responsibility, 15 percent ministers, six months
+*76|The Attorney-General is the Government of India's chief legal officer, qualified to be a Supreme Court Judge and heard in all courts.|attorney general, law officer
+77|All executive action of the Union is taken in the President's name.|rules of business, president name
+*78|The Prime Minister must keep the President informed of Cabinet decisions and proposals for laws.|duties of prime minister
+*79|Parliament is the President and two Houses: the Rajya Sabha and the Lok Sabha.|parliament, houses
+*80|The Rajya Sabha has up to 238 elected members and 12 nominated by the President.|rajya sabha, council of states, 250 members, 12 nominated
+*81|How the Lok Sabha is made up. The 107th Amendment raised the limit to 815 members from the States and 35 from the Union territories.|lok sabha, house of the people, 543, 550, 850 seats
+*82|Lok Sabha seats and constituencies are readjusted after each census. The 107th Amendment changed the timetable and the freeze now runs to 2051.|delimitation, census, seats freeze
+*83|The Rajya Sabha is never dissolved and a third of its members retire every two years. The Lok Sabha lasts five years.|rajya sabha permanent, lok sabha term, five years
+84|To be an MP you must be a citizen, at least 30 for the Rajya Sabha or 25 for the Lok Sabha.|mp qualification, age 25, age 30
+*85|The President summons and prorogues Parliament and can dissolve the Lok Sabha. Sessions cannot be more than six months apart.|sessions, summon, prorogue, dissolve, six months gap
+86|The President can address either House, or both together, and send messages.|president message
+*87|The President addresses both Houses together at the first session after each general election and the first session each year.|president's address, joint address
+88|Ministers and the Attorney-General can speak in either House, but this alone gives them no vote.|attorney general in parliament
+*89|The Vice-President chairs the Rajya Sabha, and the House chooses a Deputy Chairman.|deputy chairman
+90|How the Deputy Chairman of the Rajya Sabha leaves, resigns or is removed.|deputy chairman removal
+91|Who does the Rajya Sabha Chairman's work when the post is vacant.|acting chairman
+92|The Chairman or Deputy Chairman does not preside while the House considers removing them.|removal chairman
+*93|The Lok Sabha chooses its Speaker and Deputy Speaker.|speaker, deputy speaker
+94|How the Speaker and Deputy Speaker leave, resign or are removed. Removal needs 14 days' notice.|speaker removal, 14 days
+95|Who does the Speaker's work when the post is vacant.|acting speaker, pro tem
+96|The Speaker does not preside while the House considers removing them, but may speak and vote.|speaker removal resolution
+97|Salaries of the presiding officers of both Houses.|speaker salary
+98|Each House of Parliament has its own secretariat.|secretariat
+99|Every MP takes an oath before taking the seat.|mp oath
+*100|Matters are decided by a majority of members present and voting. The Speaker or Chairman votes only to break a tie. Quorum is one-tenth of the House.|quorum, one tenth, casting vote
+*101|When an MP's seat falls vacant, for example by resignation, disqualification or 60 days' absence without permission.|vacation of seat, 60 days absence
+*102|What disqualifies a person from being an MP: office of profit, unsound mind, insolvency, not being a citizen, or defection.|disqualification mp, office of profit, defection
+103|The President decides whether an MP is disqualified, after taking the Election Commission's opinion.|election commission opinion disqualification
+104|A penalty of ₹500 a day for sitting or voting without taking the oath or while disqualified.|penalty 500
+*105|MPs have freedom of speech in Parliament and cannot be taken to court for what they say or how they vote there.|parliamentary privileges, immunity
+106|Parliament sets the salaries and allowances of its members by law.|mp salary
+107|How ordinary Bills are introduced and passed in either House.|bill, passing of bills
+*108|The President can call a joint sitting of both Houses to settle a deadlock over a Bill. It does not apply to Money Bills.|joint sitting, deadlock
+*109|Money Bills start only in the Lok Sabha. The Rajya Sabha has 14 days and can only recommend changes.|money bill procedure, 14 days
+*110|What counts as a Money Bill. The Speaker's certificate is final.|money bill, money bill definition, speaker certificate
+*111|The President can assent to a Bill, withhold assent or, unless it is a Money Bill, return it once for reconsideration.|president assent, veto, pocket veto
+*112|The Government lays the annual financial statement, which we call the Budget, before Parliament each year.|budget, charged expenditure
+113|Demands for grants go to the Lok Sabha, which can approve, reduce or refuse them.|demands for grants
+*114|No money leaves the Consolidated Fund of India without an Appropriation Act.|appropriation bill
+115|Extra money during the year: supplementary, additional and excess grants.|supplementary grants
+*116|The Lok Sabha can approve money in advance: votes on account, votes of credit and exceptional grants.|vote on account, interim budget
+117|Financial Bills need the President's recommendation and start in the Lok Sabha.|financial bill
+118|Each House makes its own rules of procedure.|rules of procedure
+119|Parliament can regulate financial business in the Houses by law.|financial business
+120|Business in Parliament is in Hindi or English. A member who cannot speak either well may use the mother tongue.|language in parliament
+121|Parliament cannot discuss a Supreme Court or High Court Judge's conduct on duty, except when considering removal.|discussion of judges
+122|Courts cannot question Parliament's proceedings over irregular procedure.|courts and parliament
+*123|The President can issue an Ordinance when both Houses are not sitting. It lapses six weeks after Parliament meets again unless approved.|ordinance, six weeks
+*124|Sets up the Supreme Court and covers how Judges are appointed and removed. The strength is now the Chief Justice and up to 37 other Judges. They retire at 65.|supreme court, chief justice, cji, collegium, retirement 65, removal of judge, number of judges
+124A|Set up the National Judicial Appointments Commission. The Supreme Court struck it down in 2015.|njac, collegium
+124B|Listed the work of the National Judicial Appointments Commission, which was struck down in 2015.|njac functions
+124C|Let Parliament regulate appointments through the National Judicial Appointments Commission, which was struck down in 2015.|njac law
+125|Parliament sets Supreme Court Judges' salaries, which cannot be cut after appointment.|judge salary
+126|The President appoints an acting Chief Justice when the post is vacant or the Chief Justice is away.|acting chief justice of india
+*127|A High Court Judge can sit in the Supreme Court as an ad hoc Judge when there is no quorum.|ad hoc judge
+128|Retired Judges can be asked to sit in the Supreme Court.|retired judges
+*129|The Supreme Court is a court of record and can punish for its own contempt.|court of record, contempt of court
+130|The Supreme Court sits in Delhi, or elsewhere if the Chief Justice decides with the President's approval.|seat of supreme court
+*131|Disputes between the Centre and States, or between States, go straight to the Supreme Court.|original jurisdiction, centre state dispute
+131A|Gave only the Supreme Court the power to test central laws. Added in 1976 and removed soon after.|exclusive jurisdiction
+*132|Appeals to the Supreme Court on questions about interpreting the Constitution.|constitutional appeal
+133|Civil appeals from High Courts to the Supreme Court.|civil appeal
+134|Criminal appeals from High Courts to the Supreme Court.|criminal appeal
+134A|A High Court can certify a case as fit for appeal to the Supreme Court when giving judgment.|certificate for appeal
+135|The Supreme Court has the powers the Federal Court had under earlier law.|federal court
+*136|The Supreme Court can allow an appeal from almost any court or tribunal in India at its discretion.|special leave petition, slp
+*137|The Supreme Court can review its own judgments.|review petition, curative
+138|Parliament can widen the Supreme Court's jurisdiction.|enlarge jurisdiction
+139|Parliament can let the Supreme Court issue writs for purposes other than fundamental rights.|writ powers
+139A|The Supreme Court can take over or transfer similar cases pending in High Courts.|transfer of cases
+140|Parliament can give the Supreme Court extra powers to help it do its work.|ancillary powers
+*141|Law declared by the Supreme Court binds all courts in India.|binding precedent
+*142|The Supreme Court can pass any order needed to do complete justice in a case before it.|complete justice, ayodhya, irretrievable breakdown divorce
+*143|The President can ask the Supreme Court for its opinion on a question of law or fact.|advisory jurisdiction, presidential reference
+144|All civil and judicial authorities must act in aid of the Supreme Court.|aid of supreme court
+144A|Required a seven-Judge minimum for deciding the validity of laws. Added in 1976 and removed soon after.|seven judges
+145|The Supreme Court makes its own rules. At least five Judges must decide major constitutional questions.|constitution bench, five judges, rules of court
+146|The Chief Justice of India appoints Supreme Court staff, and the court's expenses are charged on the Consolidated Fund.|supreme court staff
+147|How to read "substantial question of law as to the interpretation of this Constitution".|interpretation
+*148|The Comptroller and Auditor-General is appointed by the President and removed like a Supreme Court Judge.|cag, auditor general
+149|Parliament sets the CAG's duties and powers.|cag duties
+150|Union and State accounts are kept in the form the President prescribes on the CAG's advice.|accounts form
+*151|CAG reports go to the President or Governor, who has them laid before the legislature.|cag report, audit report

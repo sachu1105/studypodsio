@@ -4,11 +4,12 @@ import {
   BookOpenCheck,
   Infinity as InfinityIcon,
   ShieldCheck,
-  Sparkles,
   Timer,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MESH_CHIP, PremiumMesh } from "./premium-backdrop";
+import type { BundleLook } from "@/lib/bundle-look";
+import { LookIcon } from "./look-icon";
+import { LOOK_ACCENT, LOOK_BG, lookStyle, MESH_CHIP, PremiumMesh } from "./premium-backdrop";
 
 const inr = (n: number) =>
   `₹${n.toLocaleString("en-IN", { maximumFractionDigits: n < 100 ? 2 : 0 })}`;
@@ -23,6 +24,7 @@ type Props = {
   /** Small line under the button (payment note). */
   footnote?: React.ReactNode;
   owned?: boolean;
+  look: BundleLook;
 };
 
 /**
@@ -36,6 +38,7 @@ export function PurchaseCard({
   questionCount,
   cta,
   footnote,
+  look,
 }: Props) {
   const save =
     compareAtInr && compareAtInr > priceInr
@@ -45,8 +48,8 @@ export function PurchaseCard({
   return (
     <div className="overflow-hidden rounded-[1.75rem] border bg-card shadow-xl shadow-black/5">
       {/* Hero */}
-      <div className="relative isolate overflow-hidden bg-[#052616] px-6 pt-7 pb-14 text-center text-white">
-        <PremiumMesh />
+      <div className={cn("relative isolate overflow-hidden px-6 pt-7 pb-14 text-center text-white", LOOK_BG)} style={lookStyle(look.color)}>
+        <PremiumMesh color={look.color} animation={look.animation} />
 
         <span
           className={cn(
@@ -54,14 +57,18 @@ export function PurchaseCard({
             MESH_CHIP,
           )}
         >
-          <Sparkles className="size-3.5" aria-hidden="true" /> Full access pack
+          <LookIcon name={look.icon} className="size-3.5" /> {look.label || "Full access pack"}
         </span>
         <p className="mt-4 text-[1.75rem] leading-[1.1] font-semibold tracking-tight text-balance">
-          Practise smarter.
-          <br />
-          Score higher.
+          {look.headline || (
+            <>
+              Practise smarter.
+              <br />
+              Score higher.
+            </>
+          )}
         </p>
-        <p className="mx-auto mt-3 max-w-[16rem] text-sm text-white/75">
+        <p className="mx-auto mt-3 max-w-[16rem] text-sm text-white/90">
           {paperCount} previous year {paperCount === 1 ? "paper" : "papers"} · {questionCount}{" "}
           questions, exactly as set.
         </p>
@@ -76,7 +83,7 @@ export function PurchaseCard({
               key={text}
               className={cn("inline-flex items-center gap-2 rounded-full px-3.5 py-1.5", MESH_CHIP)}
             >
-              <Icon className="size-4 text-[oklch(0.9_0.15_120)]" aria-hidden="true" /> {text}
+              <Icon className={cn("size-4", LOOK_ACCENT)} aria-hidden="true" /> {text}
             </li>
           ))}
         </ul>
@@ -89,6 +96,7 @@ export function PurchaseCard({
       {/* relative + -mt-px paints over the hero's last pixel row, so no seam shows at the curve */}
       <div className="relative -mt-px bg-card px-6 pt-1 pb-6 text-center">
         <div>
+          {look.offer && <p className="mb-1.5 text-sm font-semibold text-primary">{look.offer}</p>}
           {compareAtInr && save > 0 && (
             <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
               <span>

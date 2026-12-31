@@ -1,0 +1,166 @@
+264|In Part XII, "Finance Commission" means the one set up under Article 280.|interpretation finance
+*265|No tax can be levied or collected except by authority of law.|tax by law, no tax without law
+*266|Sets up the Consolidated Funds and public accounts of India and the States.|consolidated fund, public account
+*267|Sets up Contingency Funds for unforeseen spending. India's is with the President.|contingency fund
+268|Some duties are levied by the Union but collected and kept by the States.|stamp duty
+268A|Covered service tax. Removed when GST came in.|service tax
+269|Some taxes are collected by the Union but given to the States.|consignment tax
+*269A|GST on inter-State trade is collected by the Union and shared with the States.|igst, interstate gst
+*270|Central taxes that are shared between the Union and the States.|tax devolution, sharing of taxes
+271|Parliament can add a surcharge that the Union keeps in full.|surcharge, cess
+272|Covered taxes that could be shared with States. Removed in 2000.|union excise
+273|Temporary grants to some eastern States in place of a share of jute export duty.|jute
+274|Bills that change taxes States have an interest in need the President's recommendation.|tax bill recommendation
+*275|Grants from the Union to States in need, including for tribal welfare.|grants in aid
+276|States and local bodies can tax professions and jobs, up to ₹2,500 a year per person.|professional tax, 2500
+277|Kept some older State and local taxes going until Parliament decides otherwise.|old taxes
+278|Dealt with financial agreements with the old Part B States. Removed in 1956.|part b finance
+279|The CAG certifies the "net proceeds" of taxes that are shared.|net proceeds
+*279A|The GST Council, chaired by the Union Finance Minister, recommends GST rates and rules.|gst council
+*280|The President sets up a Finance Commission every five years to advise on sharing taxes. It has a chairman and four members.|finance commission, five years
+281|The Finance Commission's report is laid before Parliament.|finance commission report
+282|The Union or a State can give grants for any public purpose.|discretionary grants
+283|Rules for keeping and withdrawing government funds.|custody of funds
+284|Deposits received by public officers and courts go to the public account.|court deposits
+285|Union property is free from State taxes, unless Parliament says otherwise.|union property tax
+286|States cannot tax supplies made outside the State or during import or export.|import export tax
+287|States cannot tax electricity used by the Union government or railways without Parliament's law.|electricity tax
+288|Limits State tax on water or electricity from inter-State river authorities.|water electricity tax
+289|State property and income are free from Union tax, except for State trading.|state income tax exemption
+290|Adjusts certain court and pension expenses between the Union and States.|pension adjustment
+*290A|Keralam (Kerala) pays ₹46,50,000 a year to the Travancore Devaswom Fund, and Tamil Nadu ₹13,50,000 to its own.|devaswom, travancore, kerala temples
+291|Privy purses for former rulers. Removed in 1971.|privy purse
+*292|The Union can borrow on the security of the Consolidated Fund of India, within Parliament's limits.|union borrowing
+*293|States can borrow within India. They need the Union's consent if they owe it money.|state borrowing, kerala borrowing limit
+294|Property and debts passed from the earlier governments to the Union and States.|succession property
+295|Property and debts of the former Indian States passed to the Union and States.|succession indian states
+296|Property with no owner or heir goes to the government.|escheat, bona vacantia
+297|Minerals and resources in territorial waters and the exclusive economic zone belong to the Union.|territorial waters, eez, sea minerals
+298|The Union and States can carry on trade, hold property and make contracts.|government trade
+*299|Government contracts must be made in the name of the President or the Governor.|government contracts
+*300|The Government of India and State governments can sue and be sued.|suits against government
+*300A|No one can be deprived of property except by authority of law. It is a constitutional right, not a fundamental right.|right to property, land acquisition
+*301|Trade, commerce and movement of goods are free throughout India.|free trade
+302|Parliament can restrict trade between States in the public interest.|trade restriction
+303|Neither Parliament nor States can favour one State over another in trade, except in scarcity.|trade preference
+304|States can tax goods from other States without discrimination and set reasonable restrictions.|goods from other states
+305|Protects existing laws and State monopolies from Articles 301 and 303.|state monopoly
+306|Let the old Part B States restrict trade. Removed in 1956.|part b trade
+307|Parliament can appoint an authority to carry out the trade Articles.|trade authority
+308|In Part XIV, "State" does not include the former State of Jammu and Kashmir.|interpretation services
+*309|Recruitment and service conditions of government staff are set by law, or by rules until then. The Kerala service rules come from here.|service rules, kssr, recruitment rules
+*310|Government servants hold office during the pleasure of the President or Governor.|doctrine of pleasure
+*311|A civil servant cannot be dismissed, removed or reduced in rank without an inquiry and a fair hearing.|dismissal, inquiry, civil servant protection
+*312|Parliament can create new All-India Services if the Rajya Sabha agrees by two-thirds.|all india services, ias, ips, rajya sabha
+312A|Parliament can change service conditions of officers from the pre-Constitution services.|ics officers
+313|Older service laws continued until new ones were made.|transitional service
+314|Protected officers of the pre-independence services. Removed in 1972.|ics protection
+*315|There is a Public Service Commission for the Union and for each State. States can also share one.|psc, upsc, public service commission, kerala psc
+*316|PSC members are appointed by the President or Governor for six years, or until 65 in the Union and 62 in a State.|psc member term, age 62, age 65
+*317|A PSC member can be removed only by the President, for misbehaviour after a Supreme Court inquiry or on other set grounds.|psc removal
+318|The President or Governor sets the number and service conditions of PSC members.|psc regulations
+319|Limits on the posts PSC members can take afterwards.|psc after retirement
+*320|What a PSC does: conducts exams and advises on recruitment, promotion and discipline.|psc functions, exams
+321|The law can give a PSC more functions.|psc extend functions
+322|PSC expenses are charged on the Consolidated Fund.|psc expenses
+*323|PSCs report every year to the President or Governor.|psc annual report
+*323A|Parliament can set up administrative tribunals for service matters of government staff.|cat, kat, administrative tribunal
+323B|Legislatures can set up tribunals for other matters, such as tax, labour and land reform.|tribunals tax labour
+*324|The Election Commission runs elections to Parliament, State legislatures and the offices of President and Vice-President.|election commission, chief election commissioner
+325|One general electoral roll for each constituency. No one is left out for religion, race, caste or sex.|electoral roll, voter list
+*326|Every citizen aged 18 or more can vote in Lok Sabha and Assembly elections.|adult suffrage, voting age 18, right to vote
+327|Parliament can make laws on elections to Parliament and State legislatures.|election law
+328|A State legislature can make laws on its own elections where Parliament has not.|state election law
+*329|Courts cannot interfere in elections except through an election petition.|election petition, delimitation courts
+329A|Special rules for the election of the Prime Minister and Speaker. Added in 1975 and removed in 1978.|indira gandhi election case
+*330|Seats reserved for SCs and STs in the Lok Sabha.|sc st lok sabha seats
+*330A|One-third of Lok Sabha seats reserved for women.|women reservation, nari shakti, lok sabha women
+*331|Let the President nominate up to two Anglo-Indians to the Lok Sabha. This stopped in January 2020.|anglo indian lok sabha
+*332|Seats reserved for SCs and STs in State Assemblies.|sc st assembly seats
+*332A|One-third of State Assembly seats reserved for women.|women reservation assembly
+333|Let the Governor nominate one Anglo-Indian to the Assembly. This stopped in January 2020.|anglo indian assembly
+*334|How long reserved seats last. For SCs and STs it is 80 years from the start of the Constitution, up to January 2030. Anglo-Indian nomination ended after 70 years.|reservation period, 80 years, 2030
+*334A|When women's reservation begins. The 107th Amendment replaced this Article: it now starts after the first delimitation under that Act, with a 50% increase in seats.|women reservation date, delimitation, 107th amendment
+*335|SC and ST claims are considered in government posts, along with efficiency of administration.|sc st posts, efficiency
+336|Temporary job quotas for Anglo-Indians in railways, customs and posts.|anglo indian jobs
+337|Temporary education grants for the Anglo-Indian community.|anglo indian grants
+*338|The National Commission for Scheduled Castes.|ncsc, sc commission
+*338A|The National Commission for Scheduled Tribes.|ncst, st commission
+*338B|The National Commission for Backward Classes, which got constitutional status in 2018.|ncbc, obc commission
+339|The President appoints a Commission on Scheduled Areas and tribal welfare.|scheduled areas commission
+*340|The President can appoint a Commission to study the condition of backward classes.|mandal commission, kalelkar
+*341|The President notifies which castes are Scheduled Castes in a State. Only Parliament can change the list.|sc list
+*342|The President notifies which tribes are Scheduled Tribes in a State. Only Parliament can change the list.|st list
+*342A|The President notifies the Central List of backward classes. States can keep their own lists.|sebc, obc list, maratha
+*343|The Union's official language is Hindi in Devanagari script, with international numerals.|hindi, official language, devanagari
+344|A Commission and a Parliamentary Committee on official language.|official language commission
+*345|A State can choose its own official language or languages.|state language, malayalam
+346|The Union's official language is used between States, and between a State and the Union.|link language
+347|The President can direct a State to recognise a language that a large part of its people speak.|minority language recognition
+*348|Supreme Court and High Court proceedings, Bills and Acts are in English until Parliament decides otherwise.|court language english
+349|Set a waiting period for changes to the language rules in the first fifteen years.|language law
+350|Anyone can submit a grievance to the government in any language used in the Union or the State.|grievance language
+*350A|States should provide primary schooling in the mother tongue for linguistic minority children.|mother tongue, primary education
+*350B|A Special Officer looks after the safeguards for linguistic minorities.|linguistic minorities officer
+*351|The Union should promote and develop Hindi.|promote hindi
+*352|The President can declare a national Emergency for war, external aggression or armed rebellion, on the Cabinet's written advice.|emergency, national emergency, war, armed rebellion, 1975
+353|During an Emergency the Union can direct the States and make laws on any subject.|effect of emergency
+354|During an Emergency the President can change how revenue is shared.|emergency revenue
+*355|The Union must protect States from external aggression and internal disturbance, and see that they follow the Constitution.|protect states
+*356|If a State cannot be run according to the Constitution, the President can take over its government.|president's rule, bommai, state emergency
+357|How law-making powers are used during President's rule.|president's rule laws
+*358|Article 19 freedoms are suspended during an Emergency for war or external aggression.|article 19 suspended
+*359|The President can suspend court enforcement of fundamental rights in an Emergency, but never of Articles 20 and 21.|suspension of rights, habeas corpus case
+359A|Special Emergency rules for Punjab. Added in 1988 and removed soon after.|punjab emergency
+*360|The President can declare a financial Emergency. It has never been used.|financial emergency
+*361|The President and Governors cannot be taken to court for acts done in office. No criminal case can run during their term.|immunity president governor
+361A|Protects true reports of legislative proceedings, unless made with malice.|press reports parliament
+361B|A legislator disqualified for defection cannot hold a paid political post for that time.|defection post
+362|Rights and privileges of former rulers. Removed in 1971.|rulers privileges
+363|Courts cannot hear disputes over treaties with the former princely States.|princely states treaties
+363A|Ended the recognition of former rulers and their privy purses.|privy purse abolished
+364|The President can apply special rules to major ports and airports.|ports, airports
+365|If a State ignores the Union's directions, the President can hold that it is not being run by the Constitution.|failure to follow directions
+*366|Definitions of terms used in the Constitution.|definitions
+367|Rules for interpreting the Constitution.|general clauses act
+*368|How the Constitution is amended. Most changes need a special majority in both Houses, and some also need half the States to ratify.|amendment procedure, basic structure, special majority, kesavananda
+369|Gave Parliament temporary power over some State List goods for five years.|temporary power
+*370|Gave Jammu and Kashmir special status. It stopped operating in August 2019.|jammu kashmir, special status, abrogation
+*371|Special provisions for Maharashtra and Gujarat.|vidarbha, maharashtra, gujarat
+*371A|Special provisions for Nagaland, protecting Naga customs and land.|nagaland
+371B|Special provision for Assam.|assam
+371C|Special provision for Manipur.|manipur
+371D|Special provisions for Andhra Pradesh and Telangana, on jobs and education.|andhra pradesh, telangana
+371E|A Central University in Andhra Pradesh.|central university
+*371F|Special provisions for Sikkim.|sikkim
+371G|Special provisions for Mizoram, protecting Mizo customs and land.|mizoram
+371H|Special provision for Arunachal Pradesh.|arunachal pradesh
+371I|Special provision for Goa: its Assembly has at least thirty members.|goa
+*371J|Special provisions for the Hyderabad-Karnataka region.|karnataka, hyderabad karnataka
+372|Laws in force before the Constitution continue until changed or repealed.|existing laws continue
+372A|The President could adapt older laws to fit the 1956 changes.|adapt laws
+373|Temporary power for the President on preventive detention.|preventive detention temporary
+374|Federal Court Judges became Supreme Court Judges.|federal court judges
+375|Courts and officers carried on working when the Constitution began.|courts continue
+376|Judges of the provincial High Courts became High Court Judges of the States.|high court judges transition
+377|The Auditor-General of India became the Comptroller and Auditor-General.|auditor general transition
+378|Members of the earlier Public Service Commissions carried on in the new ones.|psc transition
+378A|Set the term of the Andhra Pradesh Assembly formed in 1956–57.|andhra assembly
+379|Set up the provisional Parliament. Removed in 1956.|provisional parliament
+380|Provided for the first President. Removed in 1956.|provisional president
+381|Provided for the President's first Council of Ministers. Removed in 1956.|provisional ministers
+382|Set up provisional State legislatures. Removed in 1956.|provisional legislatures
+383|Provincial Governors carried on for a time. Removed in 1956.|provisional governors
+384|Provided for the Governors' first Councils of Ministers. Removed in 1956.|provisional state ministers
+385|Set up provisional legislatures in Part B States. Removed in 1956.|part b legislatures
+386|Provided Councils of Ministers for Part B States. Removed in 1956.|part b ministers
+387|How population was counted for the first elections. Removed in 1956.|population first election
+388|How vacancies in the provisional legislatures were filled. Removed in 1956.|provisional vacancies
+389|Dealt with Bills pending when the Constitution began. Removed in 1956.|pending bills
+390|Covered money raised or spent up to 31 March 1950. Removed in 1956.|money 1950
+391|Let the President amend the First and Fourth Schedules early on. Removed in 1956.|amend schedules
+392|The President could remove difficulties in moving to the new Constitution.|remove difficulties
+*393|This is the Constitution of India: its official short title.|short title
+*394|Sixteen Articles, including this one, started on 26 November 1949 and the rest on 26 January 1950.|commencement, 26 january 1950, 26 november 1949
+394A|An authoritative Hindi text of the Constitution.|hindi text
+*395|Repeals the Indian Independence Act, 1947 and the Government of India Act, 1935.|repeal, government of india act 1935

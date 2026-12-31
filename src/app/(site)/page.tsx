@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { ArrowRight } from "lucide-react";
 import { FeatureCards } from "@/components/home/feature-cards";
+import { ConstitutionFinder } from "@/components/constitution/finder";
 import { HomeHero } from "@/components/home/home-hero";
 import { Prepare } from "@/components/home/prepare";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -9,6 +10,8 @@ import { SyllabusProgressProvider } from "@/components/syllabus/progress";
 import { getExamSyllabus } from "@/lib/content";
 import { publicEnv } from "@/lib/env";
 import { getFreeQuestions } from "@/lib/free-questions";
+import { HOME_COPY_FIELDS } from "@/lib/home-copy";
+import { getHomeCopy } from "@/lib/looks";
 import { getPyqPapers } from "@/lib/pyq";
 import { examHref, features, siteConfig } from "@/lib/site";
 
@@ -21,10 +24,11 @@ export const metadata = { alternates: { canonical: "/" } };
  * Exam facts (dates, eligibility, pattern, FAQ) live in the exam guide, not here.
  */
 export default async function HomePage() {
-  const [exam, papers, freeQuestions] = await Promise.all([
+  const [exam, papers, freeQuestions, copy] = await Promise.all([
     getExamSyllabus(siteConfig.defaultExamSlug),
     getPyqPapers(),
     getFreeQuestions(),
+    getHomeCopy(),
   ]);
 
   const examPath = features.syllabus && exam ? examHref(exam.slug) : null;
@@ -89,9 +93,9 @@ export default async function HomePage() {
                     className="group mb-6 hidden items-center gap-2 rounded-full border bg-card py-1 pr-3 pl-1 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground sm:inline-flex"
                   >
                     <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-soft-foreground">
-                      2026
+                      {copy.pillTag || HOME_COPY_FIELDS.pillTag.original}
                     </span>
-                    See which topics come up most
+                    {copy.pillText || HOME_COPY_FIELDS.pillText.original}
                     <ArrowRight
                       className="size-3.5 transition-transform group-hover:translate-x-0.5"
                       aria-hidden="true"
@@ -100,22 +104,21 @@ export default async function HomePage() {
                 )}
                 <h1 className="text-[1.75rem] leading-[1.08] font-semibold tracking-[-0.035em] sm:text-[3.75rem] sm:leading-[1.02] xl:text-[4.25rem]">
                   <span className="mb-1.5 block text-sm leading-snug font-semibold tracking-normal text-muted-foreground sm:mb-3 sm:text-lg">
-                    {siteConfig.examSeoName} exam
+                    {copy.eyebrow || `${siteConfig.examSeoName} exam`}
                   </span>
-                  <span className="block">Prepare calmly.</span>{" "}
-                  <span className="block text-primary">Pass confidently.</span>
+                  <span className="block">{copy.line1 || HOME_COPY_FIELDS.line1.original}</span>{" "}
+                  <span className="block text-primary">{copy.line2 || HOME_COPY_FIELDS.line2.original}</span>
                 </h1>
                 <p className="mt-2 max-w-md text-[0.9375rem] text-pretty text-muted-foreground sm:mt-5 sm:text-lg sm:leading-relaxed">
-                  {hasPapers
-                    ? "Practise with real questions from past papers."
-                    : "Practise the syllabus topic by topic."}
+                  {copy.intro ||
+                    (hasPapers ? HOME_COPY_FIELDS.intro.original : "Practise the syllabus topic by topic.")}
                   <span className="hidden sm:inline">
                     {" "}
-                    See every answer explained, and keep up with daily Kerala current affairs.
+                    {copy.introMore || HOME_COPY_FIELDS.introMore.original}
                   </span>
                 </p>
                 <p lang="ml" className="mt-1.5 hidden max-w-md text-muted-foreground sm:block">
-                  കേരള ഹൈക്കോടതി അസിസ്റ്റന്റ് പരീക്ഷയ്ക്കായി തയ്യാറെടുക്കാം.
+                  {copy.malayalam || HOME_COPY_FIELDS.malayalam.original}
                 </p>
               </Fragment>
             }
@@ -139,6 +142,28 @@ export default async function HomePage() {
 
       <Prepare papers={papers} examPath={examPath} syllabus={topics} />
 
+      <section className="container-page pt-14 sm:pt-24" aria-labelledby="constitution-heading">
+        <div className="rounded-[2rem] border bg-subtle px-4 py-8 sm:px-10 sm:py-14">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 id="constitution-heading" className="text-2xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
+              Mixing up Article numbers?
+            </h2>
+            <p className="mt-2 text-pretty text-muted-foreground sm:text-lg">
+              Search the Constitution by number or topic. See what the Article says, what changed, and a trick to remember it.
+            </p>
+            <div className="mt-6">
+              <ConstitutionFinder compact placeholder="Type 21A, or “pardon”" />
+            </div>
+            <Link
+              href="/constitution"
+              className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"
+            >
+              See all Articles and test yourself <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* The cards are all about the papers. */}
       {hasObjective && (
         <section className="container-page pt-14 sm:pt-24" aria-labelledby="features-heading">
@@ -150,10 +175,10 @@ export default async function HomePage() {
               id="features-heading"
               className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-4xl"
             >
-              Everything for one exam, nothing else
+              {copy.whyTitle || HOME_COPY_FIELDS.whyTitle.original}
             </h2>
             <p className="mt-3 hidden text-lg text-pretty text-muted-foreground sm:block">
-              No clutter from other exams. Just what the Kerala High Court Assistant paper asks for.
+              {copy.whyText || HOME_COPY_FIELDS.whyText.original}
             </p>
           </div>
           <FeatureCards syllabusHref={examHref(exam?.slug)} studyNotes={features.studyNotes} />

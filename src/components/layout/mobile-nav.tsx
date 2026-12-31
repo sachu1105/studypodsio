@@ -15,6 +15,7 @@ const items: NavItem[] = [
   ...(features.syllabus ? [{ href: examHref(), label: "Syllabus", icon: "syllabus" as const }] : []),
   { href: "/pyq", label: "Papers", icon: "papers" },
   { href: "/current-affairs", label: "News", icon: "news" },
+  { href: "/constitution", label: "Articles", icon: "articles" },
   { href: "/account", label: "Account", icon: "account" },
 ];
 

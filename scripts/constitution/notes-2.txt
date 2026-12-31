@@ -1,0 +1,170 @@
+152|In Part VI, "State" does not include the former State of Jammu and Kashmir.|definition state
+*153|Each State has a Governor. One person can be Governor of two or more States.|governor
+154|A State's executive power rests with the Governor.|state executive power
+*155|The President appoints the Governor.|appointment of governor
+156|The Governor holds office during the President's pleasure, normally for five years.|governor term, pleasure of president
+157|To be Governor you must be a citizen and at least 35.|governor qualification, age 35
+158|The Governor cannot be a member of any legislature or hold another office of profit.|governor conditions, salary
+159|The Governor's oath, taken before the Chief Justice of the High Court.|governor oath
+160|The President can provide for the Governor's functions in unforeseen situations.|governor contingencies
+*161|The Governor can pardon, remit or commute sentences for offences against State laws.|governor pardon, clemency, remission
+162|A State's executive power covers whatever its legislature can make laws on.|state executive power
+*163|A Council of Ministers headed by the Chief Minister advises the Governor, except where the Governor acts at discretion.|chief minister, council of ministers, governor discretion
+*164|The Governor appoints the Chief Minister, and other Ministers on the CM's advice. The Council answers to the Legislative Assembly and is capped at 15% of its strength.|appointment of chief minister, 15 percent
+*165|The Advocate-General is the State government's chief legal officer, qualified to be a High Court Judge.|advocate general
+166|All executive action of a State is taken in the Governor's name.|rules of business state
+*167|The Chief Minister must keep the Governor informed of Cabinet decisions and proposals for laws.|duties of chief minister
+*168|A State legislature is the Governor and one or two Houses. The Article lists the States with two.|state legislature, bicameral, legislative council states
+*169|Parliament can create or abolish a State's Legislative Council if the Assembly asks by special majority.|legislative council abolition, vidhan parishad
+*170|How a Legislative Assembly is made up. The minimum is 60 members, and the 107th Amendment raised the maximum from 500 to 650.|legislative assembly, mla, 60 to 500
+171|How a Legislative Council is made up: at most one-third of the Assembly's size and at least 40 members.|legislative council, mlc
+172|An Assembly lasts five years. A Council is permanent, with a third retiring every two years.|assembly term
+173|To sit in a State legislature you must be a citizen, at least 25 for the Assembly or 30 for the Council.|mla qualification, age 25
+*174|The Governor summons and prorogues the legislature and can dissolve the Assembly.|state sessions, dissolve assembly
+175|The Governor can address the House or Houses and send messages.|governor message
+176|The Governor addresses the legislature at the first session after a general election and the first session each year.|governor's address
+177|Ministers and the Advocate-General can speak in the legislature, but this alone gives them no vote.|advocate general in assembly
+*178|The Assembly chooses its Speaker and Deputy Speaker.|assembly speaker
+179|How the Assembly's Speaker and Deputy Speaker leave, resign or are removed.|assembly speaker removal
+180|Who does the Assembly Speaker's work when the post is vacant.|acting speaker assembly
+181|The Assembly Speaker does not preside while their own removal is considered.|speaker removal resolution
+182|The Legislative Council chooses its Chairman and Deputy Chairman.|council chairman
+183|How the Council's Chairman and Deputy Chairman leave, resign or are removed.|council chairman removal
+184|Who does the Council Chairman's work when the post is vacant.|acting chairman council
+185|The Council Chairman does not preside while their own removal is considered.|chairman removal resolution
+186|Salaries of the presiding officers of the State legislature.|speaker salary state
+187|Each House of a State legislature has its own secretariat.|state secretariat
+188|Every member of a State legislature takes an oath before taking the seat.|mla oath
+189|Matters are decided by majority of members present and voting. Quorum is ten members or one-tenth of the House, whichever is greater.|assembly quorum
+190|When a State legislator's seat falls vacant.|mla vacancy, 60 days
+*191|What disqualifies a person from a State legislature, including office of profit and defection.|mla disqualification
+192|The Governor decides whether a legislator is disqualified, after taking the Election Commission's opinion.|governor disqualification
+193|A penalty of ₹500 a day for sitting in the legislature without taking the oath or while disqualified.|penalty 500
+*194|Powers and privileges of State legislatures and their members, including freedom of speech in the House.|assembly privileges
+195|The State legislature sets its members' salaries by law.|mla salary
+196|How ordinary Bills are introduced and passed in a State legislature.|state bill
+197|A Legislative Council can only delay an ordinary Bill. It cannot block it.|council delay bill
+198|State Money Bills start only in the Assembly. The Council has 14 days.|state money bill
+*199|What counts as a Money Bill in a State.|state money bill definition
+*200|The Governor can assent to a Bill, withhold assent, return it, or reserve it for the President.|governor assent, bills pending with governor
+*201|What the President does with a State Bill reserved by the Governor.|president state bill
+*202|The State government lays the annual State Budget before the legislature.|state budget
+203|The Assembly votes on the State's demands for grants.|state grants
+204|No money leaves a State's Consolidated Fund without an Appropriation Act.|state appropriation
+205|Supplementary, additional and excess grants in a State.|state supplementary grants
+206|Votes on account, votes of credit and exceptional grants in a State.|state vote on account
+207|State financial Bills need the Governor's recommendation.|state financial bill
+208|Each House of a State legislature makes its own rules of procedure.|assembly rules
+209|A State legislature can regulate its financial business by law.|state financial business
+210|Business in a State legislature is in the State's official language, Hindi or English.|language in assembly
+211|A State legislature cannot discuss a Supreme Court or High Court Judge's conduct on duty.|discussion of judges state
+212|Courts cannot question a State legislature's proceedings over irregular procedure.|courts and assembly
+*213|The Governor can issue an Ordinance when the legislature is not sitting. It lapses six weeks after the legislature meets again.|governor ordinance
+*214|There shall be a High Court for each State.|high court for each state
+*215|Every High Court is a court of record and can punish for its own contempt.|high court contempt, court of record
+216|A High Court has a Chief Justice and as many other Judges as the President thinks necessary.|high court judges number
+*217|How High Court Judges are appointed and their conditions of office. They retire at 62.|high court judge appointment, retirement 62
+218|The rules for removing a Supreme Court Judge also apply to High Court Judges.|removal of high court judge
+219|High Court Judges take an oath before the Governor.|high court judge oath
+220|A former permanent High Court Judge can practise only in the Supreme Court and other High Courts.|practice after retirement
+221|Parliament sets High Court Judges' salaries.|high court judge salary
+*222|The President can transfer a Judge from one High Court to another after consulting the Chief Justice of India.|transfer of judges
+223|The President appoints an acting Chief Justice of a High Court when needed.|acting chief justice high court
+224|The President can appoint additional Judges for up to two years, and acting Judges.|additional judges
+224A|Retired Judges can be asked to sit in a High Court.|retired judge ad hoc high court
+225|High Courts keep the jurisdiction they had before the Constitution.|existing jurisdiction
+*226|High Courts can issue writs for fundamental rights and for any other purpose, which makes this wider than Article 32.|high court writs, writ petition, habeas corpus, mandamus
+226A|Barred High Courts from examining central laws. Added in 1976 and removed soon after.|central laws validity
+*227|A High Court supervises all courts and tribunals in its territory, except military ones.|superintendence, supervision over courts
+228|A High Court can take over a lower court case that turns on interpreting the Constitution.|withdraw case
+228A|Set special rules for testing State laws. Added in 1976 and removed soon after.|state laws five judges
+*229|The Chief Justice of the High Court appoints its officers and staff, and the court's expenses are charged on the State's Consolidated Fund. High Court Assistants are appointed under this Article.|high court staff, high court assistant, recruitment, officers and servants
+230|Parliament can extend a High Court's jurisdiction to a Union territory. The Kerala High Court covers Lakshadweep this way.|lakshadweep, union territory high court
+*231|Parliament can set up one High Court for two or more States.|common high court, gauhati, punjab and haryana
+232|A rule of interpretation, since replaced. Its place is now covered by Article 231.|interpretation
+*233|The Governor appoints district judges in consultation with the High Court.|district judge appointment
+233A|Confirms certain older district judge appointments and their judgments.|validation district judges
+234|Judges below district judge are recruited by the Governor after consulting the PSC and the High Court.|munsiff, magistrate recruitment, judicial service
+*235|The High Court controls the district courts and the courts under them.|control over subordinate courts
+236|Defines "district judge" and "judicial service".|definition district judge
+237|The Governor can extend these rules to classes of magistrates.|magistrates
+238|Applied Part VI to the old Part B States. Repealed in 1956 when States were reorganised.|part b states
+*239|Union territories are run by the President through an administrator.|union territory administrator
+239A|Lets Parliament create a legislature and Council of Ministers for Puducherry.|puducherry legislature
+*239AA|Gives Delhi its special status: an Assembly, a Council of Ministers and a Lieutenant Governor.|delhi, nct, lieutenant governor, delhi assembly
+239AB|The President can suspend Delhi's special arrangements if its constitutional machinery fails.|president's rule delhi
+239B|The administrator of Puducherry can issue Ordinances when its legislature is not sitting.|puducherry ordinance
+240|The President can make regulations for certain Union territories, including Lakshadweep.|regulations, lakshadweep, andaman
+241|Parliament can set up a High Court for a Union territory.|union territory high court
+242|Dealt with Coorg, now part of Karnataka. Removed in 1956.|coorg, kodagu
+*243|Defines the terms used for panchayats, such as Gram Sabha, village and district.|panchayat definitions
+*243A|The Gram Sabha has the powers the State legislature gives it.|gram sabha
+*243B|Panchayats at village, intermediate and district levels. States of 20 lakh people or fewer can skip the middle level.|three tier panchayat, 20 lakh
+243C|How panchayats are made up. Members are directly elected.|panchayat composition
+*243D|Seats reserved in panchayats for SCs and STs by population, and at least one-third for women.|panchayat reservation, women one third
+*243E|A panchayat lasts five years. If dissolved early, an election must be held within six months.|panchayat term
+243F|Who is disqualified from a panchayat. The minimum age to contest is 21.|panchayat disqualification, age 21
+*243G|States can give panchayats powers over 29 subjects in the Eleventh Schedule.|eleventh schedule, 29 subjects, panchayat powers
+243H|States can let panchayats collect taxes and give them funds.|panchayat tax
+*243I|The Governor sets up a State Finance Commission every five years to review panchayat finances.|state finance commission
+243J|States can provide for auditing panchayat accounts.|panchayat audit
+*243K|The State Election Commission conducts panchayat elections.|state election commission
+243L|How the panchayat Part applies to Union territories.|panchayat union territories
+243M|Areas where the panchayat Part does not apply, such as Scheduled Areas.|pesa, scheduled areas
+243N|Kept older panchayat laws going for up to a year.|old panchayat laws
+243O|Courts cannot interfere in panchayat elections except through an election petition.|panchayat election petition
+243P|Defines the terms used for municipalities.|municipality definitions
+*243Q|Three kinds of municipality: Nagar Panchayat, Municipal Council and Municipal Corporation.|nagar panchayat, municipal corporation
+243R|How municipalities are made up.|municipality composition
+243S|Wards Committees in municipalities with three lakh people or more.|wards committee, three lakh
+*243T|Seats reserved in municipalities for SCs and STs, and at least one-third for women.|municipality reservation
+243U|A municipality lasts five years.|municipality term
+243V|Who is disqualified from a municipality. The minimum age to contest is 21.|municipality disqualification
+*243W|States can give municipalities powers over 18 subjects in the Twelfth Schedule.|twelfth schedule, 18 subjects
+243X|States can let municipalities collect taxes and give them funds.|municipal tax
+243Y|The State Finance Commission also reviews municipal finances.|municipal finance commission
+243Z|States can provide for auditing municipal accounts.|municipal audit
+243ZA|The State Election Commission conducts municipal elections.|municipal elections
+243ZB|How the municipalities Part applies to Union territories.|municipality union territories
+243ZC|Areas where the municipalities Part does not apply.|municipality exceptions
+*243ZD|Every State has a District Planning Committee in each district.|district planning committee
+243ZE|Every metropolitan area has a Metropolitan Planning Committee.|metropolitan planning committee
+243ZF|Kept older municipal laws going for up to a year.|old municipal laws
+243ZG|Courts cannot interfere in municipal elections except through an election petition.|municipal election petition
+243ZH|Defines the terms used for co-operative societies.|cooperative definitions
+243ZI|States can make laws on forming and running co-operative societies.|cooperative incorporation
+243ZJ|A co-operative board has at most 21 directors and a five-year term.|cooperative board, 21 directors
+243ZK|A co-operative's new board must be elected before the old one's term ends.|cooperative election
+243ZL|A co-operative board can be superseded only for limited reasons, for up to six months.|supersession of board
+243ZM|Co-operative accounts must be audited every year.|cooperative audit
+243ZN|A co-operative's general body meets within six months of the year's end.|general body meeting
+243ZO|Members can see their co-operative's books and accounts.|right to information cooperative
+243ZP|Co-operatives file returns within six months of the year's end.|cooperative returns
+243ZQ|States can set offences and penalties for co-operatives.|cooperative offences
+243ZR|How this Part applies to multi-State co-operatives.|multi state cooperative
+243ZS|How this Part applies to Union territories.|cooperative union territories
+243ZT|Kept older co-operative laws going for up to a year.|old cooperative laws
+*244|Scheduled Areas follow the Fifth Schedule. Tribal areas of Assam, Meghalaya, Tripura and Mizoram follow the Sixth.|scheduled areas, tribal areas, fifth schedule, sixth schedule
+244A|Parliament can form an autonomous State within Assam for some tribal areas.|autonomous state assam
+*245|Parliament makes laws for all or part of India, and a State legislature for its State.|territorial jurisdiction, extent of laws
+*246|Splits law-making between the Union List, State List and Concurrent List.|union list, state list, concurrent list, seventh schedule
+*246A|Both Parliament and the States can make laws on GST. Only Parliament can for inter-State trade.|gst law
+247|Parliament can set up extra courts to apply its laws.|additional courts
+*248|Only Parliament can make laws on matters not in any list, known as residuary powers.|residuary powers
+*249|Parliament can make laws on a State List subject if the Rajya Sabha agrees by two-thirds that it is in the national interest.|rajya sabha special power, national interest, state list
+250|Parliament can make laws on State List subjects while a national Emergency is in force.|emergency state list
+251|If a State law clashes with a law made under Articles 249 or 250, Parliament's law wins for that time.|inconsistency
+*252|Parliament can make a law for two or more States that ask for it. Other States can adopt it.|states consent, two or more states
+*253|Parliament can make any law needed to carry out a treaty or international agreement.|treaty, international agreement
+*254|If a State law clashes with a central law on a Concurrent subject, the central law wins, unless the President has assented to the State law.|repugnancy, conflict of laws
+255|A law is not invalid only because a prior recommendation was missing, if assent was later given.|previous sanction
+256|States must use their executive power so that Parliament's laws are followed.|obligation of states
+257|The Union can give States directions in certain matters, such as protecting railways.|directions to states
+257A|Let the Union deploy armed forces in States. Added in 1976 and removed soon after.|deploy forces
+258|The President can entrust Union functions to a State, with its consent.|entrust functions
+258A|The Governor can entrust State functions to the Union, with its consent.|state functions to union
+259|Dealt with armed forces of the old Part B States. Removed in 1956.|part b armed forces
+260|India can take on government functions in territories outside India by agreement.|outside india
+261|Public acts, records and court proceedings are given full faith and credit throughout India.|full faith and credit
+*262|Parliament can provide for settling inter-State river disputes and can keep courts out of them.|water dispute, river, mullaperiyar, cauvery, tribunal
+*263|The President can set up an Inter-State Council to settle disputes and improve co-ordination.|inter state council

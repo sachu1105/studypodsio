@@ -1,0 +1,92 @@
+/* The Preamble, the Schedules and the best-known amendments. Explanations are our own. */
+
+export const PREAMBLE = {
+  intro:
+    "WE, THE PEOPLE OF INDIA, having solemnly resolved to constitute India into a SOVEREIGN SOCIALIST SECULAR DEMOCRATIC REPUBLIC and to secure to all its citizens:",
+  promises: [
+    ["JUSTICE", "social, economic and political;"],
+    ["LIBERTY", "of thought, expression, belief, faith and worship;"],
+    ["EQUALITY", "of status and of opportunity;"],
+  ] as const,
+  fraternity: ["FRATERNITY", "assuring the dignity of the individual and the unity and integrity of the Nation;"] as const,
+  close:
+    "IN OUR CONSTITUENT ASSEMBLY this twenty-sixth day of November, 1949, do HEREBY ADOPT, ENACT AND GIVE TO OURSELVES THIS CONSTITUTION.",
+  facts: [
+    ["Adopted", "26 November 1949, now marked as Constitution Day."],
+    ["Amended", "Once, by the 42nd Amendment (in force from 3 January 1977). It added “Socialist” and “Secular”, and changed “unity of the Nation” to “unity and integrity of the Nation”."],
+    ["Part of the Constitution", "Yes. The Supreme Court said so in Kesavananda Bharati (1973)."],
+    ["Order of the promises", "Justice, Liberty, Equality, Fraternity. Remember J-L-E-F."],
+  ] as const,
+};
+
+export type Schedule = { n: number; name: string; title: string; gist: string; articles: string[]; keys: string; trick?: string };
+
+export const SCHEDULES: Schedule[] = [
+  { n: 1, name: "First Schedule", title: "States and Union territories", gist: "The names of the States and Union territories and what land each covers.", articles: ["1", "4"], keys: "list of states, union territories, names" },
+  { n: 2, name: "Second Schedule", title: "Salaries of high offices", gist: "Pay and allowances of the President, Governors, presiding officers, Judges and the CAG.", articles: ["59", "75", "97", "125", "148", "158", "164", "186", "221"], keys: "salary, allowances, emoluments" },
+  { n: 3, name: "Third Schedule", title: "Oaths", gist: "The oaths and affirmations of Ministers, MPs, MLAs, Judges and the CAG. The President’s oath is in Article 60 and the Governor’s in Article 159.", articles: ["75", "84", "99", "124", "148", "164", "173", "188", "219"], keys: "oath, affirmation" },
+  { n: 4, name: "Fourth Schedule", title: "Rajya Sabha seats", gist: "How many Rajya Sabha seats each State and Union territory gets.", articles: ["4", "80"], keys: "rajya sabha seats, council of states allocation" },
+  { n: 5, name: "Fifth Schedule", title: "Scheduled Areas", gist: "How Scheduled Areas and Scheduled Tribes are administered in most States.", articles: ["244"], keys: "scheduled areas, tribes advisory council" },
+  { n: 6, name: "Sixth Schedule", title: "Tribal areas of the north-east", gist: "Autonomous districts and councils in Assam, Meghalaya, Tripura and Mizoram.", articles: ["244", "275"], keys: "tribal areas, autonomous district council", trick: "Its four States spell AMTM: Assam, Meghalaya, Tripura, Mizoram." },
+  { n: 7, name: "Seventh Schedule", title: "Three lists of subjects", gist: "Who makes laws on what: the Union List, the State List and the Concurrent List.", articles: ["246"], keys: "union list, state list, concurrent list, subjects" },
+  { n: 8, name: "Eighth Schedule", title: "Languages", gist: "The 22 languages recognised by the Constitution, Malayalam among them. It began with 14.", articles: ["344", "351"], keys: "22 languages, malayalam, official languages, classical" },
+  { n: 9, name: "Ninth Schedule", title: "Protected laws", gist: "Acts, mainly on land reform, protected from challenge on fundamental rights grounds. Added by the 1st Amendment in 1951.", articles: ["31B"], keys: "land reform acts, judicial review, ir coelho" },
+  { n: 10, name: "Tenth Schedule", title: "Anti-defection law", gist: "When MPs and MLAs lose their seats for changing party. Added by the 52nd Amendment in 1985.", articles: ["102", "191"], keys: "anti defection, party change, speaker decision, merger" },
+  { n: 11, name: "Eleventh Schedule", title: "Panchayat subjects", gist: "29 subjects that can be given to panchayats. Added by the 73rd Amendment.", articles: ["243G"], keys: "29 subjects, panchayat" , trick: "11th has 29 subjects, 12th has 18." },
+  { n: 12, name: "Twelfth Schedule", title: "Municipality subjects", gist: "18 subjects that can be given to municipalities. Added by the 74th Amendment.", articles: ["243W"], keys: "18 subjects, municipality", trick: "11th has 29 subjects, 12th has 18." },
+];
+
+/** Short summaries of the amendments exams ask about most. */
+export const AMENDMENT_GISTS: Record<number, { y: number; d: string }> = {
+  1: { y: 1951, d: "Added the Ninth Schedule and Articles 31A and 31B, and widened the limits on free speech." },
+  7: { y: 1956, d: "Reorganised the States by language and ended the Part A, B, C and D States." },
+  9: { y: 1960, d: "Allowed the transfer of territory to Pakistan under an agreement, including Berubari." },
+  10: { y: 1961, d: "Brought in Dadra and Nagar Haveli as a Union territory." },
+  12: { y: 1962, d: "Brought in Goa, Daman and Diu as a Union territory." },
+  13: { y: 1962, d: "Special provisions for the new State of Nagaland." },
+  14: { y: 1962, d: "Brought in Pondicherry and allowed legislatures for certain Union territories." },
+  15: { y: 1963, d: "Raised the retirement age of High Court Judges from 60 to 62." },
+  21: { y: 1967, d: "Added Sindhi to the Eighth Schedule." },
+  24: { y: 1971, d: "Said clearly that Parliament can amend any part of the Constitution, and made the President’s assent compulsory." },
+  25: { y: 1971, d: "Added Article 31C, putting some Directive Principles ahead of certain rights." },
+  26: { y: 1971, d: "Ended privy purses and the recognition of former rulers." },
+  31: { y: 1973, d: "Raised the size of the Lok Sabha from 525 to 545." },
+  35: { y: 1974, d: "Made Sikkim an associate State." },
+  36: { y: 1975, d: "Made Sikkim a full State." },
+  38: { y: 1975, d: "Put the declaration of an Emergency beyond the reach of courts. Undone by the 44th." },
+  39: { y: 1975, d: "Put the election of the Prime Minister and Speaker beyond the reach of courts. Undone by the 44th." },
+  42: { y: 1976, d: "The “mini Constitution”. Added Socialist, Secular and Integrity to the Preamble, the Fundamental Duties, and Articles 39A, 43A and 48A." },
+  43: { y: 1977, d: "Gave back to courts some of the powers taken away by the 42nd." },
+  44: { y: 1978, d: "Undid much of the 42nd. Property stopped being a fundamental right, and “internal disturbance” became “armed rebellion”." },
+  52: { y: 1985, d: "The anti-defection law, in the Tenth Schedule." },
+  53: { y: 1986, d: "Special provisions for the new State of Mizoram." },
+  55: { y: 1986, d: "Special provisions for the new State of Arunachal Pradesh." },
+  56: { y: 1987, d: "Special provision for the new State of Goa." },
+  58: { y: 1987, d: "An authoritative Hindi text of the Constitution." },
+  61: { y: 1988, d: "Lowered the voting age from 21 to 18." },
+  65: { y: 1990, d: "Set up a National Commission for Scheduled Castes and Scheduled Tribes." },
+  69: { y: 1991, d: "Made Delhi the National Capital Territory, with its own Assembly." },
+  70: { y: 1992, d: "Let MLAs of Delhi and Puducherry vote for the President." },
+  71: { y: 1992, d: "Added Konkani, Manipuri and Nepali to the Eighth Schedule." },
+  73: { y: 1992, d: "Gave panchayats constitutional status: Part IX and the Eleventh Schedule." },
+  74: { y: 1992, d: "Gave municipalities constitutional status: Part IXA and the Twelfth Schedule." },
+  77: { y: 1995, d: "Allowed reservation in promotions for SCs and STs." },
+  84: { y: 2001, d: "Froze the number of Lok Sabha and Assembly seats until the first census after 2026." },
+  86: { y: 2002, d: "Made education a fundamental right (21A), changed Article 45 and added the eleventh duty." },
+  87: { y: 2003, d: "Based constituency boundaries on the 2001 census." },
+  89: { y: 2003, d: "Split the SC and ST Commission in two." },
+  91: { y: 2003, d: "Limited Ministers to 15% of the House and tightened the anti-defection law." },
+  92: { y: 2003, d: "Added Bodo, Dogri, Maithili and Santhali to the Eighth Schedule, making 22 languages." },
+  93: { y: 2005, d: "Allowed reservation for backward classes in educational institutions, including private ones." },
+  97: { y: 2011, d: "Constitutional status for co-operative societies." },
+  98: { y: 2012, d: "Special provisions for the Hyderabad-Karnataka region." },
+  99: { y: 2014, d: "Set up the National Judicial Appointments Commission. The Supreme Court struck it down in 2015." },
+  100: { y: 2015, d: "Exchanged territories with Bangladesh under the land boundary agreement." },
+  101: { y: 2016, d: "Brought in GST and the GST Council." },
+  102: { y: 2018, d: "Constitutional status for the National Commission for Backward Classes." },
+  103: { y: 2019, d: "10% reservation for economically weaker sections." },
+  104: { y: 2019, d: "Extended SC and ST seats to 2030 and ended Anglo-Indian nomination." },
+  105: { y: 2021, d: "Let States keep their own lists of backward classes." },
+  106: { y: 2023, d: "One-third of seats for women in the Lok Sabha, State Assemblies and the Delhi Assembly." },
+  107: { y: 2026, d: "Raised the limits on Lok Sabha and Assembly seats, and tied women’s reservation to the first delimitation under this Act. In force from 12 December 2026." },
+};

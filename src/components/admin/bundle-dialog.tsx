@@ -3,9 +3,11 @@
 import { Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 import { ActionForm, CheckboxField, SelectField, SubmitButton, TextAreaField, TextField } from "@/components/admin/form";
+import { BundleLookFields } from "@/components/admin/bundle-look-fields";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { saveBundle } from "@/lib/actions/admin/commerce";
+import { readLook } from "@/lib/bundle-look";
 
 type Bundle = {
   id: string;
@@ -15,6 +17,7 @@ type Bundle = {
   priceInr: number;
   compareAtInr: number | null;
   isActive: boolean;
+  look: unknown;
 };
 
 /** Create (no bundle) or edit a bundle in a dialog. */
@@ -78,6 +81,7 @@ export function BundleDialog({ bundle, exams }: { bundle?: Bundle; exams: { valu
             hint="Shown to students on the bundle page. Say what they get."
             defaultValue={bundle?.description}
           />
+          <BundleLookFields look={readLook(bundle?.look)} />
           <CheckboxField
             name="isActive"
             label="On sale"
