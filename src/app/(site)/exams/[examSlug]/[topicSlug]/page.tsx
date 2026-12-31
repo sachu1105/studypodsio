@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { AlertTriangle, ArrowLeft, ArrowRight, BarChart3, ChevronRight, Clock, Download, Eye, FileText, History, ListChecks, Lock } from "lucide-react";
 import { MarkdownContent } from "@/components/content/markdown";
 import { Notes } from "@/components/content/notes";
+import { AiNote } from "@/components/legal/ai-note";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { Practice } from "@/components/practice/practice";
 import { WritingTopic } from "@/components/descriptive/writing-topic";
@@ -179,6 +180,7 @@ export default async function TopicPage({ params }: Params) {
             {withNotes && (
               <section aria-label="Notes">
                 <Notes markdown={topic.contentMd} />
+                <AiNote about="notes" className="reading mt-6" />
               </section>
             )}
 
@@ -230,7 +232,10 @@ export default async function TopicPage({ params }: Params) {
                     : "Pick an answer to see if you're right, with an explanation."}
                 </p>
                 {user ? (
-                  <Practice questions={questions} />
+                  <>
+                    <Practice questions={questions} />
+                    <AiNote about="answers" className="mt-4" />
+                  </>
                 ) : (
                   <div className="flex flex-col items-start gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-[0.9375rem]">

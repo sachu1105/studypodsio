@@ -10,6 +10,7 @@ const tabs = [
   { href: "/admin/current-affairs/new", label: "Add manually" },
   { href: "/admin/current-affairs/import", label: "Import JSON" },
   { href: "/admin/current-affairs/digests", label: "Weekly digests" },
+  { href: "/admin/current-affairs/year", label: "Year-end edition" },
   { href: "/admin/current-affairs/sources", label: "Sources" },
 ];
 

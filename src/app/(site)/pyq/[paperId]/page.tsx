@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { BarChart3, Clock, Lock, PenLine, PlayCircle } from "lucide-react";
 import { MarkdownContent } from "@/components/content/markdown";
+import { AiNote } from "@/components/legal/ai-note";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import {
   ModelAnswerReveal,
@@ -150,6 +151,9 @@ export default async function PyqPaperPage({ params }: Props) {
             </Button>
           )}
         </div>
+
+        {objective && paper.questionCount > 0 && <AiNote about="answers" className="mt-4" />}
+        {!objective && hasModels && <AiNote about="model" className="mt-4" />}
 
         {!canSee && (
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-primary-soft p-4 text-primary-soft-foreground">

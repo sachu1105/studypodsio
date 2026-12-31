@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
+import { getLegalPages } from "@/lib/legal";
 import { getActiveBundles } from "@/lib/bundles";
 import { getCaSitemapEntries } from "@/lib/ca/queries";
+import { yearHref } from "@/lib/ca/years";
+import { getYearEditions } from "@/lib/ca/years/queries";
 import { getActiveExams, getAllTopicPaths } from "@/lib/content";
 import { getPyqPapers } from "@/lib/pyq";
 import { paperHref } from "@/lib/pyq-href";
@@ -16,14 +19,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [{ url: `${site}/`, changeFrequency: "weekly", priority: 1 }];
   entries.push({ url: `${site}/kerala-high-court-assistant`, changeFrequency: "weekly", priority: 0.9 });
   entries.push({ url: `${site}/feedback`, changeFrequency: "yearly", priority: 0.3 });
+  for (const p of await getLegalPages()) entries.push({ url: `${site}${p.href}`, changeFrequency: "yearly", priority: 0.2 });
   if (!isDbConfigured) return entries;
 
-  const [exams, topics, bundles, ca, papers] = await Promise.all([
+  const [exams, topics, bundles, ca, papers, years] = await Promise.all([
     getActiveExams(),
     getAllTopicPaths(),
     getActiveBundles(),
     getCaSitemapEntries(),
     getPyqPapers(),
+    getYearEditions(),
   ]);
   if (papers.length) {
     entries.push({ url: `${site}/pyq`, changeFrequency: "monthly", priority: 0.8 });
@@ -71,6 +76,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly",
       priority: 0.6,
     });
+  }
+  for (const e of years) {
+    entries.push({ url: `${site}${yearHref(e.year)}`, lastModified: new Date(e.updated), changeFrequency: "monthly", priority: 0.8 });
   }
   for (const d of ca.digests) {
     entries.push({

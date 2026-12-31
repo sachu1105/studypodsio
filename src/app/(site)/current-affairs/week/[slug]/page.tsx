@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Layers } from "lucide-react";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { CaItemEntry } from "@/components/ca/ca-item";
 import { PrintButton } from "@/components/ca/print-button";
+import { AiNote } from "@/components/legal/ai-note";
 import { Button } from "@/components/ui/button";
 import { CA_CATEGORIES, CA_CATEGORY_LABELS, formatWeekRange, isIsoDate } from "@/lib/ca/constants";
 import { getDigestBySlug } from "@/lib/ca/queries";
@@ -59,6 +60,7 @@ export default async function WeeklyDigestPage({ params }: Props) {
             {digest.items.length} {digest.items.length === 1 ? "story" : "stories"} across {groups.length}{" "}
             {groups.length === 1 ? "topic" : "topics"}. Read it through once, then revise.
           </p>
+          <AiNote about="news" className="mt-3" />
         </header>
 
         <div className="mt-4 flex flex-wrap gap-2 print:hidden">

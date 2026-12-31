@@ -62,7 +62,15 @@ export default async function LoginPage({
             )}
           </div>
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            By continuing you agree to use StudyPods for personal exam preparation.
+            By continuing you agree to the{" "}
+            <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">
+              terms of use
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+              privacy policy
+            </Link>
+            .
           </p>
         </div>
       </main>

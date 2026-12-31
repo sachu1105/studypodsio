@@ -3,6 +3,7 @@ import Link from "next/link";
 import { and, desc, eq } from "drizzle-orm";
 import { ChevronLeft } from "lucide-react";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
+import { AiNote } from "@/components/legal/ai-note";
 import { CaItemEntry } from "@/components/ca/ca-item";
 import { getDb, schema as s } from "@/db";
 import { requireUser } from "@/lib/auth";
@@ -38,6 +39,7 @@ export default async function CaBookmarksPage() {
         </Link>
         <h1 className="mt-3 text-3xl font-medium sm:text-4xl">My bookmarks</h1>
         <p className="mt-2 text-lg text-muted-foreground">Stories you saved to revise later.</p>
+        {items.length > 0 && <AiNote about="news" className="mt-3" />}
 
         <div className="mt-8 max-w-3xl">
           {items.length === 0 ? (

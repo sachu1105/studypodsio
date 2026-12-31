@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HideOnPaths } from "@/components/layout/hide-on-paths";
 import { Logo } from "@/components/layout/logo";
+import { getLegalPages } from "@/lib/legal";
 import { Button } from "@/components/ui/button";
 import { getExamSyllabus } from "@/lib/content";
 import { getPyqPapers } from "@/lib/pyq";
@@ -40,7 +41,11 @@ function FooterColumn({
 
 /** Server component: the subject list comes from the same cached syllabus query as the pages. */
 export async function SiteFooter() {
-  const [exam, papers] = await Promise.all([getExamSyllabus(siteConfig.defaultExamSlug), getPyqPapers()]);
+  const [exam, papers, policies] = await Promise.all([
+    getExamSyllabus(siteConfig.defaultExamSlug),
+    getPyqPapers(),
+    getLegalPages(),
+  ]);
   const syllabusHref = examHref(exam?.slug);
   const year = new Date().getFullYear();
 
@@ -144,11 +149,22 @@ export async function SiteFooter() {
           <FooterColumn title="Subjects" links={subjects} className="hidden sm:block" />
         </div>
 
-        <div className="flex flex-col gap-2 border-t py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <nav aria-label="Policies" className="border-t pt-6 text-sm">
+          <ul className="flex flex-wrap gap-x-6 gap-y-3">
+            {policies.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="rounded-sm text-muted-foreground transition-colors hover:text-foreground">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="flex flex-col gap-2 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {siteConfig.name}. All rights reserved.
           </p>
-          <p>Independent study resource. Not affiliated with the High Court of Kerala.</p>
+          <p>Independent study resource, prepared with the help of AI. Not affiliated with the High Court of Kerala.</p>
         </div>
       </div>
     </footer>

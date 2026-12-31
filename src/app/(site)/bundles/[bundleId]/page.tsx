@@ -135,6 +135,19 @@ export default async function BundlePage({ params }: Props) {
               )
             }
           />
+          {!owned && checkout === "razorpay" && (
+            <p className="mt-3 px-4 text-center text-sm text-muted-foreground">
+              By buying you agree to the{" "}
+              <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">
+                terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/refunds" className="underline underline-offset-4 hover:text-foreground">
+                refund policy
+              </Link>
+              .
+            </p>
+          )}
         </aside>
 
         {/* After the purchase card on phones, so the price comes right after what's included. */}
@@ -315,7 +328,7 @@ function faqs(
     },
     {
       q: "Is this the official answer key?",
-      a: "No. The answers and explanations are prepared by StudyPods. If you think one is wrong, report it from the question and it will be checked and corrected.",
+      a: "Not unless the paper's page says its answers follow one. StudyPods prepares the answers and explanations with the help of AI, so mistakes are possible. If you think one is wrong, report it from the question and it will be checked and corrected.",
     },
     {
       q: "How long do I keep access?",

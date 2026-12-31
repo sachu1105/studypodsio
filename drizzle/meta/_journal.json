@@ -92,6 +92,20 @@
       "when": 1798095288009,
       "tag": "0012_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798696544181,
+      "tag": "0013_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798696961696,
+      "tag": "0014_year_editions",
+      "breakpoints": true
     }
   ]
 }

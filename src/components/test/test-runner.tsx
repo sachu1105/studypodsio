@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { InlineMd } from "@/components/content/inline-md";
 import { OptionButton, type OptionState } from "@/components/practice/option-button";
+import { AiNote } from "@/components/legal/ai-note";
 import { ReportQuestion } from "@/components/test/report-question";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -583,6 +584,7 @@ export function TestRunner({
                   {explanations[q.id] && <div className="mt-2 text-foreground">{explanations[q.id]}</div>}
                 </div>
               )}
+              {practice && isRevealed && <AiNote about="answers" className="mt-3" />}
               {practice && !isRevealed && <p className="mt-3 text-sm text-muted-foreground">Choose an option to check it.</p>}
               <ReportQuestion questionId={q.id} attemptId={attemptId} className="mt-5" />
             </fieldset>

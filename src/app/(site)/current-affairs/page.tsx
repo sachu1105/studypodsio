@@ -6,6 +6,8 @@ import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { CategoryChips } from "@/components/ca/category-chips";
 import { JsonLd } from "@/components/seo/json-ld";
 import { EditionSection, EditionStatusCard, editionHref } from "@/components/ca/edition";
+import { YearBanner } from "@/components/ca/year/year-banner";
+import { AiNote } from "@/components/legal/ai-note";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -19,6 +21,7 @@ import {
   todayIST,
 } from "@/lib/ca/constants";
 import { getCaCategoriesWithNews, getCaFeed, getPublishedDigests, getRecentEditions } from "@/lib/ca/queries";
+import { getYearEditions } from "@/lib/ca/years/queries";
 import { publicEnv } from "@/lib/env";
 import { defaultOgImage, siteConfig } from "@/lib/site";
 
@@ -50,11 +53,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function CurrentAffairsPage({ searchParams }: Props) {
   const p = paramsSchema.parse(await searchParams);
-  const [feed, digests, editions, categories] = await Promise.all([
+  const [feed, digests, editions, categories, years] = await Promise.all([
     getCaFeed(p),
     getPublishedDigests(4),
     getRecentEditions(6),
     getCaCategoriesWithNews(),
+    getYearEditions(),
   ]);
   const today = todayIST();
   const latest = editions[0] ?? null;
@@ -84,6 +88,7 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
             Exam-relevant news for the Kerala High Court Assistant exam, each story in a few lines with its source.
             Revise the week on Sunday.
           </p>
+          <AiNote about="news" className="mt-3" />
           <div className="mt-5 flex flex-wrap gap-2">
             <Button asChild variant="soft" size="sm">
               <Link href={reviseHref}>
@@ -97,6 +102,8 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
             </Button>
           </div>
         </header>
+
+        {!filtered && !p.before && years.length > 0 && <YearBanner edition={years[0]} />}
 
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="max-w-3xl min-w-0">

@@ -22,6 +22,7 @@ import {
   PenLine,
   Plus,
   ReceiptIndianRupee,
+  ScrollText,
   Settings,
   Users,
   X,
@@ -52,6 +53,7 @@ const more: NavItem[] = [
   { href: "/admin/bundles", label: "Paid bundles", icon: Package },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
   { href: "/admin/purchases", label: "Purchases", icon: ReceiptIndianRupee },
+  { href: "/admin/policies", label: "Policies", icon: ScrollText },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

@@ -59,6 +59,7 @@ const PLAN: { table: string; where?: string; order?: string; fix?: string }[] = 
   { table: "ca_items", fix: "raw_item_id = null" },
   { table: "ca_questions" },
   { table: "ca_weekly_digests", fix: "test_id = null" },
+  { table: "ca_year_editions" },
   { table: "site_settings", fix: "payment_mode = 'off'" },
 ];
 

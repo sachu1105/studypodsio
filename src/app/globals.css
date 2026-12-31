@@ -329,3 +329,39 @@
 @media (forced-colors: active) {
   .heat-1, .heat-2, .heat-3, .heat-4, .heat-5 { forced-color-adjust: none; }
 }
+
+/*
+ * The year-end current affairs edition: a deep emerald stage in both themes, and one colour per topic. The topic
+ * colours are fills only (dial blocks and the small squares beside topic names), never text.
+ */
+:root {
+  --year-stage: oklch(0.31 0.062 167);
+  --year-ink: oklch(0.98 0.012 165);
+  --year-dim: oklch(0.86 0.035 165);
+  --year-line: oklch(0.46 0.06 167);
+  --year-track: oklch(0.365 0.062 167);
+  --year-1: oklch(0.8 0.15 75);
+  --year-2: oklch(0.76 0.1 235);
+  --year-3: oklch(0.71 0.16 30);
+  --year-4: oklch(0.82 0.15 150);
+  --year-5: oklch(0.75 0.13 320);
+  --year-6: oklch(0.9 0.09 100);
+}
+@utility year-stage {
+  background-color: var(--year-stage);
+  color: var(--year-ink);
+}
+@theme {
+  --animate-year-block: year-block 420ms ease-out both;
+
+  @keyframes year-block {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* The site header is see-through; over the dark stage that would leave its logo and links hard to read. */
+body:has(.year-stage) header.sticky {
+  background-color: var(--background);
+}

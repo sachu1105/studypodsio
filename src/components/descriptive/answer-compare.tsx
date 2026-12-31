@@ -1,4 +1,5 @@
 import { MarkdownContent } from "@/components/content/markdown";
+import { AiNote } from "@/components/legal/ai-note";
 import { cn } from "@/lib/utils";
 import { lengthBand } from "./length";
 
@@ -57,7 +58,10 @@ export function AnswerCompare({
           </div>
           <div className="px-4 py-4 leading-relaxed sm:px-5">
             {modelAnswerMd.trim() ? (
-              <MarkdownContent>{modelAnswerMd}</MarkdownContent>
+              <>
+                <MarkdownContent>{modelAnswerMd}</MarkdownContent>
+                <AiNote about="model" className="mt-4" />
+              </>
             ) : (
               <p className="text-muted-foreground">There&apos;s no model answer for this question. Check yours against the instructions, the word limit and the marks.</p>
             )}

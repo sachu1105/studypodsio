@@ -18,6 +18,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { authUsers } from "drizzle-orm/supabase";
+import type { YearContent } from "@/lib/ca/years/types";
 
 /*
  * Row Level Security, grants, triggers and the storage bucket live in the hand-written
@@ -585,6 +586,16 @@ export const siteSettings = pgTable(
   (t) => [check("site_settings_singleton", sql`${t.id} = 1`)],
 );
 
+/** Policy pages edited in Admin → Policies. No row: the built-in text in src/lib/legal/defaults.ts shows. */
+export const policies = pgTable("policies", {
+  /** One of POLICY_SLUGS: "terms", "privacy"… */
+  slug: text("slug").primaryKey(),
+  intro: text("intro").notNull(),
+  bodyMd: text("body_md").notNull(),
+  /** Shown on the page as "Last updated". */
+  updatedAt,
+});
+
 // ── Current affairs ──────────────────────────────────────────────
 /*
  * Pipeline: ca_sources (RSS feeds) → ca_raw_items (one row per feed entry, de-duplicated by guid)
@@ -722,6 +733,19 @@ export const caWeeklyDigests = pgTable(
     updatedAt,
   },
   (t) => [check("ca_weekly_digests_range", sql`${t.weekEnd} = ${t.weekStart} + 6`)],
+);
+
+/** The year-end edition (/current-affairs/year/2026), uploaded as JSON in Admin → Current affairs → Year-end edition. */
+export const caYearEditions = pgTable(
+  "ca_year_editions",
+  {
+    year: smallint("year").primaryKey(),
+    content: jsonb("content").$type<YearContent>().notNull(),
+    isPublished: boolean("is_published").notNull().default(false),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [check("ca_year_editions_year", sql`${t.year} between 2000 and 2100`)],
 );
 
 export const caBookmarks = pgTable(

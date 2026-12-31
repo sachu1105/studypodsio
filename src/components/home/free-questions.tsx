@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { AiNote } from "@/components/legal/ai-note";
 import { QuestionBlock, useAnswers } from "@/components/practice/practice";
 import { Button } from "@/components/ui/button";
 import type { FreeQuestion } from "@/lib/free-questions";
@@ -82,6 +83,7 @@ export function FreeQuestions({
                 answer={answers[q.id]}
                 onChoose={(k) => choose(q.id, k)}
               />
+              {answered && <AiNote about="answers" className="mt-3" />}
             </div>
             {answered && (
               // Sticky on phones so Next stays under the thumb, above the tab bar, however long the explanation is.

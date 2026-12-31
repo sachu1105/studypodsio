@@ -7,6 +7,7 @@ import { EditionSection, editionHref } from "@/components/ca/edition";
 import { PrintButton } from "@/components/ca/print-button";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
+import { AiNote } from "@/components/legal/ai-note";
 import { Button } from "@/components/ui/button";
 import { CA_CATEGORIES, CA_CATEGORY_LABELS, formatCaDate, formatCaTime, isIsoDate, todayIST } from "@/lib/ca/constants";
 import { getEditionByDate } from "@/lib/ca/queries";
@@ -78,6 +79,7 @@ export default async function EditionPage({ params }: Props) {
             {topics.length > 1 && <> across {topics.length} topics</>}
             {edition.publishedAt && <>, published at {formatCaTime(edition.publishedAt)}</>}.
           </p>
+          <AiNote about="news" className="mt-3" />
         </header>
 
         <div className="mt-4 flex flex-wrap gap-2 print:hidden">

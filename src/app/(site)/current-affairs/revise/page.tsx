@@ -5,6 +5,7 @@ import { z } from "zod";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { CategoryChips } from "@/components/ca/category-chips";
 import { ReviseDeck } from "@/components/ca/revise-deck";
+import { AiNote } from "@/components/legal/ai-note";
 import { MarkdownContent } from "@/components/content/markdown";
 import { CA_CATEGORIES, CA_CATEGORY_LABELS } from "@/lib/ca/constants";
 import { getReviseItems } from "@/lib/ca/queries";
@@ -31,6 +32,7 @@ export default async function RevisePage({ searchParams }: { searchParams: Promi
         <p className="mt-2 text-lg text-muted-foreground">
           The last seven days{category ? ` of ${CA_CATEGORY_LABELS[category].toLowerCase()}` : ""}, one story at a time.
         </p>
+        <AiNote about="news" className="mt-3" />
         <div className="mt-5">
           <CategoryChips
             active={category}

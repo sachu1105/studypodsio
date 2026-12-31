@@ -61,7 +61,7 @@ test("bundle page, webhook signature, idempotent unlock and refund", async ({ pa
   await expect(unlock).toHaveText(/Unlock.* for ₹/);
   await unlock.click();
   await expect(page.getByRole("heading", { level: 1, name: BUNDLE })).toBeVisible();
-  await expect(page.locator(`a[href="/pyq/${paper.year}-${paper.type}"]`)).toBeVisible();
+  await expect(page.locator(`a[href="/pyq/${paper.year}-${paper.type}"]`).first()).toBeVisible();
   await expectNoHorizontalScroll(page);
 
   // Bundles listing.

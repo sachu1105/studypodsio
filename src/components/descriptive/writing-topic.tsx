@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, ChevronDown, FileText, Lock, PenLine } from "lucide-react";
 import { MarkdownContent } from "@/components/content/markdown";
+import { AiNote } from "@/components/legal/ai-note";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { DescriptiveQuestionCard, getWritingType } from "@/lib/descriptive";
@@ -45,6 +46,7 @@ export function WritingTopic({ data }: { data: WritingData }) {
                 </div>
               </details>
             ))}
+            <AiNote about="notes" />
           </div>
         )}
       </section>

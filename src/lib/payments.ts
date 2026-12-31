@@ -3,6 +3,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { getDb, schema as s } from "@/db";
 import type { PaymentMode } from "@/db/schema";
+import { getSiteSettings } from "@/lib/content";
 import { publicEnv } from "@/lib/env";
 import { isRazorpayConfigured } from "@/lib/razorpay";
 import { serverEnv } from "@/lib/server-env";
@@ -31,6 +32,14 @@ export async function activeCheckout(): Promise<Checkout> {
   if (mode === "demo") return "demo";
   if (mode === "razorpay" && isRazorpayConfigured()) return "razorpay";
   return null;
+}
+
+/**
+ * Whether the site takes real money. The policy pages leave out payments and refunds until it does.
+ * Cached with the site settings, so public pages stay static; changing the mode in Admin → Payments refreshes it.
+ */
+export async function takesPayments(): Promise<boolean> {
+  return isRazorpayConfigured() && (await getSiteSettings()).paymentMode === "razorpay";
 }
 
 export type RazorpayKeyMode = "test" | "live" | "unknown";

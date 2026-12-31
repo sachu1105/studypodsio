@@ -3,6 +3,7 @@ import "server-only";
 import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { getDb, isDbConfigured, schema as s } from "@/db";
+import type { PaymentMode } from "@/db/schema";
 
 /*
  * Public content reads, cached across requests. Admin mutations call
@@ -16,12 +17,14 @@ export type SiteSettingsData = {
   keyDatesMd: string;
   announcement: string;
   announcementActive: boolean;
+  paymentMode: PaymentMode;
 };
 
 const defaultSettings: SiteSettingsData = {
   keyDatesMd: "",
   announcement: "",
   announcementActive: false,
+  paymentMode: "off",
 };
 
 export const getSiteSettings = unstable_cache(
@@ -32,6 +35,7 @@ export const getSiteSettings = unstable_cache(
         keyDatesMd: s.siteSettings.keyDatesMd,
         announcement: s.siteSettings.announcement,
         announcementActive: s.siteSettings.announcementActive,
+        paymentMode: s.siteSettings.paymentMode,
       })
       .from(s.siteSettings)
       .where(eq(s.siteSettings.id, 1));

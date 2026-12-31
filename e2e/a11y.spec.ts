@@ -62,7 +62,7 @@ for (const theme of ["light", "dark"] as const) {
 
     test("public pages", async ({ page }) => {
       const syllabus = features.syllabus ? [EXAM, await firstTopicPath(page)] : [];
-      for (const path of ["/", ...syllabus, "/pyq", "/pyq/analysis", "/current-affairs", "/login", "/bundles"]) await audit(page, path);
+      for (const path of ["/", ...syllabus, "/pyq", "/pyq/analysis", "/current-affairs", "/login", "/bundles", "/terms", "/privacy", "/disclaimer"]) await audit(page, path);
       if (features.syllabus) {
         // The subjects start closed, which hides their topics from the scan above.
         await page.goto(EXAM);
@@ -107,7 +107,7 @@ for (const theme of ["light", "dark"] as const) {
       await audit(page, new URL(page.url()).pathname);
 
       execFileSync("pnpm", ["-s", "db:make-admin", email], { stdio: "pipe", shell: true });
-      for (const path of ["/admin", "/admin/exams", "/admin/questions", "/admin/pyq", "/admin/payments", "/admin/purchases", "/admin/settings"]) {
+      for (const path of ["/admin", "/admin/exams", "/admin/questions", "/admin/pyq", "/admin/payments", "/admin/purchases", "/admin/policies", "/admin/policies/terms", "/admin/settings"]) {
         await audit(page, path);
       }
     });

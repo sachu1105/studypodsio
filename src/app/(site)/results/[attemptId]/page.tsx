@@ -7,6 +7,7 @@ import { z } from "zod";
 import { AlertTriangle, BarChart3, CheckCircle2, Circle, Clock, Hourglass, Medal, RotateCcw, Target, XCircle } from "lucide-react";
 import { InlineMd } from "@/components/content/inline-md";
 import { MarkdownContent } from "@/components/content/markdown";
+import { AiNote } from "@/components/legal/ai-note";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { OptionButton, type OptionState } from "@/components/practice/option-button";
 import { ReviewPrompt } from "@/components/feedback/review-prompt";
@@ -301,6 +302,7 @@ export default async function ResultPage({
             ))}
           </ScrollNav>
         </div>
+        <AiNote about="answers" className="mt-3" />
 
         {shown.length === 0 ? (
           <p className="mt-6 rounded-xl border border-dashed p-8 text-center text-muted-foreground">
