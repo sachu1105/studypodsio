@@ -8,11 +8,13 @@ import { defaultOgImage, siteConfig } from "@/lib/site";
 const description =
   "Which topics are asked most in the Kerala High Court Assistant exam? Topic-wise share of every previous year paper, the 10 most-asked topics, and static GK vs current affairs.";
 
+const title = `${siteConfig.examSeoName} Topic-wise Analysis: Most Asked Topics`;
+
 export const metadata: Metadata = {
-  title: "PYQ topic-wise analysis",
+  title,
   description,
   alternates: { canonical: "/pyq/analysis" },
-  openGraph: { title: `PYQ analysis · ${siteConfig.name}`, description, images: [defaultOgImage] },
+  openGraph: { title: `${title} · ${siteConfig.name}`, description, images: [defaultOgImage] },
 };
 
 export default async function PyqAnalysisPage() {

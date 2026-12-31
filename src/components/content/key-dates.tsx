@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 
 type KeyDate = { label: string; value: string; pending: boolean };
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
 const PENDING = /^(to be announced|tba|tbd|not announced|awaited|soon)\.?$/i;
 
 /**
@@ -40,6 +42,21 @@ export function parseKeyDates(md: string): KeyDate[] | null {
     items.push({ label, value: value || "To be announced", pending: !value || PENDING.test(value) });
   }
   return items;
+}
+
+/**
+ * The last date to apply, from the key date whose label says "last date" (value like "4 Jan 2027 (extended)").
+ * Null when there is none, when it isn't a full date, or once it has passed. `today` is YYYY-MM-DD in India.
+ */
+export function openLastDate(full: string, today: string): { day: string; year: string; extended: boolean } | null {
+  const item = parseKeyDates(splitKeyDates(full).summary)?.find((i) => /last date/i.test(i.label) && !i.pending);
+  const m = item?.value.match(/(\d{1,2})\s+([a-z]{3,9})\.?,?\s+(\d{4})/i);
+  if (!item || !m) return null;
+  const month = MONTHS.findIndex((name) => name.toLowerCase().startsWith(m[2].slice(0, 3).toLowerCase()));
+  if (month === -1) return null;
+  const iso = `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  if (iso < today) return null;
+  return { day: `${Number(m[1])} ${MONTHS[month]}`, year: m[3], extended: /extend/i.test(item.value) };
 }
 
 export function KeyDatesTimeline({ md: full, compact = false }: { md: string; compact?: boolean }) {

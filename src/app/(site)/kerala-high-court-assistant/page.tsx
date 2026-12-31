@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BellRing, CalendarDays, ExternalLink, Newspaper, Timer } from "lucide-react";
-import { KeyDatesTimeline, NotificationDetails } from "@/components/content/key-dates";
+import { KeyDatesTimeline, NotificationDetails, openLastDate } from "@/components/content/key-dates";
 import { PageToc } from "@/components/content/page-toc";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
-import { formatCaDate } from "@/lib/ca/constants";
+import { formatCaDate, todayIST } from "@/lib/ca/constants";
 import { getExamSyllabus, getSiteSettings } from "@/lib/content";
 import { publicEnv } from "@/lib/env";
 import {
@@ -42,12 +42,26 @@ const TITLE = "Kerala High Court Assistant Recruitment 2026: Notification, Salar
 const DESCRIPTION =
   "Kerala High Court Assistant 2026 (Rec. No. 16/2026): 59 vacancies, pay ₹39,300–83,000, eligibility, age limit, exam pattern, syllabus, key dates and how to apply, from the official notification.";
 
-export const metadata: Metadata = {
-  title: { absolute: `${TITLE} | ${siteConfig.name}` },
-  description: DESCRIPTION,
-  alternates: { canonical: PATH },
-  openGraph: { title: TITLE, description: DESCRIPTION, type: "article", url: PATH, images: [defaultOgImage] },
-};
+/** While applications are open, the last date leads the title: it is what people search for then. */
+function seoText(keyDatesMd: string) {
+  const last = openLastDate(keyDatesMd, todayIST());
+  if (!last) return { title: TITLE, description: DESCRIPTION };
+  const by = last.extended ? "Extended to " : "";
+  return {
+    title: `Kerala High Court Assistant 2026: Last Date ${by}${last.day}, Eligibility, Salary & Exam Pattern`,
+    description: `Last date to apply: ${last.day} ${last.year}${last.extended ? " (extended)" : ""}. Kerala High Court Assistant (Rec. No. 16/2026): 59 vacancies, pay ₹39,300–83,000, eligibility, exam pattern.`,
+  };
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = seoText((await getSiteSettings()).keyDatesMd);
+  return {
+    title: { absolute: `${title} | ${siteConfig.name}` },
+    description,
+    alternates: { canonical: PATH },
+    openGraph: { title, description, type: "article", url: PATH, images: [defaultOgImage] },
+  };
+}
 
 const SECTIONS = [
   { id: "at-a-glance", label: "At a glance" },
@@ -85,7 +99,7 @@ export default async function ExamGuidePage() {
   return (
     // The article sits on the page's centre line from xl up, with the contents list to its left.
     <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-10 py-8 sm:py-12 lg:grid-cols-[11rem_minmax(0,48rem)] lg:justify-center xl:grid-cols-[minmax(0,1fr)_minmax(0,48rem)_minmax(0,1fr)]">
-      <GuideJsonLd faq={faq} />
+      <GuideJsonLd faq={faq} {...seoText(settings.keyDatesMd)} />
       <PageToc sections={SECTIONS} className="hidden w-44 lg:block" />
       <article className="mx-auto w-full max-w-3xl min-w-0">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Kerala High Court Assistant 2026" }]} />
@@ -363,7 +377,7 @@ function PrepLink({
 }
 
 /** The FAQ as structured data, plus the page as a dated article from the site. */
-function GuideJsonLd({ faq }: { faq: { q: string; a: string }[] }) {
+function GuideJsonLd({ faq, title, description }: { faq: { q: string; a: string }[]; title: string; description: string }) {
   const site = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   return (
     <JsonLd
@@ -371,8 +385,8 @@ function GuideJsonLd({ faq }: { faq: { q: string; a: string }[] }) {
         {
           "@context": "https://schema.org",
           "@type": "Article",
-          headline: TITLE,
-          description: DESCRIPTION,
+          headline: title,
+          description,
           url: `${site}${PATH}`,
           dateModified: GUIDE_CHECKED_ON,
           inLanguage: "en-IN",
