@@ -103,3 +103,13 @@ function getActiveBundleRows() {
     .groupBy(s.bundles.id)
     .orderBy(asc(s.bundles.priceInr));
 }
+
+/** "2 previous year papers with 200 questions, daily and weekly current affairs" */
+export function contentsLine({ papers, extras }: BundlePageData) {
+  const questions = papers.reduce((sum, p) => sum + p.questionCount, 0);
+  const news = extras.map((x, i) => (papers.length || i > 0 ? x.title.replace(/^[A-Z]/, (c) => c.toLowerCase()) : x.title));
+  return [
+    ...(papers.length ? [`${papers.length} previous year ${papers.length === 1 ? "paper" : "papers"} with ${questions} questions`] : []),
+    ...news,
+  ].join(", ");
+}

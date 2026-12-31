@@ -4,6 +4,7 @@ import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { getDb, isDbConfigured, schema as s } from "@/db";
 import type { PaymentMode } from "@/db/schema";
+import { readTopicLinks, type TopicLink } from "@/lib/topic-links";
 
 /*
  * Public content reads, cached across requests. Admin mutations call
@@ -61,7 +62,7 @@ export const getActiveExams = unstable_cache(
 );
 
 /** A topic or, when parentId is set, a subtopic. Listed in reading order: each topic, then its subtopics. */
-export type SyllabusTopic = { id: string; title: string; slug: string; questionCount: number; weightageNote: string; parentId: string | null };
+export type SyllabusTopic = { id: string; title: string; slug: string; questionCount: number; weightageNote: string; parentId: string | null; links: TopicLink[] };
 
 /** Topics first, each followed by its subtopics. A subtopic whose topic is hidden is shown as a topic. */
 function treeOrder<T extends { id: string; parentId: string | null }>(items: T[]): T[] {
@@ -107,6 +108,7 @@ export const getExamSyllabus = unstable_cache(
         topicPublished: s.topics.isPublished,
         topicParentId: s.topics.parentId,
         weightageNote: s.topics.weightageNote,
+        links: s.topics.links,
       })
       .from(s.subjects)
       .leftJoin(s.topics, eq(s.topics.subjectId, s.subjects.id))
@@ -160,6 +162,7 @@ export const getExamSyllabus = unstable_cache(
           questionCount: (r.subjectKind === "descriptive" ? descByTopic : countByTopic).get(r.topicId) ?? 0,
           weightageNote: r.weightageNote ?? "",
           parentId: r.topicParentId ?? null,
+          links: readTopicLinks(r.links),
         });
       }
     }
@@ -182,7 +185,7 @@ export const getExamSyllabus = unstable_cache(
       },
     };
   },
-  ["exam-syllabus"],
+  ["exam-syllabus-v2"],
   cacheOpts,
 );
 
@@ -197,6 +200,7 @@ export type TopicPageData = {
     updatedAt: string;
     weightageNote: string;
     isStaticGk: boolean;
+    links: TopicLink[];
   };
   importantCount: number;
   /** Set on a subtopic: the topic it belongs to. */
@@ -235,6 +239,7 @@ export const getTopicPage = unstable_cache(
         updatedAt: s.topics.updatedAt,
         weightageNote: s.topics.weightageNote,
         isStaticGk: s.topics.isStaticGk,
+        links: s.topics.links,
         parentId: s.topics.parentId,
       })
       .from(s.topics)
@@ -301,6 +306,7 @@ export const getTopicPage = unstable_cache(
         updatedAt: row.updatedAt.toISOString(),
         weightageNote: row.weightageNote,
         isStaticGk: row.isStaticGk,
+        links: readTopicLinks(row.links),
       },
       importantCount: Number(important),
       parent: parent ? link(parent) : null,
@@ -312,7 +318,7 @@ export const getTopicPage = unstable_cache(
       next: idx >= 0 && idx < reading.length - 1 ? link(reading[idx + 1]) : null,
     };
   },
-  ["topic-page-v2"],
+  ["topic-page-v3"],
   cacheOpts,
 );
 

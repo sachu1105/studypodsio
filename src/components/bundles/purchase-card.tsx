@@ -27,6 +27,7 @@ type Props = {
   /** Small line under the button (payment note). */
   footnote?: React.ReactNode;
   look: BundleLook;
+  className?: string;
 };
 
 /**
@@ -42,6 +43,7 @@ export function PurchaseCard({
   cta,
   footnote,
   look,
+  className,
 }: Props) {
   const save =
     compareAtInr && compareAtInr > priceInr
@@ -49,7 +51,7 @@ export function PurchaseCard({
       : 0;
 
   return (
-    <div className="overflow-hidden rounded-[1.75rem] border bg-card shadow-xl shadow-black/5">
+    <div className={cn("overflow-hidden rounded-[1.75rem] border bg-card shadow-xl shadow-black/5", className)}>
       {/* Hero */}
       <div className={cn("relative isolate overflow-hidden px-6 pt-7 pb-14 text-center text-white", LOOK_BG)} style={lookStyle(look.color)}>
         <PremiumMesh color={look.color} animation={look.animation} />

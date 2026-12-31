@@ -23,7 +23,7 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getUser } from "@/lib/auth";
-import { getBundlePage, type BundlePageData, type BundlePaper } from "@/lib/bundles";
+import { contentsLine, getBundlePage, type BundlePageData, type BundlePaper } from "@/lib/bundles";
 import { getBundleLook } from "@/lib/looks";
 import { activeCheckout } from "@/lib/payments";
 import { FREE_ANSWER_PREVIEW } from "@/lib/pyq";
@@ -149,6 +149,7 @@ export default async function BundlePage({ params }: Props) {
                   bundleId={bundle.id}
                   bundleTitle={bundle.title}
                   priceInr={bundle.priceInr}
+                  after={bundle.papers.length === 0 && bundle.extras.length > 0 ? bundle.extras[0].href : "/pyq"}
                   className={CTA}
                 />
               ) : (
@@ -248,16 +249,6 @@ export default async function BundlePage({ params }: Props) {
       </div>
     </div>
   );
-}
-
-/** "2 previous year papers with 200 questions, daily and weekly current affairs" */
-function contentsLine({ papers, extras }: BundlePageData) {
-  const questions = papers.reduce((sum, p) => sum + p.questionCount, 0);
-  const news = extras.map((x) => (papers.length ? x.title.replace(/^[A-Z]/, (c) => c.toLowerCase()) : x.title));
-  return [
-    ...(papers.length ? [`${papers.length} previous year ${papers.length === 1 ? "paper" : "papers"} with ${questions} questions`] : []),
-    ...news,
-  ].join(", ");
 }
 
 const paperName = (p: BundlePaper) => `${p.year} ${p.type === "objective" ? "objective" : "descriptive"} paper`;

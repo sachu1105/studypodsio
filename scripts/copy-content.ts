@@ -60,6 +60,7 @@ const PLAN: { table: string; where?: string; order?: string; fix?: string }[] = 
   { table: "ca_questions" },
   { table: "ca_weekly_digests", fix: "test_id = null" },
   { table: "ca_year_editions" },
+  { table: "bundle_items" },
   { table: "site_settings", fix: "payment_mode = 'off'" },
 ];
 

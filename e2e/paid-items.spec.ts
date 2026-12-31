@@ -101,7 +101,21 @@ test("sell current affairs in a bundle", async ({ page, browser }) => {
   for (const n of [1, 2]) expect(daily).toContain(secret(n));
   for (const n of [3, 4]) expect(daily).not.toContain(secret(n));
   await expect(visitor.getByRole("heading", { name: "Paid headline 4" })).toBeVisible();
-  await expect(visitor.getByRole("link", { name: "Unlock for ₹49" })).toHaveAttribute("href", `/bundles/${id}`);
+  // The payment opens as a pop-up, from the card and from a single story.
+  const offer = visitor.getByRole("dialog", { name: `Unlock ${TITLE}` });
+  const openOffer = async (name: string | RegExp) => {
+    await expect(async () => {
+      await visitor.getByRole("link", { name }).first().click();
+      await expect(offer).toBeVisible({ timeout: 2000 });
+    }).toPass();
+  };
+  await openOffer("Unlock for ₹49");
+  await expect(visitor).toHaveURL(DAILY);
+  await expect(offer.getByText("₹49", { exact: true })).toBeVisible();
+  await offer.getByRole("button", { name: "Close" }).click();
+  await expect(offer).toBeHidden();
+  await openOffer(/^Unlock this story/);
+  await visitor.keyboard.press("Escape");
   await expectNoHorizontalScroll(visitor);
   expect(await html(WEEK)).not.toContain(`SECRET${stamp}`);
   expect(await html(`/current-affairs?q=${secret(3)}`)).not.toContain(`${secret(3)} text`);
@@ -112,6 +126,44 @@ test("sell current affairs in a bundle", async ({ page, browser }) => {
   expect(year).toContain(secret("y1"));
   for (const k of ["y2", "a2", "y3", "a3", "mix"]) expect(year).not.toContain(secret(k));
   await expect(visitor.getByRole("button", { name: "Test yourself" })).toBeHidden();
+
+  // From outside: the year's banner carries the lock, and pressing it offers the payment there.
+  await visitor.goto("/current-affairs");
+  const banner = visitor.getByRole("region", { name: `${YEAR} in current affairs` });
+  await expect(banner.getByRole("link", { name: "See the headlines" })).toHaveAttribute("href", YEAR_PAGE);
+  await expect(async () => {
+    await banner.click({ position: { x: 20, y: 12 } });
+    await expect(offer).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await expect(visitor).toHaveURL("/current-affairs");
+  await expectNoHorizontalScroll(visitor);
+  const offerAxe = await new AxeBuilder({ page: visitor }).include("[role=dialog]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(offerAxe.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(" ")} ${n.failureSummary}`))).toEqual([]);
+
+  // Signing in comes back to the same page with the pop-up open.
+  const back = `/current-affairs?unlock=${id}`;
+  const [{ mode }] = await sql<{ mode: string }[]>`select payment_mode as mode from public.site_settings where id = 1`;
+  if (mode === "demo") {
+    await expect(offer.getByRole("link", { name: "Sign in to buy" })).toHaveAttribute("href", `/login?next=${encodeURIComponent(back)}`);
+    const buyer = await browser.newContext();
+    const shop = await buyer.newPage();
+    await signIn(shop, uniqueEmail("paid-news-buyer"), "/");
+    await shop.goto(back);
+    const offered = shop.getByRole("dialog", { name: `Unlock ${TITLE}` });
+    await expect(offered).toBeVisible();
+    await expect(shop).toHaveURL("/current-affairs");
+    await offered.getByRole("button", { name: "Close" }).click();
+    // Buying from the banner opens the year.
+    await shop.getByRole("region", { name: `${YEAR} in current affairs` }).getByRole("link", { name: "Unlock for ₹49" }).click();
+    await offered.getByRole("button", { name: "Buy for ₹49" }).click();
+    await shop.getByRole("button", { name: "Pay ₹49 (demo)" }).click();
+    await expect(shop).toHaveURL(YEAR_PAGE);
+    await expect(shop.getByRole("dialog")).toHaveCount(0);
+    await expect(shop.getByText(`${secret("y3")} text`)).toBeVisible();
+    await shop.goto("/current-affairs");
+    await expect(shop.getByRole("link", { name: "Open the year" })).toBeVisible();
+    await buyer.close();
+  }
 
   // The database API doesn't hand it out either.
   await expect(

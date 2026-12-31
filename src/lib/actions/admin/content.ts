@@ -21,6 +21,7 @@ import {
 import { audit, q } from "@/lib/audit";
 import { createAdminClient, TOPIC_FILES_BUCKET } from "@/lib/supabase/admin";
 import { RESERVED_TYPE_SLUGS } from "@/lib/descriptive";
+import { topicLinksSchema } from "@/lib/topic-links";
 import { slugify } from "@/lib/utils";
 
 const uuid = z.uuid();
@@ -181,6 +182,13 @@ const topicSchema = z.object({
   contentMd: z.string().max(200_000, "Notes are too long.").default(""),
   sortOrder: zInt(0, 1000).optional(),
   isPublished: zCheckbox,
+  links: z.preprocess((v) => {
+    try {
+      return JSON.parse(String(v ?? "[]"));
+    } catch {
+      return null;
+    }
+  }, topicLinksSchema),
 });
 
 export async function saveTopic(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -230,7 +238,7 @@ export async function saveTopic(_prev: ActionState, formData: FormData): Promise
     action: id ? "admin.topic.update" : "admin.topic.create",
     target: { type: "topic", id: id ?? newId },
     summary: `${id ? "Updated" : "Created"} topic ${q(values.title)}${values.isPublished ? "" : " (unpublished)"}`,
-    meta: { slug: values.slug, subjectId: values.subjectId, parentId: values.parentId, isPublished: values.isPublished, notesChars: values.contentMd.length },
+    meta: { slug: values.slug, subjectId: values.subjectId, parentId: values.parentId, isPublished: values.isPublished, notesChars: values.contentMd.length, links: values.links },
   });
   refreshContent("/admin/exams");
   if (newId) redirect(`/admin/topics/${newId}`);

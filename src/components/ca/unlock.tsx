@@ -1,19 +1,20 @@
-import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
+import { UnlockTrigger } from "@/components/bundles/unlock-dialog";
 import { Button } from "@/components/ui/button";
 import type { Lock } from "@/lib/paid";
 import { cn } from "@/lib/utils";
 
 /** In place of a story's text, for a reader who hasn't bought it. */
-export function UnlockLink({ href, title, className }: { href: string; title: string; className?: string }) {
+export function UnlockLink({ bundleId, title, className }: { bundleId: string; title: string; className?: string }) {
   return (
-    <Link
-      href={href}
+    <UnlockTrigger
+      bundleId={bundleId}
+      href={`/bundles/${bundleId}`}
       className={cn("inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline", className)}
     >
       <LockKeyhole className="size-4" aria-hidden="true" /> Unlock this story
       <span className="sr-only">: {title}</span>
-    </Link>
+    </UnlockTrigger>
   );
 }
 
@@ -35,7 +36,9 @@ export function UnlockCard({ lock, children, className }: { lock: Lock; children
         </div>
       </div>
       <Button asChild className="shrink-0">
-        <Link href={`/bundles/${lock.id}`}>Unlock for ₹{lock.priceInr.toLocaleString("en-IN")}</Link>
+        <UnlockTrigger bundleId={lock.id} href={`/bundles/${lock.id}`}>
+          Unlock for ₹{lock.priceInr.toLocaleString("en-IN")}
+        </UnlockTrigger>
       </Button>
     </section>
   );

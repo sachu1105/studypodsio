@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronDown, ChevronRight, CornerDownRight, PenLine } from "lucide-react";
 import { SubjectProgress, TopicBadge, TopicTick } from "@/components/syllabus/progress";
 import { SubjectDetails } from "@/components/syllabus/subject-details";
+import { TopicLinks } from "@/components/syllabus/topic-links";
 import type { SyllabusSubject, SyllabusTopic } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
@@ -123,6 +124,12 @@ export function SyllabusTree({
                       aria-hidden="true"
                     />
                   </Link>
+                  {/* Lined up with the topic's name, after its tick. */}
+                  <TopicLinks
+                    links={topic.links}
+                    topicTitle={topic.title}
+                    className={cn("pr-4 pb-4 sm:pr-6", topic.parentId ? "pl-[5.5rem] sm:pl-[6.5rem]" : "pl-14 sm:pl-16")}
+                  />
                 </li>
                 );
               })}

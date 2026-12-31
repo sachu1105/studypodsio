@@ -143,6 +143,8 @@ export const topics = pgTable(
     weightageNote: text("weightage_note").notNull().default(""),
     /** False for current-affairs topics: their old PYQ answers may be outdated. */
     isStaticGk: boolean("is_static_gk").notNull().default(true),
+    /** Buttons to related pages: see src/lib/topic-links.ts. */
+    links: jsonb("links").notNull().default([]),
     sortOrder: integer("sort_order").notNull().default(0),
     isPublished: boolean("is_published").notNull().default(false),
     createdAt,

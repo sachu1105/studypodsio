@@ -5,12 +5,14 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { CaItemBody } from "@/components/ca/ca-item";
 import { AiNote } from "@/components/legal/ai-note";
+import { UnlockProvider } from "@/components/bundles/unlock-dialog";
 import { UnlockCard } from "@/components/ca/unlock";
 import { WeekDigest } from "@/components/ca/week/week-digest";
 import { addDays, CA_CATEGORIES, formatWeekRange, isIsoDate } from "@/lib/ca/constants";
 import { lockStories } from "@/lib/ca/lock";
 import { getDigestBySlug } from "@/lib/ca/queries";
 import { staticGk } from "@/lib/ca/static-gk";
+import { getOffers } from "@/lib/offers";
 import { getLock } from "@/lib/paid";
 import { defaultOgImage, siteConfig } from "@/lib/site";
 
@@ -58,48 +60,50 @@ export default async function WeeklyDigestPage({ params }: Props) {
   }));
 
   return (
-    <BookmarksProvider>
-      <div className="container-page py-8 sm:py-12">
-        <Link
-          href="/current-affairs"
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground print:hidden"
-        >
-          <ChevronLeft className="size-4" aria-hidden="true" /> Current affairs
-        </Link>
+    <UnlockProvider offers={await getOffers(lock)}>
+      <BookmarksProvider>
+        <div className="container-page py-8 sm:py-12">
+          <Link
+            href="/current-affairs"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground print:hidden"
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" /> Current affairs
+          </Link>
 
-        <header className="mt-4 max-w-3xl">
-          <h1 className="text-4xl leading-[1.05] font-medium sm:text-5xl">
-            <span className="block text-lg leading-normal font-normal tracking-normal text-muted-foreground">The week in one page</span>{" "}
-            {range}
-          </h1>
-          <p className="mt-3 text-lg text-pretty text-muted-foreground">
-            {digest.items.length} {digest.items.length === 1 ? "story" : "stories"} across {topics.length}{" "}
-            {topics.length === 1 ? "topic" : "topics"}, Kerala first. Skim the headlines, open what you missed, then test
-            yourself on the Static GK.
-          </p>
-        </header>
+          <header className="mt-4 max-w-3xl">
+            <h1 className="text-4xl leading-[1.05] font-medium sm:text-5xl">
+              <span className="block text-lg leading-normal font-normal tracking-normal text-muted-foreground">The week in one page</span>{" "}
+              {range}
+            </h1>
+            <p className="mt-3 text-lg text-pretty text-muted-foreground">
+              {digest.items.length} {digest.items.length === 1 ? "story" : "stories"} across {topics.length}{" "}
+              {topics.length === 1 ? "topic" : "topics"}, Kerala first. Skim the headlines, open what you missed, then test
+              yourself on the Static GK.
+            </p>
+          </header>
 
-        {lock && (
-          <UnlockCard lock={lock} className="mt-6 max-w-3xl">
-            The headlines are free. Unlock the stories and the Static GK self-test.
-          </UnlockCard>
-        )}
+          {lock && (
+            <UnlockCard lock={lock} className="mt-6 max-w-3xl">
+              The headlines are free. Unlock the stories and the Static GK self-test.
+            </UnlockCard>
+          )}
 
-        <WeekDigest
-          key={digest.slug}
-          days={Array.from({ length: 7 }, (_, i) => addDays(digest.weekStart, i))}
-          topics={topics}
-          stories={stories}
-        />
+          <WeekDigest
+            key={digest.slug}
+            days={Array.from({ length: 7 }, (_, i) => addDays(digest.weekStart, i))}
+            topics={topics}
+            stories={stories}
+          />
 
-        <AiNote about="news" className="mt-12" />
+          <AiNote about="news" className="mt-12" />
 
-        <nav aria-label="Other weeks" className="mt-6 flex flex-wrap justify-between gap-4 border-t pt-6 text-sm print:hidden">
-          {digest.previous ? <WeekLink start={digest.previous} back /> : <span />}
-          {digest.next && <WeekLink start={digest.next} />}
-        </nav>
-      </div>
-    </BookmarksProvider>
+          <nav aria-label="Other weeks" className="mt-6 flex flex-wrap justify-between gap-4 border-t pt-6 text-sm print:hidden">
+            {digest.previous ? <WeekLink start={digest.previous} back /> : <span />}
+            {digest.next && <WeekLink start={digest.next} />}
+          </nav>
+        </div>
+      </BookmarksProvider>
+    </UnlockProvider>
   );
 }
 

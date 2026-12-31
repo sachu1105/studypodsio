@@ -159,7 +159,7 @@ function Story({
           {s.title}
         </h3>
         {big && <p className="mt-1 text-sm text-muted-foreground">{s.when}</p>}
-        {s.unlock && <UnlockLink href={s.unlock} title={s.title} className="mt-2" />}
+        {s.unlock && <UnlockLink bundleId={s.unlock} title={s.title} className="mt-2" />}
         {s.text && <p className="mt-2 leading-7 text-pretty">{s.text}</p>}
         {s.caution && (
           <p className="mt-3 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">{s.caution}</p>

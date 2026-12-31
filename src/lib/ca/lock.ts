@@ -10,10 +10,8 @@ import type { YearEdition } from "@/lib/ca/years";
 /** Whole stories open in each daily edition. Only there: filtered and weekly views would each open different ones. */
 export const FREE_STORIES = 2;
 
-const unlockHref = (lock: Lock) => `/bundles/${lock.id}`;
-
 export const lockStories = (items: CaPublicItem[], lock: Lock | null, free = 0): CaPublicItem[] =>
-  lock ? items.map((item, i) => (i < free ? item : { ...item, summaryMd: "", sourceUrl: null, unlock: unlockHref(lock) })) : items;
+  lock ? items.map((item, i) => (i < free ? item : { ...item, summaryMd: "", sourceUrl: null, unlock: lock.id })) : items;
 
 export const lockEdition = <T extends CaEdition>(edition: T, lock: Lock | null, free = 0): T => ({
   ...edition,
@@ -27,7 +25,7 @@ export const lockYear = (edition: YearEdition, lock: Lock): YearEdition => ({
   topics: edition.topics.map((t) => ({
     ...t,
     stories: t.stories.map((s, i) =>
-      i === 0 ? s : { ...s, text: "", answer: "", caution: undefined, source: { name: "", url: "" }, unlock: unlockHref(lock) },
+      i === 0 ? s : { ...s, text: "", answer: "", caution: undefined, source: { name: "", url: "" }, unlock: lock.id },
     ),
   })),
 });

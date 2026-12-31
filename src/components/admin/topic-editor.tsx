@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { ActionForm, CheckboxField, FormError, SelectField, SubmitButton, TextField, textareaClass, useFieldError } from "@/components/admin/form";
+import { TopicLinksField } from "@/components/admin/topic-links-field";
 import { Notes } from "@/components/content/notes";
 import { saveTopic } from "@/lib/actions/admin/content";
+import type { TopicLink } from "@/lib/topic-links";
 import { cn } from "@/lib/utils";
 
-type Topic = { id?: string; subjectId: string; parentId?: string | null; title: string; slug: string; contentMd: string; isPublished: boolean };
+type Topic = { id?: string; subjectId: string; parentId?: string | null; title: string; slug: string; contentMd: string; isPublished: boolean; links: TopicLink[] };
 /** Main topics that can hold subtopics, with their subject. */
 type ParentOption = { value: string; label: string; subjectId: string };
 
@@ -42,12 +44,15 @@ export function TopicEditor({
   subjects,
   parents = [],
   hasSubtopics = false,
+  pages,
 }: {
   topic: Topic;
   subjects: { value: string; label: string }[];
   parents?: ParentOption[];
   /** A topic with subtopics stays a main topic. */
   hasSubtopics?: boolean;
+  /** Pages of the site a link can go to. */
+  pages: { value: string; label: string }[];
 }) {
   const [subjectId, setSubjectId] = useState(topic.subjectId);
   const [content, setContent] = useState(topic.contentMd);
@@ -103,6 +108,8 @@ export function TopicEditor({
           className="md:pt-7"
         />
       </div>
+
+      <TopicLinksField links={topic.links} pages={pages} />
 
       <div>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

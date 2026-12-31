@@ -10,8 +10,9 @@ import { TopicEditor } from "@/components/admin/topic-editor";
 import { Button } from "@/components/ui/button";
 import { getDb, schema as s } from "@/db";
 import { deleteTopic, deleteTopicFile } from "@/lib/actions/admin/content";
+import { readTopicLinks } from "@/lib/topic-links";
 import { Badge } from "@/components/ui/badge";
-import { parentTopicOptions, subjectOptions } from "@/lib/admin/queries";
+import { parentTopicOptions, sitePageOptions, subjectOptions } from "@/lib/admin/queries";
 
 export const metadata = { title: "Edit topic" };
 
@@ -28,9 +29,10 @@ export default async function AdminTopicPage({ params }: { params: Promise<{ id:
   if (!row) notFound();
   const { topic } = row;
 
-  const [subjects, parents, children, files, [{ n: questionCount }]] = await Promise.all([
+  const [subjects, parents, pages, children, files, [{ n: questionCount }]] = await Promise.all([
     subjectOptions(),
     parentTopicOptions(),
+    sitePageOptions(),
     db
       .select({ id: s.topics.id, title: s.topics.title, isPublished: s.topics.isPublished })
       .from(s.topics)
@@ -72,7 +74,9 @@ export default async function AdminTopicPage({ params }: { params: Promise<{ id:
               slug: topic.slug,
               contentMd: topic.contentMd,
               isPublished: topic.isPublished,
+              links: readTopicLinks(topic.links),
             }}
+            pages={pages}
             subjects={subjects}
             parents={parents}
             hasSubtopics={children.length > 0}

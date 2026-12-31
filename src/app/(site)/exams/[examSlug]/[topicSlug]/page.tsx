@@ -10,6 +10,7 @@ import { AiNote } from "@/components/legal/ai-note";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { Practice } from "@/components/practice/practice";
 import { WritingTopic } from "@/components/descriptive/writing-topic";
+import { TopicLinks } from "@/components/syllabus/topic-links";
 import { MarkComplete } from "@/components/topic/mark-complete";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -149,6 +150,7 @@ export default async function TopicPage({ params }: Params) {
             </span>
           </p>
         )}
+        <TopicLinks links={topic.links} topicTitle={topic.title} className="mt-5" />
       </header>
 
       {subtopics.length > 0 && (
@@ -408,6 +410,7 @@ function DescriptiveTopic({ data, writing }: { data: TopicPageData; writing: Non
           <MarkdownContent className="mt-3 text-muted-foreground">{writing.type.contentMd}</MarkdownContent>
         )}
         {topic.weightageNote && <p className="mt-2 text-sm font-medium text-primary">{topic.weightageNote}</p>}
+        <TopicLinks links={topic.links} topicTitle={topic.title} className="mt-5" />
       </header>
       <WritingTopic data={writing} />
       <TopicNav examSlug={exam.slug} prev={prev} next={next} />

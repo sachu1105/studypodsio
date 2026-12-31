@@ -45,6 +45,10 @@ type BuyButtonProps = {
   bundleTitle: string;
   priceInr: number;
   checkout: "demo" | "razorpay";
+  /** The page to open once it is bought; null stays on this one. */
+  after: string | null;
+  /** For a pop-up holding this button: called when the payment window takes over, or when it is bought. */
+  onHandOver?: () => void;
   className?: string;
 };
 
@@ -53,7 +57,7 @@ export function BuyButton({ checkout, ...props }: BuyButtonProps) {
 }
 
 /** Stands in for Razorpay while the admin has payments set to "demo". No money moves. */
-function DemoBuyButton({ bundleId, bundleTitle, priceInr, className }: Omit<BuyButtonProps, "checkout">) {
+function DemoBuyButton({ bundleId, bundleTitle, priceInr, after, onHandOver, className }: Omit<BuyButtonProps, "checkout">) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -67,8 +71,9 @@ function DemoBuyButton({ bundleId, bundleTitle, priceInr, className }: Omit<BuyB
       return;
     }
     setOpen(false);
+    onHandOver?.();
     toast.success(result.message);
-    router.push("/pyq");
+    if (after) router.push(after);
     router.refresh();
   }
 
@@ -111,7 +116,7 @@ function DemoBuyButton({ bundleId, bundleTitle, priceInr, className }: Omit<BuyB
   );
 }
 
-function RazorpayBuyButton({ bundleId, priceInr, className }: Omit<BuyButtonProps, "checkout">) {
+function RazorpayBuyButton({ bundleId, priceInr, after, onHandOver, className }: Omit<BuyButtonProps, "checkout">) {
   const router = useRouter();
   const [phase, setPhase] = useState<"idle" | "starting" | "open" | "confirming">("idle");
 
@@ -138,17 +143,19 @@ function RazorpayBuyButton({ bundleId, priceInr, className }: Omit<BuyButtonProp
         modal: { ondismiss: () => setPhase("idle"), confirm_close: true },
         handler: async (res: RazorpaySuccess) => {
           setPhase("confirming");
+          // The button may be gone with its pop-up, so say it here too.
+          const id = onHandOver && toast.loading("Confirming payment…");
           const result = await confirmCheckoutPayment({
             orderId: res.razorpay_order_id,
             paymentId: res.razorpay_payment_id,
             signature: res.razorpay_signature,
           }).catch(() => ({ ok: false, message: "Payment received. It will unlock in a minute: refresh to check." }));
           if (result.ok) {
-            toast.success(result.message);
-            router.push("/pyq");
+            toast.success(result.message, { id });
+            if (after) router.push(after);
             router.refresh();
           } else {
-            toast.error(result.message);
+            toast.error(result.message, { id });
             setPhase("idle");
           }
         },
@@ -157,6 +164,11 @@ function RazorpayBuyButton({ bundleId, priceInr, className }: Omit<BuyButtonProp
         toast.error(r.error?.description || "Payment failed. You have not been charged.");
       });
       setPhase("open");
+      if (onHandOver) {
+        // An open pop-up keeps focus and taps to itself, so Razorpay's window can't be used until it has closed.
+        onHandOver();
+        await new Promise((done) => setTimeout(done, 300));
+      }
       rzp.open();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Something went wrong. Please try again.");

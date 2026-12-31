@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, Layers } from "lucide-react";
+import { ChevronLeft, ChevronRight, Layers, LockKeyhole } from "lucide-react";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { EditionSection, editionHref } from "@/components/ca/edition";
+import { UnlockProvider, UnlockTrigger } from "@/components/bundles/unlock-dialog";
 import { UnlockCard } from "@/components/ca/unlock";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -13,6 +14,7 @@ import { CA_CATEGORIES, CA_CATEGORY_LABELS, formatCaDate, formatCaTime, isIsoDat
 import { FREE_STORIES, lockEdition } from "@/lib/ca/lock";
 import { getEditionByDate } from "@/lib/ca/queries";
 import { publicEnv } from "@/lib/env";
+import { getOffers } from "@/lib/offers";
 import { getLock } from "@/lib/paid";
 import { defaultOgImage, siteConfig } from "@/lib/site";
 import { clipText } from "@/lib/utils";
@@ -67,77 +69,79 @@ export default async function EditionPage({ params }: Props) {
   const topics = CA_CATEGORIES.filter((c) => edition.items.some((i) => i.category === c));
 
   return (
-    <BookmarksProvider>
-      <EditionJsonLd free={!lock} date={edition.date} publishedAt={edition.publishedAt} headlines={edition.items.map((i) => i.title)} />
-      <div className="container-article py-8 sm:py-12">
-        <div className="print:hidden">
-          <Breadcrumbs items={[{ label: "Current affairs", href: "/current-affairs" }, { label: day }]} />
-        </div>
+    <UnlockProvider offers={await getOffers(lock)}>
+      <BookmarksProvider>
+        <EditionJsonLd free={!lock} date={edition.date} publishedAt={edition.publishedAt} headlines={edition.items.map((i) => i.title)} />
+        <div className="container-article py-8 sm:py-12">
+          <div className="print:hidden">
+            <Breadcrumbs items={[{ label: "Current affairs", href: "/current-affairs" }, { label: day }]} />
+          </div>
 
-        <header className="mt-4 max-w-3xl">
-          <p className="text-sm font-medium text-primary">{weekday(edition.date)}&apos;s edition</p>
-          <h1 className="mt-1 text-3xl font-medium sm:text-4xl">Current affairs, {day}</h1>
-          <p className="mt-2 text-lg text-muted-foreground">
-            {count} {count === 1 ? "story" : "stories"} for the Kerala High Court Assistant exam
-            {topics.length > 1 && <> across {topics.length} topics</>}
-            {edition.publishedAt && <>, published at {formatCaTime(edition.publishedAt)}</>}.
-          </p>
-          <AiNote about="news" className="mt-3" />
-        </header>
+          <header className="mt-4 max-w-3xl">
+            <p className="text-sm font-medium text-primary">{weekday(edition.date)}&apos;s edition</p>
+            <h1 className="mt-1 text-3xl font-medium sm:text-4xl">Current affairs, {day}</h1>
+            <p className="mt-2 text-lg text-muted-foreground">
+              {count} {count === 1 ? "story" : "stories"} for the Kerala High Court Assistant exam
+              {topics.length > 1 && <> across {topics.length} topics</>}
+              {edition.publishedAt && <>, published at {formatCaTime(edition.publishedAt)}</>}.
+            </p>
+            <AiNote about="news" className="mt-3" />
+          </header>
 
-        <div className="mt-4 flex flex-wrap gap-2 print:hidden">
-          <Button asChild variant="outline">
-            <Link href="/current-affairs/revise">
-              <Layers /> Quick revise
-            </Link>
-          </Button>
-        </div>
+          <div className="mt-4 flex flex-wrap gap-2 print:hidden">
+            <Button asChild variant="outline">
+              <UnlockTrigger bundleId={lock?.id} href="/current-affairs/revise" after="/current-affairs/revise">
+                {lock ? <LockKeyhole /> : <Layers />} Quick revise
+              </UnlockTrigger>
+            </Button>
+          </div>
 
-        {topics.length > 1 && (
-          <nav aria-label="Topics in this edition" className="mt-8 max-w-3xl print:hidden">
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              {topics.map((c) => (
-                <li key={c}>
-                  <a href={`#edition-${edition.date}-${c}`} className="font-medium text-primary hover:underline">
-                    {CA_CATEGORY_LABELS[c]}{" "}
-                    <span className="text-muted-foreground">({edition.items.filter((i) => i.category === c).length})</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+          {topics.length > 1 && (
+            <nav aria-label="Topics in this edition" className="mt-8 max-w-3xl print:hidden">
+              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                {topics.map((c) => (
+                  <li key={c}>
+                    <a href={`#edition-${edition.date}-${c}`} className="font-medium text-primary hover:underline">
+                      {CA_CATEGORY_LABELS[c]}{" "}
+                      <span className="text-muted-foreground">({edition.items.filter((i) => i.category === c).length})</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          {lock && count > FREE_STORIES && (
+            <UnlockCard lock={lock} className="mt-8 max-w-3xl">
+              The first {FREE_STORIES} stories are free. Unlock all {count}, and every other day.
+            </UnlockCard>
+          )}
+
+          <div className="mt-8 max-w-3xl">
+            <EditionSection edition={edition} today={today} mode="grouped" standalone />
+          </div>
+
+          <nav aria-label="Other days" className="mt-12 flex max-w-3xl justify-between gap-4 border-t pt-6 text-sm print:hidden">
+            {edition.previous ? (
+              <Link href={editionHref(edition.previous)} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+                <ChevronLeft className="size-4" aria-hidden="true" /> {formatCaDate(edition.previous)}
+              </Link>
+            ) : (
+              <span />
+            )}
+            {edition.next ? (
+              <Link href={editionHref(edition.next)} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+                {formatCaDate(edition.next)} <ChevronRight className="size-4" aria-hidden="true" />
+              </Link>
+            ) : (
+              <Link href="/current-affairs" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+                Latest current affairs <ChevronRight className="size-4" aria-hidden="true" />
+              </Link>
+            )}
           </nav>
-        )}
-
-        {lock && count > FREE_STORIES && (
-          <UnlockCard lock={lock} className="mt-8 max-w-3xl">
-            The first {FREE_STORIES} stories are free. Unlock all {count}, and every other day.
-          </UnlockCard>
-        )}
-
-        <div className="mt-8 max-w-3xl">
-          <EditionSection edition={edition} today={today} mode="grouped" standalone />
         </div>
-
-        <nav aria-label="Other days" className="mt-12 flex max-w-3xl justify-between gap-4 border-t pt-6 text-sm print:hidden">
-          {edition.previous ? (
-            <Link href={editionHref(edition.previous)} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-              <ChevronLeft className="size-4" aria-hidden="true" /> {formatCaDate(edition.previous)}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {edition.next ? (
-            <Link href={editionHref(edition.next)} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-              {formatCaDate(edition.next)} <ChevronRight className="size-4" aria-hidden="true" />
-            </Link>
-          ) : (
-            <Link href="/current-affairs" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-              Latest current affairs <ChevronRight className="size-4" aria-hidden="true" />
-            </Link>
-          )}
-        </nav>
-      </div>
-    </BookmarksProvider>
+      </BookmarksProvider>
+    </UnlockProvider>
   );
 }
 

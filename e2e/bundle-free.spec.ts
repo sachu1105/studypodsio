@@ -78,6 +78,8 @@ test("make a bundle free for now, put it back on sale, and free papers remember 
   };
   await choose("None (always free)");
   await expect.poll(state).toMatchObject({ access: "free", bundle_id: null, is_free: true });
+  // The dropdown keeps showing what was saved, so saving again can't undo it.
+  await expect(page.getByLabel("Bundle", { exact: true })).toContainText("None");
   await choose(new RegExp(TITLE));
   await expect.poll(state).toMatchObject({ access: "bundle", bundle_id: bundleId, is_free: false, test_bundle: bundleId });
 

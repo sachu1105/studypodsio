@@ -73,7 +73,7 @@ export function CaItemBody({
   showDate?: boolean;
   className?: string;
 }) {
-  if (item.unlock) return <UnlockLink href={item.unlock} title={item.title} className={className} />;
+  if (item.unlock) return <UnlockLink bundleId={item.unlock} title={item.title} className={className} />;
   return (
     <>
       <MarkdownContent className={cn("text-[0.9375rem] leading-7 text-muted-foreground [&_strong]:font-medium", className)}>

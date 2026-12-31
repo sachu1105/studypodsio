@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CalendarDays, CheckCircle2, Clock, Layers } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, Layers, LockKeyhole } from "lucide-react";
+import { UnlockTrigger } from "@/components/bundles/unlock-dialog";
 import { CaItemEntry } from "@/components/ca/ca-item";
 import { CA_CATEGORY_ICONS } from "@/components/ca/category-icon";
 import {
@@ -32,11 +33,14 @@ export function EditionStatusCard({
   latest,
   today,
   reviseHref,
+  lockedBy,
 }: {
   status: EditionStatus;
   latest: CaEditionSummary | null;
   today: string;
   reviseHref: string;
+  /** The bundle that sells Quick revise, for a reader without it. */
+  lockedBy?: string;
 }) {
   const nextLabel = `${status.next === addDays(today, 1) ? "Tomorrow" : formatCaWeekday(status.next)}, ${CA_EDITION_TIME_LABEL}`;
   const view = {
@@ -82,9 +86,14 @@ export function EditionStatusCard({
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:justify-end">
         {status.kind === "off" ? (
-          <Link href={reviseHref} className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">
-            <Layers className="size-4" aria-hidden="true" /> Quick revise
-          </Link>
+          <UnlockTrigger
+            bundleId={lockedBy}
+            href={reviseHref}
+            after={reviseHref}
+            className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
+          >
+            {lockedBy ? <LockKeyhole className="size-4" aria-hidden="true" /> : <Layers className="size-4" aria-hidden="true" />} Quick revise
+          </UnlockTrigger>
         ) : null}
         {status.kind !== "late" && (
           <p className="text-muted-foreground">

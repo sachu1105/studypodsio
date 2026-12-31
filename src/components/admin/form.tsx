@@ -43,10 +43,12 @@ export function ActionForm({
     const form = formRef.current;
     const keep = (e: Event) => {
       if (failed.current) e.preventDefault();
+      // Dropdowns listen for the reset too, and would go back to what they showed when the page opened.
+      if (failed.current || !resetOnSuccess) e.stopImmediatePropagation();
     };
-    form?.addEventListener("reset", keep);
-    return () => form?.removeEventListener("reset", keep);
-  }, []);
+    form?.addEventListener("reset", keep, { capture: true });
+    return () => form?.removeEventListener("reset", keep, { capture: true });
+  }, [resetOnSuccess]);
 
   useEffect(() => {
     if (!state.ts) return;

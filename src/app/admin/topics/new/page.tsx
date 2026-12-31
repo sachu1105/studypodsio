@@ -3,13 +3,13 @@ import { z } from "zod";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { TopicEditor } from "@/components/admin/topic-editor";
 import { getDb, schema as s } from "@/db";
-import { parentTopicOptions, subjectOptions } from "@/lib/admin/queries";
+import { parentTopicOptions, sitePageOptions, subjectOptions } from "@/lib/admin/queries";
 
 export const metadata = { title: "New topic" };
 
 export default async function NewTopicPage({ searchParams }: { searchParams: Promise<{ subject?: string; parent?: string }> }) {
   const { subject, parent } = await searchParams;
-  const [subjects, parents] = await Promise.all([subjectOptions(), parentTopicOptions()]);
+  const [subjects, parents, pages] = await Promise.all([subjectOptions(), parentTopicOptions(), sitePageOptions()]);
   const parentTopic = z.uuid().safeParse(parent).success ? parents.find((p) => p.value === parent) : undefined;
   const subjectId = parentTopic?.subjectId ?? (z.uuid().safeParse(subject).success ? subject! : (subjects[0]?.value ?? ""));
   const [sub] = subjectId ? await getDb().select({ examId: s.subjects.examId }).from(s.subjects).where(eq(s.subjects.id, subjectId)) : [];
@@ -25,7 +25,8 @@ export default async function NewTopicPage({ searchParams }: { searchParams: Pro
       ) : (
         <Panel>
           <TopicEditor
-            topic={{ subjectId, parentId: parentTopic?.value ?? null, title: "", slug: "", contentMd: "## First section\n\nStart writing…", isPublished: false }}
+            topic={{ subjectId, parentId: parentTopic?.value ?? null, title: "", slug: "", contentMd: "## First section\n\nStart writing…", isPublished: false, links: [] }}
+            pages={pages}
             subjects={subjects}
             parents={parents}
           />

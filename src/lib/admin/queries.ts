@@ -3,6 +3,7 @@ import "server-only";
 import { and, asc, count, desc, eq, isNull, ne } from "drizzle-orm";
 import { getDb, schema as s } from "@/db";
 import { describeItem, itemKey } from "@/lib/bundle-items";
+import { paperHref } from "@/lib/pyq-href";
 
 export async function subjectOptions() {
   const rows = await getDb()
@@ -145,4 +146,33 @@ export async function parentTopicOptions() {
     .where(isNull(s.topics.parentId))
     .orderBy(asc(s.topics.sortOrder), asc(s.topics.title));
   return rows.map((r) => ({ value: r.id, label: r.title, subjectId: r.subjectId }));
+}
+
+/** Pages of the site an admin can link to by name. Anything else can be typed as an address. */
+export async function sitePageOptions() {
+  const db = getDb();
+  const [years, papers, topics] = await Promise.all([
+    db.select({ year: s.caYearEditions.year }).from(s.caYearEditions).where(eq(s.caYearEditions.isPublished, true)).orderBy(desc(s.caYearEditions.year)),
+    db.select({ id: s.pyqPapers.id, title: s.pyqPapers.title, year: s.pyqPapers.year, type: s.pyqPapers.paperType }).from(s.pyqPapers).where(eq(s.pyqPapers.isPublished, true)).orderBy(desc(s.pyqPapers.year)),
+    db
+      .select({ title: s.topics.title, slug: s.topics.slug, exam: s.exams.slug })
+      .from(s.topics)
+      .innerJoin(s.subjects, eq(s.subjects.id, s.topics.subjectId))
+      .innerJoin(s.exams, eq(s.exams.id, s.subjects.examId))
+      .where(and(eq(s.topics.isPublished, true), eq(s.exams.isActive, true)))
+      .orderBy(asc(s.subjects.sortOrder), asc(s.topics.sortOrder), asc(s.topics.title)),
+  ]);
+  return [
+    { value: "/constitution", label: "Constitution of India" },
+    { value: "/constitution/preamble", label: "Preamble" },
+    { value: "/constitution/schedules", label: "Schedules" },
+    { value: "/constitution/amendments", label: "Constitutional amendments" },
+    { value: "/current-affairs", label: "Current affairs" },
+    ...years.map((y) => ({ value: `/current-affairs/year/${y.year}`, label: `Current affairs ${y.year}, year-end edition` })),
+    { value: "/pyq", label: "Previous year papers" },
+    { value: "/pyq/analysis", label: "Topic-wise analysis" },
+    ...papers.map((p) => ({ value: paperHref(p), label: p.title })),
+    { value: "/kerala-high-court-assistant", label: "Kerala High Court Assistant exam guide" },
+    ...topics.map((t) => ({ value: `/exams/${t.exam}/${t.slug}`, label: t.title })),
+  ];
 }
