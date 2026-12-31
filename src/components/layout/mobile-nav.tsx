@@ -8,16 +8,24 @@ import { TabIcon, type TabIconName } from "@/components/layout/tab-icons";
 import { examHref, features } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-type NavItem = { href: string; label: string; icon: TabIconName };
+type NavItem = { href: string; label: string; icon: TabIconName; /** Other addresses that belong to this tab. */ also?: string[] };
 
 const items: NavItem[] = [
   { href: "/", label: "Home", icon: "home" },
-  ...(features.syllabus ? [{ href: examHref(), label: "Syllabus", icon: "syllabus" as const }] : []),
-  { href: "/pyq", label: "Papers", icon: "papers" },
+  ...(features.syllabus ? [{ href: examHref(), label: "Syllabus", icon: "syllabus" as const, also: ["/exams", "/descriptive/answers"] }] : []),
+  { href: "/constitution", label: "Constitution", icon: "constitution" },
+  {
+    href: "/pyq",
+    label: "Papers",
+    icon: "papers",
+    also: ["/tests", "/results", "/descriptive/paper", "/descriptive/results", "/bundles"],
+  },
   { href: "/current-affairs", label: "News", icon: "news" },
-  { href: "/constitution", label: "Articles", icon: "articles" },
-  { href: "/account", label: "Account", icon: "account" },
 ];
+
+/** The account is in the header, so its pages (and sign-in) select nothing here. */
+const tabOf = (pathname: string) =>
+  items.findIndex((item) => [item.href, ...(item.also ?? [])].some((href) => isActivePath(pathname, href)));
 
 /**
  * True while the reader moves down the page; false again as soon as they move up a little. Always false near the top
@@ -51,13 +59,13 @@ function useHiddenOnScroll() {
 /**
  * Floating frosted-glass tab bar on phones: every section is one tap away. A soft highlight glides to the current tab.
  * Its height and gap are --mobile-nav-space (globals.css), which everything that sits above it uses.
+ * Below 360px it is docked to the edges instead of floating: "Constitution" needs the full fifth of a 320px screen.
+ * Test screens don't have it (src/app/(focus)); they have their own Exit and Submit.
  */
 export function MobileNav() {
   const pathname = usePathname();
   const [hidden, setHidden] = useHiddenOnScroll();
-  // Signed out, the Account tab leads to the sign-in page.
-  const section = pathname === "/login" ? "/account" : pathname;
-  const current = items.findIndex((item) => isActivePath(section, item.href));
+  const current = tabOf(pathname);
 
   // Move on tap, without waiting for the page to load. The real path takes over as soon as it changes.
   const [tapped, setTapped] = useState<number | null>(null);
@@ -78,14 +86,14 @@ export function MobileNav() {
       aria-label="Primary"
       data-hidden={hidden || undefined}
       onFocus={() => setHidden(false)}
-      className="peer/tabs fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto h-16 max-w-md rounded-full border border-white/60 bg-linear-to-b from-card/85 to-card/75 p-1.5 shadow-[0_10px_30px_-6px_rgb(0_0_0/0.22),0_0_0_1px_rgb(0_0_0/0.06),inset_0_1px_1px_rgb(255_255_255/0.9)] backdrop-blur-lg backdrop-saturate-180 transition-[translate] duration-300 ease-out data-hidden:translate-y-[calc(var(--mobile-nav-space)+1rem)] md:hidden dark:border-white/10 dark:shadow-[0_10px_30px_-6px_rgb(0_0_0/0.7),inset_0_1px_0_rgb(255_255_255/0.08)] print:hidden"
+      className="peer/tabs fixed inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto h-16 max-w-md rounded-[1.75rem] border border-white/60 bg-linear-to-b from-card/90 to-card/85 p-1 max-[22.49rem]:inset-x-0 max-[22.49rem]:bottom-0 max-[22.49rem]:h-[calc(4rem+env(safe-area-inset-bottom))] max-[22.49rem]:rounded-none max-[22.49rem]:border-x-0 max-[22.49rem]:border-b-0 max-[22.49rem]:px-0 max-[22.49rem]:pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_10px_30px_-6px_rgb(0_0_0/0.22),0_0_0_1px_rgb(0_0_0/0.06),inset_0_1px_1px_rgb(255_255_255/0.9)] backdrop-blur-lg backdrop-saturate-180 transition-[translate] duration-300 ease-out data-hidden:translate-y-[calc(var(--mobile-nav-space)+1rem)] md:hidden dark:border-white/10 dark:shadow-[0_10px_30px_-6px_rgb(0_0_0/0.7),inset_0_1px_0_rgb(255_255_255/0.08)] print:hidden"
     >
       <div className="relative flex h-full">
         {/* Slides a little past the tab and settles back. */}
         <div
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-y-0 left-0 rounded-full bg-foreground/[0.07] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.3,1.2,0.5,1)] dark:bg-foreground/10",
+            "pointer-events-none absolute inset-y-0 left-0 rounded-3xl bg-primary-soft transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.3,1.2,0.5,1)] max-[22.49rem]:rounded-2xl",
             selected < 0 && "opacity-0",
           )}
           style={{ width: `${100 / items.length}%`, transform: `translateX(${position * 100}%)` }}
@@ -99,8 +107,8 @@ export function MobileNav() {
               onNavigate={() => setTapped(i)}
               aria-current={i === current ? "page" : undefined}
               className={cn(
-                "group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] leading-4 transition-colors duration-300",
-                active ? "font-semibold text-primary" : "font-medium text-muted-foreground hover:text-foreground",
+                "group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-3xl text-[0.6875rem] leading-4 tracking-[-0.015em] whitespace-nowrap transition-colors max-[22.49rem]:rounded-2xl duration-300",
+                active ? "font-semibold text-primary-soft-foreground" : "font-medium text-muted-foreground hover:text-foreground",
               )}
             >
               <TabIcon

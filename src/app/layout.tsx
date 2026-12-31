@@ -65,6 +65,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Without this, iPhones report every env(safe-area-inset-*) as 0. The body keeps clear of the notch sideways.
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#0c110f" },
@@ -74,7 +76,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${display.variable} ${malayalam.variable}`}>
-      <body className="min-h-dvh">
+      <body className="min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
         <script dangerouslySetInnerHTML={{ __html: installCaptureScript }} />
         <a
           href="#main"

@@ -249,7 +249,7 @@ export function PasteImporter({ topics }: { topics: Choice[] }) {
             />
           ))}
 
-          <div className="sticky bottom-0 z-10 -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
+          <div className="sticky bottom-0 z-10 -mx-4 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               {(
                 [

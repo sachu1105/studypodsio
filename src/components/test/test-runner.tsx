@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { InlineMd } from "@/components/content/inline-md";
 import { OptionButton, type OptionState } from "@/components/practice/option-button";
 import { AiNote } from "@/components/legal/ai-note";
+import { ExitTest } from "@/components/test/exit-test";
 import { ReportQuestion } from "@/components/test/report-question";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -292,6 +293,14 @@ export function TestRunner({
     flushTimer.current = setTimeout(() => void flush(), RETRY_MS);
   }, [attemptId, router, submit]);
 
+  /** For leaving the test: true once everything is on the server. */
+  const saveAll = useCallback(async () => {
+    // A save already on its way finishes first, then anything newer goes. Gives up after about ten seconds.
+    for (let i = 0; i < 40 && inFlight.current; i++) await new Promise((r) => setTimeout(r, 250));
+    await flush();
+    return !inFlight.current && dirty.current.size === 0;
+  }, [flush]);
+
   const queueSave = useCallback(
     (questionId: string, a: Answer, delay = SAVE_DEBOUNCE_MS) => {
       dirty.current.set(questionId, a);
@@ -469,8 +478,10 @@ export function TestRunner({
     <div className="flex min-h-dvh flex-col bg-subtle">
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
+          <ExitTest href={`/tests/${data.testId}`} save={saveAll} timeLeft={practice ? null : clock} disabled={submitting} />
+          {/* The narrowest phones have no room for the title beside the buttons. */}
           <h1 className="min-w-0 flex-1 truncate text-sm font-medium sm:text-base">
-            {data.title}
+            <span className="max-[24.99rem]:sr-only">{data.title}</span>
             {practice && (
               <Badge variant="primary" className="ml-2 align-middle">
                 Practice

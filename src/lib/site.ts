@@ -29,9 +29,9 @@ export const examHref = (slug: string = siteConfig.defaultExamSlug) => `/exams/$
 
 export const mainNav: readonly { href: string; label: string }[] = [
   ...(features.syllabus ? [{ href: examHref(), label: "Syllabus" }] : []),
+  { href: "/constitution", label: "Constitution" },
   { href: "/pyq", label: "Previous papers" },
   { href: "/current-affairs", label: "Current affairs" },
-  { href: "/constitution", label: "Constitution" },
 ];
 
 /**

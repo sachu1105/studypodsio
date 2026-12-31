@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Grid3x3, Timer } from "lucide-react";
 import { toast } from "sonner";
+import { ExitTest } from "@/components/test/exit-test";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, SheetContent } from "@/components/ui/dialog";
 import { saveDescriptivePaper, submitDescriptivePaper } from "@/lib/actions/descriptive";
@@ -49,6 +50,7 @@ function writeLocal(key: string, v: LocalBoxes) {
 
 export function PaperRunner({
   attemptId,
+  exitHref,
   title,
   expiresAt,
   serverNow,
@@ -56,6 +58,8 @@ export function PaperRunner({
   initial,
 }: {
   attemptId: string;
+  /** Where Exit leads: the paper's own page, which offers to resume. */
+  exitHref: string;
   title: string;
   expiresAt: string;
   serverNow: string;
@@ -153,6 +157,14 @@ export function PaperRunner({
     saveTimer.current = setTimeout(() => void flush(), RETRY_MS);
      
   }, [attemptId, router, storageKey, submit]);
+
+  /** For leaving the test: true once everything is on the server. */
+  const saveAll = useCallback(async () => {
+    // A save already on its way finishes first, then anything newer goes. Gives up after about ten seconds.
+    for (let i = 0; i < 40 && inFlight.current; i++) await new Promise((r) => setTimeout(r, 250));
+    await flush();
+    return !inFlight.current && dirty.current.size === 0;
+  }, [flush]);
 
   const onChange = (v: string) => {
     if (submittingRef.current) return;
@@ -299,7 +311,10 @@ export function PaperRunner({
     <div className="flex min-h-dvh flex-col bg-subtle">
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
-          <h1 className="min-w-0 flex-1 truncate text-sm font-medium sm:text-base">{title}</h1>
+          <ExitTest href={exitHref} save={saveAll} timeLeft={clock} disabled={submitting} />
+          <h1 className="min-w-0 flex-1 truncate text-sm font-medium sm:text-base">
+            <span className="max-[24.99rem]:sr-only">{title}</span>
+          </h1>
           <SaveStatus status={status} />
           <div
             role="timer"
@@ -371,7 +386,7 @@ export function PaperRunner({
         </aside>
       </div>
 
-      <div className="sticky bottom-0 z-20 border-t bg-background/95 backdrop-blur">
+      <div className="sticky bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
           <Button variant="outline" onClick={() => go(index - 1)} disabled={index === 0}>
             <ArrowLeft /> <span className="max-sm:sr-only">Previous</span>

@@ -320,7 +320,7 @@ export function AnswerEditor({
         </section>
       </div>
 
-      <div className="sticky bottom-0 z-20 border-t bg-background/95 backdrop-blur">
+      <div className="sticky bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div
           className={cn(
             "mx-auto flex items-center gap-4 px-3 py-3 sm:px-6",

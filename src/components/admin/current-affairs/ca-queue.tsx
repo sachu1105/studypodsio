@@ -128,7 +128,7 @@ export function CaQueue({ items, status }: { items: QueueItem[]; status: string 
         <div
           role="region"
           aria-label="Bulk actions"
-          className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 px-4 py-3 shadow-lg backdrop-blur lg:left-64"
+          className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur lg:left-64"
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-auto text-sm font-medium">{chosen.length} selected</span>

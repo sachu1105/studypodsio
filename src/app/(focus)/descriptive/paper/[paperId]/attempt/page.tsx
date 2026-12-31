@@ -28,6 +28,7 @@ export default async function DescriptivePaperAttempt({ params }: { params: Prom
   return (
     <PaperRunner
       attemptId={run.open.id}
+      exitHref={intro}
       title={`${paper.year} descriptive paper`}
       expiresAt={run.open.expiresAt.toISOString()}
       serverNow={new Date().toISOString()}

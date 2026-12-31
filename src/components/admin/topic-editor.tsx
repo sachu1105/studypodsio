@@ -146,7 +146,7 @@ export function TopicEditor({
         </div>
       </div>
 
-      <div className="sticky bottom-0 -mx-4 flex items-center gap-3 border-t bg-subtle/95 px-4 py-3 backdrop-blur sm:-mx-5 sm:px-5">
+      <div className="sticky bottom-0 -mx-4 flex items-center gap-3 border-t bg-subtle/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-5 sm:px-5">
         <SubmitButton pendingText="Saving…">{topic.id ? "Save topic" : "Create topic"}</SubmitButton>
         <span className="text-sm text-muted-foreground">{content.split(/\s+/).filter(Boolean).length} words</span>
       </div>
