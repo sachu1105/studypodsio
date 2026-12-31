@@ -6,6 +6,7 @@ import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { CategoryChips } from "@/components/ca/category-chips";
 import { JsonLd } from "@/components/seo/json-ld";
 import { EditionSection, EditionStatusCard, editionHref } from "@/components/ca/edition";
+import { WeekCard } from "@/components/ca/week/week-card";
 import { YearBanner } from "@/components/ca/year/year-banner";
 import { AiNote } from "@/components/legal/ai-note";
 import { Button } from "@/components/ui/button";
@@ -95,6 +96,13 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
                 <Layers /> Quick revise
               </Link>
             </Button>
+            {digests[0] && (
+              <Button asChild variant="soft" size="sm">
+                <Link href={`/current-affairs/week/${digests[0].slug}`}>
+                  <CalendarDays /> Weekly digest
+                </Link>
+              </Button>
+            )}
             <Button asChild variant="ghost" size="sm">
               <Link href="/current-affairs/bookmarks">
                 <Bookmark /> My bookmarks
@@ -191,6 +199,31 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
           </div>
 
           <aside className="space-y-8 lg:sticky lg:top-24 lg:self-start" aria-label="About current affairs">
+            <section aria-labelledby="digests-heading">
+              <h2 id="digests-heading" className="font-medium">
+                Weekly digests
+              </h2>
+              {digests.length === 0 ? (
+                <p className="mt-1 text-sm text-muted-foreground">The first digest appears next Monday.</p>
+              ) : (
+                <div className="mt-3">
+                  <WeekCard digest={digests[0]} />
+                </div>
+              )}
+              {digests.length > 1 && (
+                <ul className="mt-3 divide-y">
+                  {digests.slice(1).map((d) => (
+                    <li key={d.slug}>
+                      <Link href={`/current-affairs/week/${d.slug}`} className="group flex items-center justify-between gap-3 py-2.5 text-sm">
+                        <span className="font-medium group-hover:text-primary">{formatWeekRange(d.weekStart, d.weekEnd)}</span>
+                        <span className="shrink-0 text-muted-foreground tabular-nums">{d.itemCount} stories</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
             <section aria-labelledby="schedule-heading" className="rounded-2xl border bg-card p-5">
               <h2 id="schedule-heading" className="font-medium">
                 How it works
@@ -247,26 +280,6 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
                 </ul>
               </section>
             )}
-
-            <section aria-labelledby="digests-heading">
-              <h2 id="digests-heading" className="font-medium">
-                Weekly digests
-              </h2>
-              {digests.length === 0 ? (
-                <p className="mt-1 text-sm text-muted-foreground">The first digest appears next Monday.</p>
-              ) : (
-                <ul className="mt-3 divide-y border-y">
-                  {digests.map((d) => (
-                    <li key={d.slug}>
-                      <Link href={`/current-affairs/week/${d.slug}`} className="group flex items-center justify-between gap-3 py-2.5 text-sm">
-                        <span className="font-medium group-hover:text-primary">{formatWeekRange(d.weekStart, d.weekEnd)}</span>
-                        <span className="shrink-0 text-muted-foreground tabular-nums">{d.itemCount} stories</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
           </aside>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { desc } from "drizzle-orm";
+import { desc, getTableColumns, sql } from "drizzle-orm";
 import { ExternalLink } from "lucide-react";
 import { ActionForm, InlineAction, SubmitButton, TextField } from "@/components/admin/form";
 import { Panel } from "@/components/admin/page-header";
@@ -12,7 +12,15 @@ import { AUTO_PUBLISH_MIN_ITEMS } from "@/lib/ca/digest";
 export const metadata = { title: "Weekly digests" };
 
 export default async function CaDigestsPage() {
-  const digests = await getDb().select().from(s.caWeeklyDigests).orderBy(desc(s.caWeeklyDigests.weekStart)).limit(60);
+  const digests = await getDb()
+    .select({
+      ...getTableColumns(s.caWeeklyDigests),
+      // Counted now: stories can be added to a week after its digest is built.
+      itemCount: sql<number>`(select count(*) from ${s.caItems} i where i.status = 'published' and i.event_date between "ca_weekly_digests"."week_start" and "ca_weekly_digests"."week_end")`.mapWith(Number),
+    })
+    .from(s.caWeeklyDigests)
+    .orderBy(desc(s.caWeeklyDigests.weekStart))
+    .limit(60);
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

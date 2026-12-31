@@ -234,25 +234,37 @@ export const getDigestBySlug = unstable_cache(
   cacheOpts,
 );
 
-export type CaDigestSummary = { slug: string; title: string; weekStart: string; weekEnd: string; itemCount: number };
+export type CaDigestSummary = { slug: string; title: string; weekStart: string; weekEnd: string; itemCount: number; /** Stories on each day, Monday to Sunday. */ days: number[] };
 
 export const getPublishedDigests = unstable_cache(
   async (limit: number = 12): Promise<CaDigestSummary[]> => {
     if (!isDbConfigured) return [];
-    return getDb()
+    const db = getDb();
+    const digests = await db
       .select({
         slug: s.caWeeklyDigests.slug,
         title: s.caWeeklyDigests.title,
         weekStart: s.caWeeklyDigests.weekStart,
         weekEnd: s.caWeeklyDigests.weekEnd,
-        itemCount: s.caWeeklyDigests.itemCount,
       })
       .from(s.caWeeklyDigests)
       .where(eq(s.caWeeklyDigests.isPublished, true))
       .orderBy(desc(s.caWeeklyDigests.weekStart))
       .limit(limit);
+    if (!digests.length) return [];
+    // Counted now, not when the digest was built: stories can be added to a week later.
+    const counts = await db
+      .select({ day: s.caItems.eventDate, n: sql<number>`count(*)`.mapWith(Number) })
+      .from(s.caItems)
+      .where(and(published, gte(s.caItems.eventDate, digests.at(-1)!.weekStart), lte(s.caItems.eventDate, digests[0].weekEnd)))
+      .groupBy(s.caItems.eventDate);
+    const byDay = new Map(counts.map((c) => [c.day, c.n]));
+    return digests.map((d) => {
+      const days = Array.from({ length: 7 }, (_, i) => byDay.get(addDays(d.weekStart, i)) ?? 0);
+      return { ...d, days, itemCount: days.reduce((a, b) => a + b, 0) };
+    });
   },
-  ["ca-digests"],
+  ["ca-digests-v2"],
   cacheOpts,
 );
 
@@ -280,7 +292,7 @@ export const getCaHomeWidget = unstable_cache(
       .map(({ edition: _edition, ...item }) => item);
     return { items, latestDigest: digests[0] ?? null };
   },
-  ["ca-home-v3"],
+  ["ca-home-v4"],
   cacheOpts,
 );
 

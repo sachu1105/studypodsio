@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, Layers } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
-import { CaItemEntry } from "@/components/ca/ca-item";
+import { CaItemBody } from "@/components/ca/ca-item";
 import { PrintButton } from "@/components/ca/print-button";
 import { AiNote } from "@/components/legal/ai-note";
-import { Button } from "@/components/ui/button";
-import { CA_CATEGORIES, CA_CATEGORY_LABELS, formatWeekRange, isIsoDate } from "@/lib/ca/constants";
+import { WeekDigest } from "@/components/ca/week/week-digest";
+import { addDays, CA_CATEGORIES, formatWeekRange, isIsoDate } from "@/lib/ca/constants";
 import { getDigestBySlug } from "@/lib/ca/queries";
+import { staticGk } from "@/lib/ca/static-gk";
 import { defaultOgImage, siteConfig } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -39,13 +40,24 @@ export default async function WeeklyDigestPage({ params }: Props) {
   const digest = await load((await params).slug);
   if (!digest) notFound();
   const range = formatWeekRange(digest.weekStart, digest.weekEnd);
-  const groups = CA_CATEGORIES.map((c) => ({ category: c, items: digest.items.filter((i) => i.category === c) })).filter(
-    (g) => g.items.length > 0,
+  // Kerala first: the exam asks it most.
+  const topics = (["kerala", ...CA_CATEGORIES.filter((c) => c !== "kerala")] as const).filter((c) =>
+    digest.items.some((i) => i.category === c),
   );
+  // Kerala first within a day too, so its blocks sit together.
+  const items = [...digest.items].sort((a, b) => topics.indexOf(a.category) - topics.indexOf(b.category));
+  const stories = items.map((item) => ({
+    id: item.id,
+    title: item.title,
+    category: item.category,
+    date: item.eventDate,
+    gk: staticGk(item.summaryMd),
+    body: <CaItemBody item={item} showDate />,
+  }));
 
   return (
     <BookmarksProvider>
-      <div className="container-article py-8 sm:py-12">
+      <div className="container-page py-8 sm:py-12">
         <Link
           href="/current-affairs"
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground print:hidden"
@@ -53,69 +65,46 @@ export default async function WeeklyDigestPage({ params }: Props) {
           <ChevronLeft className="size-4" aria-hidden="true" /> Current affairs
         </Link>
 
-        <header className="mt-3 max-w-3xl">
-          <p className="text-sm font-medium text-primary">Weekly digest</p>
-          <h1 className="mt-1 text-3xl font-medium sm:text-4xl">{range}</h1>
-          <p className="mt-2 text-lg text-muted-foreground">
-            {digest.items.length} {digest.items.length === 1 ? "story" : "stories"} across {groups.length}{" "}
-            {groups.length === 1 ? "topic" : "topics"}. Read it through once, then revise.
-          </p>
-          <AiNote about="news" className="mt-3" />
+        <header className="mt-4 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+          <div className="max-w-3xl">
+            <h1 className="text-4xl leading-[1.05] font-medium sm:text-5xl">
+              <span className="block text-lg leading-normal font-normal tracking-normal text-muted-foreground">The week in one page</span>{" "}
+              {range}
+            </h1>
+            <p className="mt-3 text-lg text-pretty text-muted-foreground">
+              {digest.items.length} {digest.items.length === 1 ? "story" : "stories"} across {topics.length}{" "}
+              {topics.length === 1 ? "topic" : "topics"}, Kerala first. Skim the headlines, open what you missed, then test
+              yourself on the Static GK.
+            </p>
+          </div>
+          <PrintButton />
         </header>
 
-        <div className="mt-4 flex flex-wrap gap-2 print:hidden">
-          <PrintButton />
-          <Button asChild variant="ghost">
-            <Link href="/current-affairs/revise">
-              <Layers /> Quick revise
-            </Link>
-          </Button>
-        </div>
+        <WeekDigest
+          key={digest.slug}
+          days={Array.from({ length: 7 }, (_, i) => addDays(digest.weekStart, i))}
+          topics={topics}
+          stories={stories}
+        />
 
-        {groups.length > 0 && (
-          <nav aria-label="Topics this week" className="mt-8 max-w-3xl print:hidden">
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              {groups.map((g) => (
-                <li key={g.category}>
-                  <a href={`#${g.category}`} className="font-medium text-primary hover:underline">
-                    {CA_CATEGORY_LABELS[g.category]} <span className="text-muted-foreground">({g.items.length})</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        <AiNote about="news" className="mt-12" />
 
-        <div className="mt-8 max-w-3xl space-y-10">
-          {groups.map((g) => (
-            <section key={g.category} id={g.category} aria-labelledby={`${g.category}-h`} className="scroll-mt-24 break-inside-avoid-page">
-              <h2 id={`${g.category}-h`} className="border-b pb-2 text-2xl font-medium">
-                {CA_CATEGORY_LABELS[g.category]}
-              </h2>
-              <div className="divide-y">
-                {g.items.map((item) => (
-                  <CaItemEntry key={item.id} item={item} showCategory={false} />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-
-        <nav aria-label="Other weeks" className="mt-12 flex max-w-3xl justify-between gap-4 border-t pt-6 text-sm print:hidden">
-          {digest.previous ? (
-            <Link href={`/current-affairs/week/${digest.previous}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-              <ChevronLeft className="size-4" aria-hidden="true" /> Previous week
-            </Link>
-          ) : (
-            <span />
-          )}
-          {digest.next && (
-            <Link href={`/current-affairs/week/${digest.next}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-              Next week <ChevronRight className="size-4" aria-hidden="true" />
-            </Link>
-          )}
+        <nav aria-label="Other weeks" className="mt-6 flex flex-wrap justify-between gap-4 border-t pt-6 text-sm print:hidden">
+          {digest.previous ? <WeekLink start={digest.previous} back /> : <span />}
+          {digest.next && <WeekLink start={digest.next} />}
         </nav>
       </div>
     </BookmarksProvider>
+  );
+}
+
+function WeekLink({ start, back = false }: { start: string; back?: boolean }) {
+  return (
+    <Link href={`/current-affairs/week/${start}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+      {back && <ChevronLeft className="size-4" aria-hidden="true" />}
+      <span className="sr-only">{back ? "Previous week: " : "Next week: "}</span>
+      {formatWeekRange(start, addDays(start, 6))}
+      {!back && <ChevronRight className="size-4" aria-hidden="true" />}
+    </Link>
   );
 }

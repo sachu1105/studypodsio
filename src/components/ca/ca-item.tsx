@@ -55,18 +55,40 @@ export function CaItemEntry({
       <Heading id={`ca-${item.id}-t`} className="font-display text-lg leading-snug font-medium tracking-[-0.01em] text-pretty sm:text-[1.3125rem]">
         {item.title}
       </Heading>
-      <MarkdownContent className="mt-2 text-[0.9375rem] leading-7 text-muted-foreground [&_strong]:font-medium">{item.summaryMd}</MarkdownContent>
+      <CaItemBody item={item} otherDay={otherDay} className="mt-2" />
+    </article>
+  );
+}
+
+/** The story's text, source and Save button, without its headline. */
+export function CaItemBody({
+  item,
+  otherDay = null,
+  showDate = false,
+  className,
+}: {
+  item: CaPublicItem;
+  otherDay?: string | null;
+  showDate?: boolean;
+  className?: string;
+}) {
+  return (
+    <>
+      <MarkdownContent className={cn("text-[0.9375rem] leading-7 text-muted-foreground [&_strong]:font-medium", className)}>
+        {item.summaryMd}
+      </MarkdownContent>
       <div className="mt-4 flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <SourceLink name={item.sourceName} url={item.sourceUrl} />
-          {otherDay && (
+          {(otherDay || showDate) && (
             <span className="text-sm text-muted-foreground">
-              Event on <time dateTime={otherDay}>{formatCaShort(otherDay)}</time>
+              {otherDay ? "Event on " : ""}
+              <time dateTime={otherDay ?? item.eventDate}>{formatCaShort(otherDay ?? item.eventDate)}</time>
             </span>
           )}
         </div>
         <BookmarkButton id={item.id} title={item.title} />
       </div>
-    </article>
+    </>
   );
 }
