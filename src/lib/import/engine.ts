@@ -398,6 +398,10 @@ async function upsertPaper(
   paper: z.output<typeof pyqFileSchema>["paper"] | NonNullable<z.output<typeof descriptiveFileSchema>["paper"]>,
   bundleId: string | null,
 ) {
+  // A file that names a bundle puts the paper in it; whether it is then paid is the bundle's status (Admin → Bundles).
+  // A file that doesn't leaves an existing paper where it is, so uploading a correction never makes a paid paper free.
+  const [bundle] = bundleId ? await tx.select({ onSale: s.bundles.isActive }).from(s.bundles).where(eq(s.bundles.id, bundleId)) : [];
+  const sale = bundle ? { bundleId, access: bundle.onSale ? ("bundle" as const) : ("free" as const) } : {};
   const values = {
     examId,
     year: paper.year,
@@ -408,8 +412,7 @@ async function upsertPaper(
     totalMarks: paper.total_marks ?? null,
     marksPerQuestion: "marks_per_question" in paper ? paper.marks_per_question : 1,
     negativeMark: "negative_mark" in paper ? paper.negative_mark : 0,
-    access: paper.access,
-    bundleId,
+    ...sale,
     sourceNote: paper.source_note,
     isPublished: paper.published,
   };

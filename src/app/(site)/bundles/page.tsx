@@ -10,8 +10,8 @@ import { getBundleLook } from "@/lib/looks";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Paper bundles",
-  description: "Previous year paper bundles for Kerala High Court Assistant preparation. One-time price, unlimited attempts.",
+  title: "Bundles",
+  description: "Previous year papers and current affairs for Kerala High Court Assistant preparation, in bundles with a one-time price.",
   alternates: { canonical: "/bundles" },
 };
 export const revalidate = 300;
@@ -22,8 +22,8 @@ export default async function BundlesPage() {
   return (
     <div className="container-page py-6 sm:py-10">
       <Breadcrumbs items={[{ label: "Previous year papers", href: "/pyq" }, { label: "Bundles" }]} />
-      <h1 className="mt-5 text-2xl font-medium tracking-tight sm:text-3xl">Paper bundles</h1>
-      <p className="mt-2 text-muted-foreground">One-time price. Unlimited attempts, answers and explanations.</p>
+      <h1 className="mt-5 text-2xl font-medium tracking-tight sm:text-3xl">Bundles</h1>
+      <p className="mt-2 text-muted-foreground">Pay once. No subscription.</p>
 
       {bundles.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed p-8 text-center">
@@ -48,7 +48,12 @@ export default async function BundlesPage() {
               <h2 className="text-lg font-medium leading-snug">{b.title}</h2>
               {b.description && <p className="mt-1.5 line-clamp-3 text-[0.9375rem] text-muted-foreground">{b.description}</p>}
               <p className="mt-3 text-sm text-muted-foreground">
-                {b.paperCount} previous year {b.paperCount === 1 ? "paper" : "papers"}
+                {[
+                  b.paperCount > 0 && `${b.paperCount} previous year ${b.paperCount === 1 ? "paper" : "papers"}`,
+                  ...b.extras.map((x) => x.title),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
               <div className="mt-4 flex items-center justify-between gap-3 sm:mt-auto sm:pt-4">
                 <span className="text-xl font-semibold">₹{b.priceInr}</span>

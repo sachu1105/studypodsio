@@ -64,17 +64,32 @@ test("make a bundle free for now, put it back on sale, and free papers remember 
   await expect(card.getByText("Free for now", { exact: true }).first()).toBeVisible();
 
   // Back on sale: one click restores both.
-  await card.getByRole("button", { name: "Put back on sale" }).click();
+  await card.getByRole("button", { name: "Put on sale" }).click();
   await expect(page.getByText("1 paper paid again. Bundle is on sale.")).toBeVisible();
   await expect.poll(state).toMatchObject({ access: "bundle", bundle_id: bundleId, is_active: true, is_free: false, test_bundle: bundleId });
 
-  // Setting one paper to Free in its form also keeps the bundle.
+  // On the paper, the bundle is the only switch: none is free, and choosing one follows its status.
   await page.goto(`/admin/pyq/${paperId}`);
-  await page.getByRole("radio", { name: /^Free/ }).check();
-  await expect(page.getByText("Bundle when paid")).toBeVisible();
-  await page.getByRole("button", { name: "Save paper" }).click();
-  await expect(page.getByText("Paper saved.")).toBeVisible();
-  await expect.poll(state).toMatchObject({ access: "free", bundle_id: bundleId, is_free: true });
+  const choose = async (option: string | RegExp) => {
+    await page.getByLabel("Bundle", { exact: true }).click();
+    await page.getByRole("option", { name: option }).click();
+    await page.getByRole("button", { name: "Save paper" }).click();
+    await expect(page.getByText("Paper saved.").first()).toBeVisible();
+  };
+  await choose("None (always free)");
+  await expect.poll(state).toMatchObject({ access: "free", bundle_id: null, is_free: true });
+  await choose(new RegExp(TITLE));
+  await expect.poll(state).toMatchObject({ access: "bundle", bundle_id: bundleId, is_free: false, test_bundle: bundleId });
+
+  // Free for now from the edit window keeps the paper in the bundle.
+  await page.goto("/admin/bundles");
+  await card.getByRole("button", { name: "Edit" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("checkbox", { name: TITLE })).toBeChecked();
+  await dialog.getByRole("radio", { name: "Free for now" }).check();
+  await dialog.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Bundle saved.")).toBeVisible();
+  await expect.poll(state).toMatchObject({ access: "free", bundle_id: bundleId, is_active: false, is_free: true });
 
   await page.goto("/admin/pyq");
   await expect(page.getByText(`Free for now · ${TITLE}`)).toBeVisible();

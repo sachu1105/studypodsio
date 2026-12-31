@@ -1,10 +1,11 @@
 "use server";
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema as s } from "@/db";
 import { paymentModeEnum } from "@/db/schema";
 import { audit, q } from "@/lib/audit";
+import { itemKey, parseItemKeys } from "@/lib/bundle-items";
 import { bundleLookSchema } from "@/lib/bundle-look";
 import { syncPaperTest } from "@/lib/pyq-sync";
 import { pingRazorpay, isRazorpayConfigured } from "@/lib/razorpay";
@@ -43,28 +44,69 @@ function splitLook(form: Record<string, FormDataEntryValue>) {
   return { fields: Object.fromEntries(fields), look: Object.fromEntries(look.map(([k, v]) => [k.slice("look.".length), v])) };
 }
 
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+/** Makes the bundle hold exactly these. What was taken out is free again; what is in follows the bundle's status. */
+async function setContents(tx: Tx, bundleId: string, onSale: boolean, { paperIds, items }: NonNullable<ReturnType<typeof parseItemKeys>>) {
+  const p = s.pyqPapers;
+  const access = onSale ? ("bundle" as const) : ("free" as const);
+  const removed = await tx
+    .update(p)
+    .set({ bundleId: null, access: "free" })
+    .where(and(eq(p.bundleId, bundleId), paperIds.length ? notInArray(p.id, paperIds) : undefined))
+    .returning({ id: p.id });
+  const changed = paperIds.length
+    ? await tx
+        .update(p)
+        .set({ bundleId, access })
+        .where(and(inArray(p.id, paperIds), or(sql`${p.bundleId} is distinct from ${bundleId}`, sql`${p.access} <> ${access}`)))
+        .returning({ id: p.id })
+    : [];
+  // Each paper's full timed test carries its own free/paid flag (used by the database's access rules).
+  for (const { id } of [...removed, ...changed]) await syncPaperTest(tx, id);
+
+  const b = s.bundleItems;
+  await tx.delete(b).where(eq(b.bundleId, bundleId));
+  if (items.length) {
+    await tx
+      .insert(b)
+      .values(items.map((i) => ({ ...i, bundleId })))
+      .onConflictDoUpdate({ target: [b.kind, b.ref], set: { bundleId } });
+  }
+}
+
+const PAID_PATHS = ["/admin/bundles", "/admin/pyq", "/pyq", "/pyq/analysis", "/bundles", "/"];
+
 export async function saveBundle(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await adminGuard();
   const { fields, look } = splitLook(formObject(formData));
   const parsed = bundleSchema.safeParse({ ...fields, look });
   if (!parsed.success) return invalid(parsed.error);
   const { id, ...values } = parsed.data;
-  let savedId = id;
-  if (id) await getDb().update(s.bundles).set(values).where(eq(s.bundles.id, id));
-  else [{ id: savedId }] = await getDb().insert(s.bundles).values(values).returning({ id: s.bundles.id });
+  const keys = formData.getAll("items").map(String);
+  const contents = parseItemKeys(keys);
+  if (!contents) return fail("Invalid request.");
+  const savedId = await getDb().transaction(async (tx) => {
+    const [row] = id
+      ? await tx.update(s.bundles).set(values).where(eq(s.bundles.id, id)).returning({ id: s.bundles.id })
+      : await tx.insert(s.bundles).values(values).returning({ id: s.bundles.id });
+    if (row) await setContents(tx, row.id, values.isActive, contents);
+    return row?.id;
+  });
+  if (!savedId) return fail("Bundle not found.");
   await audit({
     action: id ? "admin.bundle.update" : "admin.bundle.create",
     target: { type: "bundle", id: savedId },
-    summary: `${id ? "Updated" : "Created"} bundle ${q(values.title)} (₹${values.priceInr}${values.isActive ? "" : ", inactive"})`,
-    meta: { priceInr: values.priceInr, compareAtInr: values.compareAtInr, isActive: values.isActive },
+    summary: `${id ? "Updated" : "Created"} bundle ${q(values.title)} (₹${values.priceInr}, ${values.isActive ? "on sale" : "free for now"}, ${keys.length} inside)`,
+    meta: { priceInr: values.priceInr, compareAtInr: values.compareAtInr, isActive: values.isActive, items: keys },
   });
-  refreshContent("/admin/bundles", "/bundles", "/pyq");
+  refreshContent(...PAID_PATHS);
   return ok(id ? "Bundle saved." : "Bundle created.");
 }
 
 /**
- * "Free for now": every paper in the bundle opens to all students and the bundle comes off sale.
- * The papers keep their bundle link, so "Put back on sale" restores both in one step.
+ * "Free for now": everything in the bundle opens to all students and the bundle comes off sale.
+ * The contents keep their bundle link, so "Put on sale" restores both in one step.
  * Students who already bought the bundle keep their purchase either way.
  */
 export async function setBundleFreeForNow(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -87,20 +129,31 @@ export async function setBundleFreeForNow(_prev: ActionState, formData: FormData
       .returning({ id: s.pyqPapers.id });
     // Each paper's full timed test carries its own free/paid flag (used by the database's access rules).
     for (const p of papers) await syncPaperTest(tx, p.id);
-    return { title: bundle.title, n: papers.length };
+    // Other items have no flag of their own: they are paid whenever their bundle is on sale.
+    const items = await tx
+      .select({ kind: s.bundleItems.kind, ref: s.bundleItems.ref })
+      .from(s.bundleItems)
+      .where(eq(s.bundleItems.bundleId, id.data));
+    return { title: bundle.title, papers: papers.length, items: items.map((i) => itemKey(i.kind, i.ref)) };
   });
   if (!result) return fail("Bundle not found.");
-  const papersText = `${result.n} paper${result.n === 1 ? "" : "s"}`;
+  const what =
+    [
+      result.papers > 0 && `${result.papers} paper${result.papers === 1 ? "" : "s"}`,
+      result.items.length > 0 && "current affairs",
+    ]
+      .filter(Boolean)
+      .join(" and ") || "0 papers";
   await audit({
     action: "admin.bundle.update",
     target: { type: "bundle", id: id.data },
     summary: free
-      ? `Made bundle ${q(result.title)} free for now (${papersText} opened, bundle off sale)`
-      : `Put bundle ${q(result.title)} back on sale (${papersText} paid again)`,
-    meta: { freeForNow: free, papers: result.n },
+      ? `Made bundle ${q(result.title)} free for now (${what} opened, bundle off sale)`
+      : `Put bundle ${q(result.title)} back on sale (${what} paid again)`,
+    meta: { freeForNow: free, papers: result.papers, items: result.items },
   });
-  refreshContent("/admin/bundles", "/admin/pyq", "/pyq", "/pyq/analysis", "/bundles", "/");
-  return ok(free ? `${papersText} free for everyone. Bundle is off sale.` : `${papersText} paid again. Bundle is on sale.`);
+  refreshContent(...PAID_PATHS);
+  return ok(free ? `${what} free for everyone. Bundle is off sale.` : `${what} paid again. Bundle is on sale.`);
 }
 
 // ── Purchases ──────────────────────────────────────────────────────

@@ -29,8 +29,24 @@ export function ActionForm({
   resetOnSuccess?: boolean;
   onSuccess?: () => void;
 }) {
-  const [state, formAction] = useActionState(action, {} as ActionState);
+  const failed = useRef(false);
+  const [state, formAction] = useActionState(async (prev: ActionState, formData: FormData) => {
+    const next = await action(prev, formData);
+    failed.current = next?.ok === false;
+    return next;
+  }, {} as ActionState);
   const formRef = useRef<HTMLFormElement>(null);
+
+  // React clears a form after its action. When saving failed, keep what was typed. A plain listener, because React
+  // doesn't deliver its own onReset for this reset.
+  useEffect(() => {
+    const form = formRef.current;
+    const keep = (e: Event) => {
+      if (failed.current) e.preventDefault();
+    };
+    form?.addEventListener("reset", keep);
+    return () => form?.removeEventListener("reset", keep);
+  }, []);
 
   useEffect(() => {
     if (!state.ts) return;

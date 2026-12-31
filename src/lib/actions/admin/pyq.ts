@@ -44,20 +44,22 @@ const paperSchema = z
     totalMarks: optNum(0.5, 10000),
     marksPerQuestion: z.coerce.number({ message: "Enter a number." }).positive("More than 0.").max(100).default(1),
     negativeMark: z.coerce.number({ message: "Enter a number." }).min(0).max(100).default(0),
-    access: z.enum(["free", "bundle"]),
     bundleId: uuid.optional().or(z.literal("").transform(() => undefined)),
     sourceNote: z.string().trim().max(500).default(""),
     isPublished: zCheckbox,
-  })
-  .refine((v) => v.access === "free" || v.bundleId, { message: "Choose the bundle.", path: ["bundleId"] });
+  });
 
 export async function savePaper(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await adminGuard();
   const parsed = paperSchema.safeParse(formObject(formData));
   if (!parsed.success) return invalid(parsed.error);
   const { id, bundleId, ...v } = parsed.data;
-  // A free paper keeps its bundle, so it can go back on sale in one step (Admin → Bundles).
-  const values = { ...v, bundleId: bundleId ?? null };
+  // The bundle decides: its papers are paid while it is on sale, and free otherwise.
+  const [bundle] = bundleId
+    ? await getDb().select({ onSale: s.bundles.isActive }).from(s.bundles).where(eq(s.bundles.id, bundleId))
+    : [];
+  if (bundleId && !bundle) return fail("That bundle no longer exists.", { bundleId: "Choose another." });
+  const values = { ...v, bundleId: bundleId ?? null, access: bundle?.onSale ? ("bundle" as const) : ("free" as const) };
   let paperId = id;
   try {
     await getDb().transaction(async (tx) => {
@@ -88,7 +90,7 @@ export async function savePaper(_prev: ActionState, formData: FormData): Promise
     summary: `${id ? "Updated" : "Created"} ${values.year} ${values.paperType} paper ${q(values.title)}${values.isPublished ? "" : " (unpublished)"}`,
     meta: { year: values.year, paperType: values.paperType, access: values.access, bundleId: values.bundleId, isPublished: values.isPublished },
   });
-  refreshContent("/admin/pyq", "/pyq", "/pyq/analysis");
+  refreshContent("/admin/pyq", "/admin/bundles", "/pyq", "/pyq/analysis", "/bundles");
   if (!id) redirect(`/admin/pyq/${paperId}`);
   return ok("Paper saved.");
 }

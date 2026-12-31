@@ -3,6 +3,7 @@
 import {
   BookOpenCheck,
   Infinity as InfinityIcon,
+  Newspaper,
   ShieldCheck,
   Timer,
 } from "lucide-react";
@@ -17,13 +18,14 @@ const inr = (n: number) =>
 type Props = {
   priceInr: number;
   compareAtInr: number | null;
-  paperCount: number;
-  questionCount: number;
+  /** One line saying what is inside. */
+  contents: string;
+  hasPapers: boolean;
+  hasNews: boolean;
   /** Buy / sign-in / owned / unavailable: rendered by the page, sits under the price. */
   cta: React.ReactNode;
   /** Small line under the button (payment note). */
   footnote?: React.ReactNode;
-  owned?: boolean;
   look: BundleLook;
 };
 
@@ -34,8 +36,9 @@ type Props = {
 export function PurchaseCard({
   priceInr,
   compareAtInr,
-  paperCount,
-  questionCount,
+  contents,
+  hasPapers,
+  hasNews,
   cta,
   footnote,
   look,
@@ -68,16 +71,18 @@ export function PurchaseCard({
             </>
           )}
         </p>
-        <p className="mx-auto mt-3 max-w-[16rem] text-sm text-white/90">
-          {paperCount} previous year {paperCount === 1 ? "paper" : "papers"} · {questionCount}{" "}
-          questions, exactly as set.
-        </p>
+        {contents && <p className="mx-auto mt-3 max-w-[17rem] text-sm text-white/90">{contents}</p>}
 
         <ul className="mt-5 flex flex-col items-center gap-2 text-sm">
           {[
-            { icon: Timer, text: "Timed, like the real exam" },
-            { icon: BookOpenCheck, text: "Answers with explanations" },
-            { icon: InfinityIcon, text: "Unlimited attempts" },
+            ...(hasPapers || !hasNews
+              ? [
+                  { icon: Timer, text: "Timed, like the real exam" },
+                  { icon: BookOpenCheck, text: "Answers with explanations" },
+                  { icon: InfinityIcon, text: "Unlimited attempts" },
+                ]
+              : []),
+            ...(hasNews ? [{ icon: Newspaper, text: "News written for the exam" }] : []),
           ].map(({ icon: Icon, text }) => (
             <li
               key={text}

@@ -4,11 +4,13 @@ import { ChevronLeft } from "lucide-react";
 import { z } from "zod";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { CategoryChips } from "@/components/ca/category-chips";
+import { UnlockCard } from "@/components/ca/unlock";
 import { ReviseDeck } from "@/components/ca/revise-deck";
 import { AiNote } from "@/components/legal/ai-note";
 import { MarkdownContent } from "@/components/content/markdown";
 import { CA_CATEGORIES, CA_CATEGORY_LABELS } from "@/lib/ca/constants";
 import { getReviseItems } from "@/lib/ca/queries";
+import { getLock } from "@/lib/paid";
 
 export const metadata: Metadata = {
   title: "Quick revise: current affairs",
@@ -20,7 +22,7 @@ const paramsSchema = z.object({ category: z.enum(CA_CATEGORIES).optional().catch
 
 export default async function RevisePage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const { category } = paramsSchema.parse(await searchParams);
-  const items = await getReviseItems(category);
+  const [items, lock] = await Promise.all([getReviseItems(category), getLock("current_affairs")]);
 
   return (
     <BookmarksProvider>
@@ -42,7 +44,11 @@ export default async function RevisePage({ searchParams }: { searchParams: Promi
         </div>
 
         <div className="mt-8">
-          {items.length === 0 ? (
+          {lock ? (
+            <UnlockCard lock={lock} className="mx-auto max-w-2xl">
+              Quick revise goes through the last seven days one story at a time.
+            </UnlockCard>
+          ) : items.length === 0 ? (
             <div className="mx-auto max-w-2xl rounded-xl border border-dashed p-10 text-center text-muted-foreground">
               Nothing to revise from the last seven days{category ? " in this category" : ""}.{" "}
               <Link href="/current-affairs" className="font-medium text-primary hover:underline">

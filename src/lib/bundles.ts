@@ -1,7 +1,10 @@
 import "server-only";
 
-import { and, asc, count, eq, gt } from "drizzle-orm";
+import { and, asc, count, eq } from "drizzle-orm";
 import { getDb, schema as s } from "@/db";
+import { describeItem, type BundleItem } from "@/lib/bundle-items";
+import { getYearEditions } from "@/lib/ca/years/queries";
+import { getPaidItems } from "@/lib/paid";
 import { getPyqPaper, getPyqPapers, type PaperSummary } from "@/lib/pyq";
 
 export type BundlePageData = {
@@ -13,12 +16,27 @@ export type BundlePageData = {
   examTitle: string;
   /** The published previous year papers this bundle unlocks, newest first. */
   papers: BundlePaper[];
+  /** What else it unlocks, e.g. current affairs. */
+  extras: BundleExtra[];
   /** Free papers from the same years (e.g. the descriptive paper), shown as "also free", never as bought. */
   freePapers: PaperSummary[];
 };
 
 /** A paper in the bundle, with how its questions split across the syllabus (objective papers). */
 export type BundlePaper = PaperSummary & { subjects: { name: string; count: number }[] };
+
+export type BundleExtra = BundleItem & ReturnType<typeof describeItem>;
+
+/** Paid items by bundle. A year-end edition that isn't published has no page, so it isn't offered. */
+async function getExtras() {
+  const [paid, years] = await Promise.all([getPaidItems(), getYearEditions()]);
+  const byBundle = new Map<string, BundleExtra[]>();
+  for (const { kind, ref, bundle } of paid) {
+    if (kind === "ca_year" && !years.some((y) => String(y.year) === ref)) continue;
+    byBundle.set(bundle.id, [...(byBundle.get(bundle.id) ?? []), { kind, ref, ...describeItem({ kind, ref }) }]);
+  }
+  return byBundle;
+}
 
 /** An active bundle with its published papers. Public data only. */
 export async function getBundlePage(bundleId: string): Promise<BundlePageData | null> {
@@ -53,13 +71,22 @@ export async function getBundlePage(bundleId: string): Promise<BundlePageData | 
   );
   const years = new Set(papers.map((p) => p.year));
   const freePapers = all.filter((p) => p.access === "free" && years.has(p.year));
-  return { ...bundle, papers, freePapers };
+  return { ...bundle, papers, extras: (await getExtras()).get(bundle.id) ?? [], freePapers };
 }
 
-/** Active bundles for the listing page and sitemap, with how many published paid papers each includes. */
+/** Active bundles for the listing page and sitemap, with what each includes. */
 export async function getActiveBundles() {
-  const db = getDb();
-  return db
+  const [rows, extras] = await Promise.all([getActiveBundleRows(), getExtras()]);
+  return (
+    rows
+      .map((b) => ({ ...b, extras: extras.get(b.id) ?? [] }))
+      // A bundle with nothing paid in it has nothing to sell: leave it out.
+      .filter((b) => b.paperCount > 0 || b.extras.length > 0)
+  );
+}
+
+function getActiveBundleRows() {
+  return getDb()
     .select({
       id: s.bundles.id,
       title: s.bundles.title,
@@ -74,7 +101,5 @@ export async function getActiveBundles() {
     )
     .where(eq(s.bundles.isActive, true))
     .groupBy(s.bundles.id)
-    // A bundle with no paid papers (e.g. all "free for now") has nothing to sell: leave it out.
-    .having(gt(count(s.pyqPapers.id), 0))
     .orderBy(asc(s.bundles.priceInr));
 }

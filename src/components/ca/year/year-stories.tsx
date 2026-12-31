@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { UnlockLink } from "@/components/ca/unlock";
 import { SourceLink } from "@/components/ca/ca-item";
 import { Button } from "@/components/ui/button";
 import type { YearStory, YearTopic } from "@/lib/ca/years";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
 export function YearStories({ topics, children }: { topics: YearTopic[]; children?: React.ReactNode }) {
   const [testing, setTesting] = React.useState(false);
   const [open, setOpen] = React.useState<ReadonlySet<string>>(new Set());
+  const locked = topics.some((t) => t.stories.some((s) => s.unlock));
   const total = topics.reduce((n, t) => n + t.stories.length, 0);
 
   // Paper has nothing to tap: print the stories in full.
@@ -36,7 +38,8 @@ export function YearStories({ topics, children }: { topics: YearTopic[]; childre
             ))}
           </ul>
         </nav>
-        <div className="mt-5 rounded-2xl bg-primary-soft p-4 text-primary-soft-foreground">
+        {/* Without the bundle there are no answers to test against. */}
+        <div className={cn("mt-5 rounded-2xl bg-primary-soft p-4 text-primary-soft-foreground", locked && "hidden")}>
           <p className="text-sm" role="status">
             {testing
               ? `${open.size} of ${total} answers opened.`
@@ -156,15 +159,20 @@ function Story({
           {s.title}
         </h3>
         {big && <p className="mt-1 text-sm text-muted-foreground">{s.when}</p>}
-        <p className="mt-2 leading-7 text-pretty">{s.text}</p>
+        {s.unlock && <UnlockLink href={s.unlock} title={s.title} className="mt-2" />}
+        {s.text && <p className="mt-2 leading-7 text-pretty">{s.text}</p>}
         {s.caution && (
           <p className="mt-3 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">{s.caution}</p>
         )}
-        <dl className="mt-4">
-          <dt className="text-sm text-muted-foreground">{s.ask}</dt>
-          <dd className={cn("font-semibold text-primary", testing && "text-lg")}>{s.answer}</dd>
-        </dl>
-        <SourceLink name={s.source.name} url={s.source.url} className="mt-3" />
+        {!s.unlock && (
+          <>
+            <dl className="mt-4">
+              <dt className="text-sm text-muted-foreground">{s.ask}</dt>
+              <dd className={cn("font-semibold text-primary", testing && "text-lg")}>{s.answer}</dd>
+            </dl>
+            <SourceLink name={s.source.name} url={s.source.url} className="mt-3" />
+          </>
+        )}
       </div>
     </article>
   );

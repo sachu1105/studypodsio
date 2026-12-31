@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import { BookmarkButton } from "@/components/ca/bookmarks";
+import { UnlockLink } from "@/components/ca/unlock";
 import { MarkdownContent } from "@/components/content/markdown";
 import { Badge } from "@/components/ui/badge";
 import { CA_CATEGORY_LABELS, formatCaShort } from "@/lib/ca/constants";
@@ -72,6 +73,7 @@ export function CaItemBody({
   showDate?: boolean;
   className?: string;
 }) {
+  if (item.unlock) return <UnlockLink href={item.unlock} title={item.title} className={className} />;
   return (
     <>
       <MarkdownContent className={cn("text-[0.9375rem] leading-7 text-muted-foreground [&_strong]:font-medium", className)}>

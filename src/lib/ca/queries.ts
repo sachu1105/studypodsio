@@ -14,6 +14,8 @@ export type CaPublicItem = {
   eventDate: string;
   sourceName: string;
   sourceUrl: string | null;
+  /** Paid, and this reader hasn't bought it: where to buy it. The text was left out (src/lib/ca/lock.ts). */
+  unlock?: string;
 };
 
 const publicColumns = {

@@ -17,6 +17,8 @@ export type YearStory = {
   caution?: string;
   /** Makes it one of the year's big stories: a large panel, listed next to the dial. */
   figure?: { value: string; label: string };
+  /** Never stored: where to buy the edition, for a reader who hasn't. The text was left out (src/lib/ca/lock.ts). */
+  unlock?: string;
 };
 
 export type YearTopic = {

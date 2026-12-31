@@ -1,7 +1,8 @@
 import "server-only";
 
-import { asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, ne } from "drizzle-orm";
 import { getDb, schema as s } from "@/db";
+import { describeItem, itemKey } from "@/lib/bundle-items";
 
 export async function subjectOptions() {
   const rows = await getDb()
@@ -33,10 +34,76 @@ export async function examOptions() {
 
 export async function bundleOptions() {
   const rows = await getDb()
-    .select({ id: s.bundles.id, title: s.bundles.title, price: s.bundles.priceInr })
+    .select({ id: s.bundles.id, title: s.bundles.title, price: s.bundles.priceInr, onSale: s.bundles.isActive })
     .from(s.bundles)
     .orderBy(asc(s.bundles.title));
-  return rows.map((r) => ({ value: r.id, label: `${r.title} (₹${r.price})` }));
+  return rows.map((r) => ({ value: r.id, label: `${r.title} (₹${r.price})`, onSale: r.onSale }));
+}
+
+export type SellableItem = {
+  /** The form value: see itemKey. */
+  key: string;
+  group: "Previous papers" | "Current affairs";
+  title: string;
+  href: string;
+  published: boolean;
+  /** Locked for students who haven't bought it. */
+  paid: boolean;
+  /** The bundle it is in now. */
+  bundle: { id: string; title: string; buyers: number } | null;
+};
+
+/** Everything that can go in a bundle, newest first in each group, and where it is now. */
+export async function sellableItems(): Promise<SellableItem[]> {
+  const db = getDb();
+  const [papers, years, placed, bundles, sales] = await Promise.all([
+    db
+      .select({ id: s.pyqPapers.id, title: s.pyqPapers.title, bundleId: s.pyqPapers.bundleId, access: s.pyqPapers.access, published: s.pyqPapers.isPublished })
+      .from(s.pyqPapers)
+      .orderBy(desc(s.pyqPapers.year), asc(s.pyqPapers.paperType)),
+    db
+      .select({ year: s.caYearEditions.year, published: s.caYearEditions.isPublished })
+      .from(s.caYearEditions)
+      .orderBy(desc(s.caYearEditions.year)),
+    db.select().from(s.bundleItems),
+    db.select({ id: s.bundles.id, title: s.bundles.title, onSale: s.bundles.isActive }).from(s.bundles),
+    db
+      .select({ id: s.purchases.bundleId, n: count() })
+      .from(s.purchases)
+      .where(and(eq(s.purchases.status, "paid"), ne(s.purchases.method, "demo")))
+      .groupBy(s.purchases.bundleId),
+  ]);
+  const bundle = (id: string | null | undefined) => {
+    const b = bundles.find((x) => x.id === id);
+    return b ? { id: b.id, title: b.title, buyers: Number(sales.find((x) => x.id === b.id)?.n ?? 0) } : null;
+  };
+  const news = [
+    { kind: "current_affairs" as const, ref: "", published: true },
+    ...years.map((y) => ({ kind: "ca_year" as const, ref: String(y.year), published: y.published })),
+  ];
+  return [
+    ...papers.map((p) => ({
+      key: itemKey("paper", p.id),
+      group: "Previous papers" as const,
+      title: p.title,
+      href: `/admin/pyq/${p.id}`,
+      published: p.published,
+      paid: p.access === "bundle",
+      bundle: bundle(p.bundleId),
+    })),
+    ...news.map((i) => {
+      const bundleId = placed.find((x) => x.kind === i.kind && x.ref === i.ref)?.bundleId;
+      return {
+        key: itemKey(i.kind, i.ref),
+        group: "Current affairs" as const,
+        title: describeItem(i).title,
+        href: i.kind === "ca_year" ? "/admin/current-affairs/year" : "/admin/current-affairs",
+        published: i.published,
+        paid: bundles.some((b) => b.id === bundleId && b.onSale),
+        bundle: bundle(bundleId),
+      };
+    }),
+  ];
 }
 
 /** Objective topics with their subject, for the topic picker in the question editor and paste import. */

@@ -24,6 +24,7 @@ import {
   SELECTION_NOTES,
   SELECTION_STAGES,
 } from "@/lib/exam-guide";
+import { getPaidItems } from "@/lib/paid";
 import { getPyqPapers } from "@/lib/pyq";
 import { paperHref } from "@/lib/pyq-href";
 import { defaultOgImage, examHref, features, siteConfig } from "@/lib/site";
@@ -61,19 +62,22 @@ const SECTIONS = [
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 export default async function ExamGuidePage() {
-  const [settings, exam, papers] = await Promise.all([
+  const [settings, exam, papers, paidItems] = await Promise.all([
     getSiteSettings(),
     getExamSyllabus(siteConfig.defaultExamSlug),
     getPyqPapers(),
+    getPaidItems(),
   ]);
+  const paidPapers = papers.some((p) => p.access === "bundle");
+  const paidNews = paidItems.some((i) => i.kind === "current_affairs");
   const syllabusHref = examHref(exam?.slug);
   const checked = formatCaDate(GUIDE_CHECKED_ON);
   const faq = [
     ...FAQ,
     {
       q: `Is ${siteConfig.name} free?`,
-      a: papers.some((p) => p.access === "bundle")
-        ? "Mostly. Topic practice, current affairs and some previous year papers are free. The other papers are in a low-cost paper bundle."
+      a: paidPapers || paidItems.length
+        ? `Mostly. Topic practice${paidNews ? "" : ", daily current affairs"} and ${paidPapers ? "some of " : ""}the previous year papers are free. The rest is in low-cost bundles with a one-time price.`
         : "Yes. Topic practice, the previous year papers and current affairs are all free.",
     },
   ];

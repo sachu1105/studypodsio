@@ -7,6 +7,8 @@ import { AiNote } from "@/components/legal/ai-note";
 import { CaItemEntry } from "@/components/ca/ca-item";
 import { getDb, schema as s } from "@/db";
 import { requireUser } from "@/lib/auth";
+import { lockStories } from "@/lib/ca/lock";
+import { getLock } from "@/lib/paid";
 
 export const metadata: Metadata = {
   title: "My bookmarks",
@@ -16,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CaBookmarksPage() {
   const user = await requireUser("/current-affairs/bookmarks");
-  const items = await getDb()
+  const saved = await getDb()
     .select({
       id: s.caItems.id,
       title: s.caItems.title,
@@ -30,6 +32,7 @@ export default async function CaBookmarksPage() {
     .innerJoin(s.caItems, eq(s.caItems.id, s.caBookmarks.caItemId))
     .where(and(eq(s.caBookmarks.userId, user.id), eq(s.caItems.status, "published")))
     .orderBy(desc(s.caBookmarks.createdAt));
+  const items = lockStories(saved, await getLock("current_affairs"));
 
   return (
     <BookmarksProvider>

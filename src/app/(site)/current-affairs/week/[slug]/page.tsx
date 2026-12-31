@@ -5,14 +5,17 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { CaItemBody } from "@/components/ca/ca-item";
 import { AiNote } from "@/components/legal/ai-note";
+import { UnlockCard } from "@/components/ca/unlock";
 import { WeekDigest } from "@/components/ca/week/week-digest";
 import { addDays, CA_CATEGORIES, formatWeekRange, isIsoDate } from "@/lib/ca/constants";
+import { lockStories } from "@/lib/ca/lock";
 import { getDigestBySlug } from "@/lib/ca/queries";
 import { staticGk } from "@/lib/ca/static-gk";
+import { getLock } from "@/lib/paid";
 import { defaultOgImage, siteConfig } from "@/lib/site";
 
-export const revalidate = 3600;
-export const generateStaticParams = async () => [];
+// Per visitor: an admin can put it in a bundle at any time (getLock). The stories themselves come from the cache.
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -36,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function WeeklyDigestPage({ params }: Props) {
-  const digest = await load((await params).slug);
+  const [digest, lock] = await Promise.all([load((await params).slug), getLock("current_affairs")]);
   if (!digest) notFound();
   const range = formatWeekRange(digest.weekStart, digest.weekEnd);
   // Kerala first: the exam asks it most.
@@ -44,7 +47,7 @@ export default async function WeeklyDigestPage({ params }: Props) {
     digest.items.some((i) => i.category === c),
   );
   // Kerala first within a day too, so its blocks sit together.
-  const items = [...digest.items].sort((a, b) => topics.indexOf(a.category) - topics.indexOf(b.category));
+  const items = lockStories([...digest.items], lock).sort((a, b) => topics.indexOf(a.category) - topics.indexOf(b.category));
   const stories = items.map((item) => ({
     id: item.id,
     title: item.title,
@@ -75,6 +78,12 @@ export default async function WeeklyDigestPage({ params }: Props) {
             yourself on the Static GK.
           </p>
         </header>
+
+        {lock && (
+          <UnlockCard lock={lock} className="mt-6 max-w-3xl">
+            The headlines are free. Unlock the stories and the Static GK self-test.
+          </UnlockCard>
+        )}
 
         <WeekDigest
           key={digest.slug}

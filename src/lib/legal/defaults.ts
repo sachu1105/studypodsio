@@ -58,7 +58,7 @@ Scores and ranks on StudyPods are for practice only. They don't predict your res
 [payments]
 ## Paid papers
 
-- Some papers are sold in bundles. The price on the bundle page is a one-time payment in Indian rupees, not a subscription.
+- Some papers and current affairs are sold in bundles. The price on the bundle page is a one-time payment in Indian rupees, not a subscription.
 - Payments are handled by Razorpay. The bundle opens in your account once the payment is confirmed.
 - A purchase gives your account access for as long as StudyPods runs. It can't be moved to another account.
 - Refunds are covered by the [refund policy](/refunds).
@@ -151,8 +151,8 @@ If this policy changes, we will update this page and the date at the top. For an
   },
   refunds: {
     label: "Refund policy",
-    description: "When StudyPods refunds a paper bundle, and how to ask.",
-    intro: "Paper bundles are digital and open as soon as you pay. This is when you can get your money back.",
+    description: "When StudyPods refunds a bundle, and how to ask.",
+    intro: "Bundles are digital and open as soon as you pay. This is when you can get your money back.",
     updated: "2026-12-30",
     bodyMd: `## When we refund you
 
@@ -160,11 +160,11 @@ We refund the full amount if:
 
 - you were charged more than once for the same bundle;
 - you paid, but the bundle did not open and we can't fix it;
-- the bundle is missing papers that its page said were included, and we can't add them.
+- the bundle is missing something its page said was included, and we can't add it.
 
 ## When we don't
 
-A bundle opens straight away, with all its answers and explanations. For that reason we don't refund a purchase because you changed your mind, stopped preparing, or the exam was postponed or changed.
+A bundle opens straight away, with everything in it. For that reason we don't refund a purchase because you changed your mind, stopped preparing, or the exam was postponed or changed.
 
 You can check before you pay: every question in a paper is open to read, and the first few answers are free.
 

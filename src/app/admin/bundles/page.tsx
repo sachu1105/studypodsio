@@ -1,5 +1,5 @@
-import { and, asc, count, eq, isNotNull, ne, sum } from "drizzle-orm";
-import { ExternalLink, Gift, IndianRupee, Package, Receipt, ScrollText, ShoppingBag, Tag, Users } from "lucide-react";
+import { and, asc, count, eq, ne, sum } from "drizzle-orm";
+import { ExternalLink, Gift, IndianRupee, Newspaper, Package, Receipt, ScrollText, ShoppingBag, Tag, Users } from "lucide-react";
 import Link from "next/link";
 import { BundleDialog } from "@/components/admin/bundle-dialog";
 import { ActionForm, SubmitButton } from "@/components/admin/form";
@@ -8,31 +8,19 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getDb, schema as s } from "@/db";
 import { setBundleFreeForNow } from "@/lib/actions/admin/commerce";
-import { examOptions } from "@/lib/admin/queries";
+import { examOptions, sellableItems } from "@/lib/admin/queries";
 import { activeCheckout, getPaymentMode } from "@/lib/payments";
 
 export const metadata = { title: "Bundles" };
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-const MAX_ITEMS = 4;
-
-type Item = { id: string; title: string; href: string; published: boolean };
+const MAX_ITEMS = 6;
 
 export default async function AdminBundlesPage() {
   const db = getDb();
-  const [bundles, papers, sales, exams, paymentMode, checkout] = await Promise.all([
+  const [bundles, sellable, sales, exams, paymentMode, checkout] = await Promise.all([
     db.select().from(s.bundles).orderBy(asc(s.bundles.title)),
-    db
-      .select({
-        id: s.pyqPapers.id,
-        title: s.pyqPapers.title,
-        bundleId: s.pyqPapers.bundleId,
-        access: s.pyqPapers.access,
-        published: s.pyqPapers.isPublished,
-      })
-      .from(s.pyqPapers)
-      .where(isNotNull(s.pyqPapers.bundleId))
-      .orderBy(asc(s.pyqPapers.year)),
+    sellableItems(),
     db
       .select({ bundleId: s.purchases.bundleId, n: count(), paise: sum(s.purchases.amount) })
       .from(s.purchases)
@@ -43,14 +31,6 @@ export default async function AdminBundlesPage() {
     activeCheckout(),
   ]);
 
-  // Paid papers are inside the bundle. Free papers that remember it are "free for now".
-  const items = new Map<string, Item[]>();
-  const freeForNow = new Map<string, Item[]>();
-  for (const p of papers) {
-    if (!p.bundleId) continue;
-    const into = p.access === "bundle" ? items : freeForNow;
-    into.set(p.bundleId, [...(into.get(p.bundleId) ?? []), { id: p.id, title: p.title, href: `/admin/pyq/${p.id}`, published: p.published }]);
-  }
   const sold = new Map(sales.map((x) => [x.bundleId, { n: Number(x.n), rupees: Math.round(Number(x.paise ?? 0) / 100) }]));
 
   const totals = {
@@ -63,7 +43,7 @@ export default async function AdminBundlesPage() {
     <>
       <PageHeader
         title="Bundles"
-        description="Paid packs. A student pays once and unlocks every previous paper inside. Topic guides and quick checks stay free."
+        description="Whatever you put in a bundle is paid while the bundle is on sale. Everything else is free. You can prepare bundles while payments are off."
         actions={
           <>
             <Button asChild variant="outline" size="sm">
@@ -74,29 +54,10 @@ export default async function AdminBundlesPage() {
                 </span>
               </Link>
             </Button>
-            <BundleDialog exams={exams} />
+            <BundleDialog exams={exams} items={sellable} paymentsOn={Boolean(checkout)} />
           </>
         }
       />
-
-      <ol className="mb-6 grid grid-cols-[minmax(0,1fr)] gap-2 rounded-xl bg-primary-soft p-4 text-sm text-primary-soft-foreground sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          ["Create a bundle", "Give it a name and a price."],
-          ["Put content in it", "Open a previous paper, set access to Paid and choose this bundle."],
-          ["Not selling yet?", "“Make free for now” opens its papers to everyone; “Put back on sale” undoes it."],
-          ["Students buy it once", "They pay on the site and everything inside unlocks."],
-        ].map(([t, d], i) => (
-          <li key={t} className="flex gap-3">
-            <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-              {i + 1}
-            </span>
-            <span>
-              <span className="block font-medium">{t}</span>
-              <span className="block opacity-90">{d}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
 
       {bundles.length > 0 && (
         <div className="mb-6 grid grid-cols-3 gap-2 sm:max-w-xl">
@@ -112,16 +73,15 @@ export default async function AdminBundlesPage() {
             <Package className="size-6" aria-hidden="true" />
           </span>
           <h2 className="mt-3 font-medium">No bundles yet</h2>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">Create your first paid pack, then put previous papers in it.</p>
+          <p className="mt-1 max-w-sm text-sm text-muted-foreground">Create a paid pack and tick what it unlocks: previous papers, current affairs or both.</p>
           <div className="mt-4">
-            <BundleDialog exams={exams} />
+            <BundleDialog exams={exams} items={sellable} paymentsOn={Boolean(checkout)} />
           </div>
         </div>
       ) : (
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 2xl:grid-cols-3">
           {bundles.map((b) => {
-            const inside = items.get(b.id) ?? [];
-            const opened = freeForNow.get(b.id) ?? [];
+            const inside = sellable.filter((x) => x.bundle?.id === b.id);
             const sale = sold.get(b.id) ?? { n: 0, rupees: 0 };
             return (
               <li key={b.id} className="flex flex-col rounded-xl border bg-card">
@@ -133,10 +93,8 @@ export default async function AdminBundlesPage() {
                     </div>
                     {b.isActive ? (
                       <Badge variant="success">On sale</Badge>
-                    ) : opened.length > 0 && inside.length === 0 ? (
-                      <Badge variant="primary">Free for now</Badge>
                     ) : (
-                      <Badge>Not on sale</Badge>
+                      <Badge variant="primary">Free for now</Badge>
                     )}
                   </div>
 
@@ -153,84 +111,56 @@ export default async function AdminBundlesPage() {
                 </div>
 
                 <div className="flex-1 border-t px-4 py-3 sm:px-5">
-                  <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                    What&apos;s inside
-                    {inside.length > 0 && (
-                      <span className="ml-1 font-normal normal-case">
-                        · {inside.length} paper{inside.length === 1 ? "" : "s"}
-                      </span>
-                    )}
-                  </p>
-                  {inside.length === 0 && opened.length > 0 ? (
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      All papers are free for now. Put the bundle back on sale to make them paid again.
-                    </p>
-                  ) : inside.length === 0 ? (
-                    <div className="mt-2 rounded-lg bg-warning-soft p-3 text-sm text-warning-soft-foreground">
-                      Empty: students would pay for nothing. Open a{" "}
-                      <Link href="/admin/pyq" className="font-medium underline underline-offset-2">PYQ paper</Link>, set access to Paid and pick this
-                      bundle.
-                    </div>
+                  <p className="text-sm font-medium">What&apos;s inside</p>
+                  {inside.length === 0 ? (
+                    <p className="mt-1 text-sm text-muted-foreground">Nothing yet. Press Edit and tick what it unlocks.</p>
                   ) : (
-                    <ul className="mt-2 space-y-1">
+                    <ul className="mt-1 space-y-0.5">
                       {inside.slice(0, MAX_ITEMS).map((x) => {
+                        const Icon = x.group === "Current affairs" ? Newspaper : ScrollText;
                         return (
-                          <li key={x.id}>
+                          <li key={x.key}>
                             <Link href={x.href} className="-mx-2 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted">
-                              <ScrollText className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                              <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                               <span className="min-w-0 flex-1 truncate">{x.title}</span>
+                              {/* Left over from when papers had their own switch; either button below lines them up. */}
+                              {x.paid !== b.isActive && <Badge variant="warning">{x.paid ? "Still locked" : "Still free"}</Badge>}
                               {!x.published && <Badge variant="outline">Draft</Badge>}
                             </Link>
                           </li>
                         );
                       })}
                       {inside.length > MAX_ITEMS && (
-                        <li className="px-0 py-1 text-sm text-muted-foreground">and {inside.length - MAX_ITEMS} more</li>
+                        <li className="py-1 text-sm text-muted-foreground">and {inside.length - MAX_ITEMS} more</li>
                       )}
                     </ul>
                   )}
+                  {b.isActive && inside.length > 0 && !checkout && (
+                    <p className="mt-2 rounded-lg bg-warning-soft p-3 text-sm text-warning-soft-foreground">
+                      Students see this locked but can&apos;t buy it, because payments are off. Make it free for now, or{" "}
+                      <Link href="/admin/payments" className="font-medium underline underline-offset-2">turn payments on</Link>.
+                    </p>
+                  )}
+                  {!b.isActive && inside.length > 0 && (
+                    <p className="mt-2 text-sm text-muted-foreground">Open to everyone until you put the bundle on sale.</p>
+                  )}
                 </div>
 
-                {opened.length > 0 && (
-                  <div className="border-t px-4 py-3 sm:px-5">
-                    <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                      Free for now
-                      <span className="ml-1 font-normal normal-case">
-                        · {opened.length} paper{opened.length === 1 ? "" : "s"}, open to everyone
-                      </span>
-                    </p>
-                    <ul className="mt-2 space-y-1">
-                      {opened.slice(0, MAX_ITEMS).map((x) => (
-                        <li key={x.id}>
-                          <Link href={x.href} className="-mx-2 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted">
-                            <Gift className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                            <span className="min-w-0 flex-1 truncate">{x.title}</span>
-                            {!x.published && <Badge variant="outline">Draft</Badge>}
-                          </Link>
-                        </li>
-                      ))}
-                      {opened.length > MAX_ITEMS && (
-                        <li className="px-0 py-1 text-sm text-muted-foreground">and {opened.length - MAX_ITEMS} more</li>
-                      )}
-                    </ul>
-                  </div>
-                )}
-
                 <div className="flex flex-wrap items-center gap-2 border-t px-4 py-3 sm:px-5">
-                  <BundleDialog bundle={b} exams={exams} />
+                  <BundleDialog bundle={b} exams={exams} items={sellable} paymentsOn={Boolean(checkout)} />
                   {/* Both forms stay mounted (hidden when not needed) so the confirmation toast shows after the swap. */}
-                  <ActionForm action={setBundleFreeForNow} className={inside.length ? undefined : "hidden"}>
+                  <ActionForm action={setBundleFreeForNow} className={b.isActive || inside.some((x) => x.paid) ? undefined : "hidden"}>
                     <input type="hidden" name="id" value={b.id} />
                     <input type="hidden" name="free" value="1" />
                     <SubmitButton variant="outline" size="sm" pendingText="Opening…">
                       <Gift /> Make free for now
                     </SubmitButton>
                   </ActionForm>
-                  <ActionForm action={setBundleFreeForNow} className={opened.length ? undefined : "hidden"}>
+                  <ActionForm action={setBundleFreeForNow} className={!b.isActive || inside.some((x) => !x.paid) ? undefined : "hidden"}>
                     <input type="hidden" name="id" value={b.id} />
                     <input type="hidden" name="free" value="0" />
                     <SubmitButton variant="outline" size="sm" pendingText="Saving…">
-                      <Tag /> Put back on sale
+                      <Tag /> Put on sale
                     </SubmitButton>
                   </ActionForm>
                   <Button asChild variant="ghost" size="sm">

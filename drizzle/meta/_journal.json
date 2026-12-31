@@ -113,6 +113,13 @@
       "when": 1798702907716,
       "tag": "0015_constitution_and_looks",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798706819476,
+      "tag": "0016_bundle_items",
+      "breakpoints": true
     }
   ]
 }

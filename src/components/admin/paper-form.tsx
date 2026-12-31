@@ -4,7 +4,6 @@ import { useId, useState } from "react";
 import { ActionForm, CheckboxField, FormError, SelectField, SubmitButton, TextField } from "@/components/admin/form";
 import type { PyqPaper } from "@/db/schema";
 import { savePaper } from "@/lib/actions/admin/pyq";
-import { cn } from "@/lib/utils";
 
 function Section({ title, first = false, children }: { title: string; first?: boolean; children: React.ReactNode }) {
   const id = useId();
@@ -29,9 +28,10 @@ export function PaperForm({
 }: {
   paper?: PyqPaper;
   exams: { value: string; label: string }[];
-  bundles: { value: string; label: string }[];
+  bundles: { value: string; label: string; onSale: boolean }[];
 }) {
-  const [access, setAccess] = useState<"free" | "bundle">(paper?.access ?? "free");
+  const [bundleId, setBundleId] = useState(paper?.bundleId ?? "");
+  const bundle = bundles.find((b) => b.value === bundleId);
   const [type, setType] = useState<string>(paper?.paperType ?? "objective");
   const objective = type === "objective";
 
@@ -109,47 +109,21 @@ export function PaperForm({
       </Section>
 
       <Section title="Who can see it">
-        <div role="radiogroup" aria-label="Access" className="grid grid-cols-[minmax(0,1fr)] gap-2 @sm:grid-cols-2">
-          {(
-            [
-              ["free", "Free", "Any signed-in student."],
-              ["bundle", "Paid", "Students who bought a bundle."],
-            ] as const
-          ).map(([v, label, hint]) => (
-            <label
-              key={v}
-              className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors focus-within:ring-3 focus-within:ring-ring/20",
-                access === v ? "border-primary bg-primary-soft" : "hover:bg-muted",
-              )}
-            >
-              <input type="radio" name="access" value={v} checked={access === v} onChange={() => setAccess(v)} className="mt-1 accent-[var(--primary)]" />
-              <span>
-                <span className={cn("block text-sm font-medium", access === v && "text-primary-soft-foreground")}>{label}</span>
-                <span className="text-sm text-muted-foreground">{hint}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-        {bundles.length ? (
-          access === "bundle" ? (
-            <SelectField key="paid" name="bundleId" label="Bundle" options={bundles} defaultValue={paper?.bundleId} placeholder="Choose a bundle" />
-          ) : (
-            <SelectField
-              key="free"
-              name="bundleId"
-              label="Bundle when paid"
-              hint="Optional. Remembered while the paper is free, so Admin → Bundles can put it back on sale in one click."
-              options={bundles}
-              emptyLabel="None"
-              defaultValue={paper?.bundleId ?? ""}
-            />
-          )
-        ) : (
-          access === "bundle" && (
-            <p className="rounded-lg bg-warning-soft p-3 text-sm text-warning-soft-foreground">There are no bundles yet. Create one in Admin → Bundles.</p>
-          )
-        )}
+        <SelectField
+          name="bundleId"
+          label="Bundle"
+          options={bundles}
+          emptyLabel="None (always free)"
+          defaultValue={paper?.bundleId ?? ""}
+          onValueChange={setBundleId}
+          hint={
+            !bundle
+              ? "Free for any signed-in student. To sell it, put it in a bundle."
+              : bundle.onSale
+                ? "Paid: this bundle is on sale, so students need to buy it."
+                : "Free for now. It becomes paid when you put this bundle on sale in Admin → Bundles."
+          }
+        />
         <CheckboxField
           name="isPublished"
           label="Published"

@@ -7,6 +7,7 @@ import { CategoryChips } from "@/components/ca/category-chips";
 import { JsonLd } from "@/components/seo/json-ld";
 import { EditionSection, EditionStatusCard, editionHref } from "@/components/ca/edition";
 import { WeekCard } from "@/components/ca/week/week-card";
+import { UnlockCard } from "@/components/ca/unlock";
 import { YearBanner } from "@/components/ca/year/year-banner";
 import { AiNote } from "@/components/legal/ai-note";
 import { Button } from "@/components/ui/button";
@@ -22,8 +23,10 @@ import {
   todayIST,
 } from "@/lib/ca/constants";
 import { getCaCategoriesWithNews, getCaFeed, getPublishedDigests, getRecentEditions } from "@/lib/ca/queries";
+import { FREE_STORIES, lockEdition } from "@/lib/ca/lock";
 import { getYearEditions } from "@/lib/ca/years/queries";
 import { publicEnv } from "@/lib/env";
+import { getLock } from "@/lib/paid";
 import { defaultOgImage, siteConfig } from "@/lib/site";
 
 const paramsSchema = z.object({
@@ -54,12 +57,13 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function CurrentAffairsPage({ searchParams }: Props) {
   const p = paramsSchema.parse(await searchParams);
-  const [feed, digests, editions, categories, years] = await Promise.all([
+  const [feed, digests, editions, categories, years, lock] = await Promise.all([
     getCaFeed(p),
     getPublishedDigests(4),
     getRecentEditions(6),
     getCaCategoriesWithNews(),
     getYearEditions(),
+    getLock("current_affairs"),
   ]);
   const today = todayIST();
   const latest = editions[0] ?? null;
@@ -73,11 +77,12 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
   };
   const reviseHref = p.category ? `/current-affairs/revise?category=${p.category}` : "/current-affairs/revise";
   const filtered = Boolean(p.category || p.q);
+  const days = feed.days.map((d) => lockEdition(d, lock, filtered ? 0 : FREE_STORIES));
   const mode = p.category ? "flat" : p.q ? "search" : "grouped";
 
   return (
     <BookmarksProvider>
-      {!filtered && !p.before && <CurrentAffairsJsonLd updated={latest?.publishedAt ?? null} />}
+      {!filtered && !p.before && <CurrentAffairsJsonLd updated={latest?.publishedAt ?? null} free={!lock} />}
       <div className="container-page py-8 sm:py-12">
         <header className="max-w-3xl">
           <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm text-muted-foreground">
@@ -119,6 +124,12 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
               <div className="mb-6">
                 <EditionStatusCard status={status} latest={latest} today={today} reviseHref={reviseHref} />
               </div>
+            )}
+            {lock && (
+              <UnlockCard lock={lock} className="mb-6">
+                Every headline is free, and so are the first {FREE_STORIES} stories of each day. Unlock the rest, the weekly
+                digests and Quick revise.
+              </UnlockCard>
             )}
             <div className="space-y-3">
               <form method="get" action="/current-affairs" role="search" className="flex gap-2">
@@ -166,7 +177,7 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
             )}
 
             <div className="mt-8">
-              {feed.days.length === 0 ? (
+              {days.length === 0 ? (
                 <div className="rounded-2xl border border-dashed p-10 text-center">
                   <Newspaper className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
                   <p className="mt-3 font-medium">{filtered ? "Nothing matches yet" : "No current affairs yet"}</p>
@@ -182,7 +193,7 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
                 </div>
               ) : (
                 <div className="space-y-14">
-                  {feed.days.map((day) => (
+                  {days.map((day) => (
                     <EditionSection key={day.date} edition={day} today={today} mode={mode} />
                   ))}
                 </div>
@@ -288,7 +299,7 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
 }
 
 /** The feed as a regularly updated collection page, with its place in the site. */
-function CurrentAffairsJsonLd({ updated }: { updated: string | null }) {
+function CurrentAffairsJsonLd({ updated, free }: { updated: string | null; free: boolean }) {
   const site = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   const url = `${site}/current-affairs`;
   return (
@@ -301,7 +312,7 @@ function CurrentAffairsJsonLd({ updated }: { updated: string | null }) {
           description: `Exam-relevant news for the ${siteConfig.examSeoName} exam: a new edition every weekday, each story in a few lines with its source.`,
           url,
           inLanguage: "en-IN",
-          isAccessibleForFree: true,
+          isAccessibleForFree: free,
           ...(updated ? { dateModified: updated } : {}),
           isPartOf: { "@type": "WebSite", name: siteConfig.name, url: `${site}/` },
         },

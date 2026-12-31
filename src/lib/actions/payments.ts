@@ -171,7 +171,7 @@ export async function confirmCheckoutPayment(
   switch (result) {
     case "paid":
     case "already_paid":
-      return { ok: true, message: "Payment successful. Your papers are unlocked." };
+      return { ok: true, message: "Payment successful. Your bundle is unlocked." };
     case "duplicate":
       return { ok: true, message: "You already owned this bundle. We'll refund this payment." };
     default:
@@ -221,5 +221,5 @@ export async function completeDemoPurchase(bundleId: string): Promise<{ ok: bool
   });
   revalidatePath("/pyq");
   revalidatePath("/account");
-  return { ok: true, message: "Demo payment successful. Your papers are unlocked." };
+  return { ok: true, message: "Demo payment successful. Your bundle is unlocked." };
 }

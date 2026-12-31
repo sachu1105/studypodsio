@@ -4,13 +4,16 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight, Layers } from "lucide-react";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { EditionSection, editionHref } from "@/components/ca/edition";
+import { UnlockCard } from "@/components/ca/unlock";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
 import { AiNote } from "@/components/legal/ai-note";
 import { Button } from "@/components/ui/button";
 import { CA_CATEGORIES, CA_CATEGORY_LABELS, formatCaDate, formatCaTime, isIsoDate, todayIST } from "@/lib/ca/constants";
+import { FREE_STORIES, lockEdition } from "@/lib/ca/lock";
 import { getEditionByDate } from "@/lib/ca/queries";
 import { publicEnv } from "@/lib/env";
+import { getLock } from "@/lib/paid";
 import { defaultOgImage, siteConfig } from "@/lib/site";
 import { clipText } from "@/lib/utils";
 
@@ -19,8 +22,8 @@ import { clipText } from "@/lib/utils";
  * can be shared and found ("current affairs 24 December 2026"). The feed at /current-affairs links here.
  */
 
-export const revalidate = 3600;
-export const generateStaticParams = async () => [];
+// Per visitor: an admin can put it in a bundle at any time (getLock). The stories themselves come from the cache.
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ date: string }> };
 
@@ -55,8 +58,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EditionPage({ params }: Props) {
-  const edition = await load((await params).date);
-  if (!edition) notFound();
+  const [found, lock] = await Promise.all([load((await params).date), getLock("current_affairs")]);
+  if (!found) notFound();
+  const edition = lockEdition(found, lock, FREE_STORIES);
   const today = todayIST();
   const day = formatCaDate(edition.date);
   const count = edition.items.length;
@@ -64,7 +68,7 @@ export default async function EditionPage({ params }: Props) {
 
   return (
     <BookmarksProvider>
-      <EditionJsonLd date={edition.date} publishedAt={edition.publishedAt} headlines={edition.items.map((i) => i.title)} />
+      <EditionJsonLd free={!lock} date={edition.date} publishedAt={edition.publishedAt} headlines={edition.items.map((i) => i.title)} />
       <div className="container-article py-8 sm:py-12">
         <div className="print:hidden">
           <Breadcrumbs items={[{ label: "Current affairs", href: "/current-affairs" }, { label: day }]} />
@@ -104,6 +108,12 @@ export default async function EditionPage({ params }: Props) {
           </nav>
         )}
 
+        {lock && count > FREE_STORIES && (
+          <UnlockCard lock={lock} className="mt-8 max-w-3xl">
+            The first {FREE_STORIES} stories are free. Unlock all {count}, and every other day.
+          </UnlockCard>
+        )}
+
         <div className="mt-8 max-w-3xl">
           <EditionSection edition={edition} today={today} mode="grouped" standalone />
         </div>
@@ -132,7 +142,7 @@ export default async function EditionPage({ params }: Props) {
 }
 
 /** The day's edition as a dated collection of news, with its headlines in order. */
-function EditionJsonLd({ date, publishedAt, headlines }: { date: string; publishedAt: string | null; headlines: string[] }) {
+function EditionJsonLd({ free, date, publishedAt, headlines }: { free: boolean; date: string; publishedAt: string | null; headlines: string[] }) {
   const site = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   const url = `${site}${editionHref(date)}`;
   return (
@@ -143,7 +153,7 @@ function EditionJsonLd({ date, publishedAt, headlines }: { date: string; publish
         name: `Current Affairs ${formatCaDate(date)}`,
         url,
         inLanguage: "en-IN",
-        isAccessibleForFree: true,
+        isAccessibleForFree: free,
         datePublished: publishedAt ?? date,
         about: `Current affairs for the ${siteConfig.examSeoName} exam`,
         isPartOf: { "@type": "WebSite", name: siteConfig.name, url: `${site}/` },

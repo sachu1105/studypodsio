@@ -2,17 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { UnlockCard } from "@/components/ca/unlock";
 import { YearDial } from "@/components/ca/year/year-dial";
 import { YearStories } from "@/components/ca/year/year-stories";
 import { AiNote } from "@/components/legal/ai-note";
 import { JsonLd } from "@/components/seo/json-ld";
+import { lockYear } from "@/lib/ca/lock";
 import { storyCount, yearHref } from "@/lib/ca/years";
 import { getYearEditions } from "@/lib/ca/years/queries";
 import { publicEnv } from "@/lib/env";
+import { getLock } from "@/lib/paid";
 import { defaultOgImage, siteConfig } from "@/lib/site";
 
-export const revalidate = 3600;
-export const generateStaticParams = async () => [];
+// Per visitor: an admin can put it in a bundle at any time (getLock). The stories themselves come from the cache.
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ year: string }> };
 
@@ -38,8 +41,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function YearPage({ params }: Props) {
-  const edition = await find((await params).year);
-  if (!edition) notFound();
+  const found = await find((await params).year);
+  if (!found) notFound();
+  const lock = await getLock("ca_year", String(found.year));
+  // The dial and the stories are client components: they only ever receive what this reader may see.
+  const edition = lock ? lockYear(found, lock) : found;
   const others = (await getYearEditions()).filter((e) => e.year !== edition.year);
   const site = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   const url = `${site}${yearHref(edition.year)}`;
@@ -56,7 +62,7 @@ export default async function YearPage({ params }: Props) {
             datePublished: edition.published,
             dateModified: edition.updated,
             inLanguage: "en-IN",
-            isAccessibleForFree: true,
+            isAccessibleForFree: !lock,
             publisher: { "@type": "Organization", name: siteConfig.name, url: `${site}/` },
           },
           {
@@ -91,6 +97,13 @@ export default async function YearPage({ params }: Props) {
           {edition.intro}
         </p>
       </YearDial>
+
+      {lock && (
+        <UnlockCard lock={lock} className="mt-8">
+          Every headline is free, and so is the first story of each topic. Unlock all {storyCount(edition)} stories, their
+          likely questions and the self-test.
+        </UnlockCard>
+      )}
 
       <YearStories topics={edition.topics}>
         {edition.mixUps.length > 0 && (

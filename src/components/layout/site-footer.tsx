@@ -5,6 +5,7 @@ import { Logo } from "@/components/layout/logo";
 import { getLegalPages } from "@/lib/legal";
 import { Button } from "@/components/ui/button";
 import { getExamSyllabus } from "@/lib/content";
+import { getPaidItems } from "@/lib/paid";
 import { getPyqPapers } from "@/lib/pyq";
 import { examHref, features, siteConfig } from "@/lib/site";
 
@@ -41,10 +42,11 @@ function FooterColumn({
 
 /** Server component: the subject list comes from the same cached syllabus query as the pages. */
 export async function SiteFooter() {
-  const [exam, papers, policies] = await Promise.all([
+  const [exam, papers, policies, paidItems] = await Promise.all([
     getExamSyllabus(siteConfig.defaultExamSlug),
     getPyqPapers(),
     getLegalPages(),
+    getPaidItems(),
   ]);
   const syllabusHref = examHref(exam?.slug);
   const year = new Date().getFullYear();
@@ -56,8 +58,8 @@ export async function SiteFooter() {
     { href: "/pyq/analysis", label: "Topic-wise analysis" },
     { href: "/current-affairs", label: "Current affairs" },
     { href: "/constitution", label: "Constitution" },
-    // Nothing to sell while every paper is free: the bundles page would be empty.
-    ...(papers.some((p) => p.access === "bundle") ? [{ href: "/bundles", label: "Paper bundles" }] : []),
+    // Nothing to sell while everything is free: the bundles page would be empty.
+    ...(papers.some((p) => p.access === "bundle") || paidItems.length ? [{ href: "/bundles", label: "Bundles" }] : []),
   ];
   // Subject links lead into the syllabus pages, so they only show while study notes are on.
   const subjects: FooterLink[] = features.syllabus

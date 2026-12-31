@@ -11,6 +11,7 @@ import {
   Eye,
   FileQuestion,
   Lightbulb,
+  Newspaper,
   PenLine,
   Repeat,
   Timer,
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!bundle) return { title: "Bundle not found" };
   return {
     title: bundle.title,
-    description: bundle.description || `${bundle.papers.length} previous year papers for ${bundle.examTitle}.`,
+    description: bundle.description || `${contentsLine(bundle)}, for ${bundle.examTitle}. One-time price.`,
     alternates: { canonical: `/bundles/${bundle.id}` },
   };
 }
@@ -60,7 +61,7 @@ export default async function BundlePage({ params }: Props) {
     activeCheckout(),
     getBundleLook(bundle.id),
   ]);
-  const totalQuestions = bundle.papers.reduce((sum, p) => sum + p.questionCount, 0);
+  const empty = bundle.papers.length === 0 && bundle.extras.length === 0;
 
   return (
     <div className="container-page py-6 sm:py-10">
@@ -75,14 +76,29 @@ export default async function BundlePage({ params }: Props) {
           {bundle.description && <p className="reading mt-3 text-muted-foreground">{bundle.description}</p>}
 
           <h2 className="mt-8 text-lg font-medium">What&apos;s included</h2>
-          {bundle.papers.length === 0 ? (
+          {empty ? (
             <p className="mt-3 rounded-xl border border-dashed p-5 text-muted-foreground">
-              Papers for this bundle are being prepared. They&apos;ll appear here as soon as they&apos;re published.
+              This bundle is being prepared. What it holds will appear here soon.
             </p>
           ) : (
             <ul className="mt-3 space-y-3">
               {bundle.papers.map((p) => (
                 <IncludedPaper key={p.id} paper={p} owned={owned} />
+              ))}
+              {bundle.extras.map((x) => (
+                <li key={x.href} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border bg-card p-4 sm:p-5">
+                  <div className="min-w-0 flex-1 basis-60">
+                    <Link href={x.href} className="font-medium hover:text-primary hover:underline">
+                      {x.title}
+                    </Link>
+                    <p className="mt-1 text-sm text-muted-foreground">{x.text}</p>
+                  </div>
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={x.href}>
+                      <Eye /> {owned ? "Open" : "See the headlines"}
+                    </Link>
+                  </Button>
+                </li>
               ))}
             </ul>
           )}
@@ -96,9 +112,9 @@ export default async function BundlePage({ params }: Props) {
           <PurchaseCard
             priceInr={bundle.priceInr}
             compareAtInr={bundle.compareAtInr}
-            paperCount={bundle.papers.length}
-            questionCount={totalQuestions}
-            owned={owned}
+            contents={empty ? "" : `${contentsLine(bundle)}.`}
+            hasPapers={bundle.papers.length > 0}
+            hasNews={bundle.extras.length > 0}
             look={look}
             footnote={
               owned
@@ -116,7 +132,11 @@ export default async function BundlePage({ params }: Props) {
                     <CheckCircle2 /> You own this bundle
                   </Badge>
                   <Button asChild size="lg" className={CTA}>
-                    <Link href="/pyq">Go to the papers</Link>
+                    {bundle.papers.length === 0 && bundle.extras.length > 0 ? (
+                      <Link href={bundle.extras[0].href}>Start reading</Link>
+                    ) : (
+                      <Link href="/pyq">Go to the papers</Link>
+                    )}
                   </Button>
                 </div>
               ) : !user ? (
@@ -155,11 +175,11 @@ export default async function BundlePage({ params }: Props) {
 
         {/* After the purchase card on phones, so the price comes right after what's included. */}
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-          {bundle.papers.length > 0 && (
+          {!empty && (
             <>
               <h2 className="text-lg font-medium lg:mt-4">What you get</h2>
               <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
-                {features(bundle.papers).map((f) => (
+                {features(bundle).map((f) => (
                   <li key={f.title} className="flex gap-3 rounded-2xl border bg-card p-4">
                     <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
                       <f.icon className="size-[1.125rem]" aria-hidden="true" />
@@ -205,7 +225,7 @@ export default async function BundlePage({ params }: Props) {
             </>
           )}
 
-          {bundle.papers.length > 0 && (
+          {!empty && (
             <>
               <h2 className="mt-10 text-lg font-medium">Questions before you buy</h2>
               <div className="mt-3 space-y-3">
@@ -228,6 +248,16 @@ export default async function BundlePage({ params }: Props) {
       </div>
     </div>
   );
+}
+
+/** "2 previous year papers with 200 questions, daily and weekly current affairs" */
+function contentsLine({ papers, extras }: BundlePageData) {
+  const questions = papers.reduce((sum, p) => sum + p.questionCount, 0);
+  const news = extras.map((x) => (papers.length ? x.title.replace(/^[A-Z]/, (c) => c.toLowerCase()) : x.title));
+  return [
+    ...(papers.length ? [`${papers.length} previous year ${papers.length === 1 ? "paper" : "papers"} with ${questions} questions`] : []),
+    ...news,
+  ].join(", ");
 }
 
 const paperName = (p: BundlePaper) => `${p.year} ${p.type === "objective" ? "objective" : "descriptive"} paper`;
@@ -288,11 +318,13 @@ function IncludedPaper({ paper, owned }: { paper: BundlePaper; owned: boolean })
   );
 }
 
-/** What buying the pack gives, from the papers' own settings. */
-function features(papers: BundlePaper[]): { icon: LucideIcon; title: string; text: string }[] {
+/** What buying the pack gives, from what is in it. */
+function features({ papers, extras }: BundlePageData): { icon: LucideIcon; title: string; text: string }[] {
   const objective = papers.filter((p) => p.type === "objective");
   const one = objective.length === 1 ? objective[0] : null;
   const questions = objective.reduce((n, p) => n + p.questionCount, 0);
+  const news = extras.map((x) => ({ icon: Newspaper, title: x.title, text: x.text }));
+  if (!objective.length) return news;
   return [
     {
       icon: Timer,
@@ -316,26 +348,40 @@ function features(papers: BundlePaper[]): { icon: LucideIcon; title: string; tex
       title: "Unlimited attempts",
       text: "Retake it as often as you like and watch your score climb. Pay once; it never expires.",
     },
+    ...news,
   ];
 }
+
+const PAPER_FAQS = [
+  {
+    q: "Can I see the questions before I buy?",
+    a: `Yes. Every question is open to read, and the answers to the first ${FREE_ANSWER_PREVIEW} are free, so you can judge the paper and the explanations first.`,
+  },
+  {
+    q: "Is this the official answer key?",
+    a: "Not unless the paper's page says its answers follow one. StudyPods prepares the answers and explanations with the help of AI, so mistakes are possible. If you think one is wrong, report it from the question and it will be checked and corrected.",
+  },
+];
 
 /** Honest answers to what people ask before paying, from the bundle's own data. */
 function faqs(
   bundle: BundlePageData,
   checkout: Awaited<ReturnType<typeof activeCheckout>>,
 ): { q: string; a: string }[] {
+  const hasObjective = bundle.papers.some((p) => p.type === "objective");
   const list = [
-    {
-      q: "Can I see the questions before I buy?",
-      a: `Yes. Every question is open to read, and the answers to the first ${FREE_ANSWER_PREVIEW} are free, so you can judge the paper and the explanations first.`,
-    },
-    {
-      q: "Is this the official answer key?",
-      a: "Not unless the paper's page says its answers follow one. StudyPods prepares the answers and explanations with the help of AI, so mistakes are possible. If you think one is wrong, report it from the question and it will be checked and corrected.",
-    },
+    ...(hasObjective ? PAPER_FAQS : []),
+    ...(bundle.extras.length
+      ? [
+          {
+            q: "Can I see the current affairs before I buy?",
+            a: "Yes. Every headline is free to read, with some full stories, so you can judge how they are written first.",
+          },
+        ]
+      : []),
     {
       q: "How long do I keep access?",
-      a: "For good. It's a one-time payment with no subscription, and you can attempt the paper as many times as you like.",
+      a: `For good. It's a one-time payment with no subscription${hasObjective ? ", and you can attempt the papers as many times as you like" : ""}.`,
     },
   ];
   const freeDescriptive = bundle.freePapers.find((p) => p.type === "descriptive");
@@ -348,7 +394,7 @@ function faqs(
   if (checkout === "razorpay") {
     list.push({
       q: "How do I pay?",
-      a: "Through Razorpay, by UPI, card or net banking. The paper unlocks as soon as the payment goes through.",
+      a: "Through Razorpay, by UPI, card or net banking. The bundle unlocks as soon as the payment goes through.",
     });
   }
   return list;

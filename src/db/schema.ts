@@ -18,6 +18,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { authUsers } from "drizzle-orm/supabase";
+import { ITEM_KINDS } from "@/lib/bundle-items";
 import type { YearContent } from "@/lib/ca/years/types";
 
 /*
@@ -186,6 +187,7 @@ export const pyqPapers = pgTable(
     /** Path of the scanned paper in the private "topic-files" bucket (pyq/…). */
     sourcePdfPath: text("source_pdf_path"),
     sourceNote: text("source_note").notNull().default(""),
+    /** Follows the bundle: "bundle" while the paper's bundle is on sale, else "free". Set wherever either changes. */
     access: accessEnum("access").notNull().default("free"),
     bundleId: uuid("bundle_id").references(() => bundles.id, { onDelete: "set null" }),
     isPublished: boolean("is_published").notNull().default(false),
@@ -270,6 +272,23 @@ export const bundles = pgTable("bundles", {
   createdAt,
   updatedAt,
 }, (t) => [check("bundles_price_check", sql`${t.priceInr} >= 1`)]);
+
+/**
+ * What a bundle holds besides previous papers, which have their own bundle_id: see src/lib/bundle-items.ts.
+ * The key allows an item in one bundle only, as with papers. It is paid while its bundle is on sale.
+ */
+export const bundleItems = pgTable(
+  "bundle_items",
+  {
+    kind: text("kind", { enum: ITEM_KINDS }).notNull(),
+    ref: text("ref").notNull().default(""),
+    bundleId: uuid("bundle_id")
+      .notNull()
+      .references(() => bundles.id, { onDelete: "cascade" }),
+    createdAt,
+  },
+  (t) => [primaryKey({ columns: [t.kind, t.ref] }), index("bundle_items_bundle_idx").on(t.bundleId)],
+);
 
 export const purchases = pgTable(
   "purchases",
