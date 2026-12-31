@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { CaItemBody } from "@/components/ca/ca-item";
-import { PrintButton } from "@/components/ca/print-button";
 import { AiNote } from "@/components/legal/ai-note";
 import { WeekDigest } from "@/components/ca/week/week-digest";
 import { addDays, CA_CATEGORIES, formatWeekRange, isIsoDate } from "@/lib/ca/constants";
@@ -65,19 +64,16 @@ export default async function WeeklyDigestPage({ params }: Props) {
           <ChevronLeft className="size-4" aria-hidden="true" /> Current affairs
         </Link>
 
-        <header className="mt-4 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-          <div className="max-w-3xl">
-            <h1 className="text-4xl leading-[1.05] font-medium sm:text-5xl">
-              <span className="block text-lg leading-normal font-normal tracking-normal text-muted-foreground">The week in one page</span>{" "}
-              {range}
-            </h1>
-            <p className="mt-3 text-lg text-pretty text-muted-foreground">
-              {digest.items.length} {digest.items.length === 1 ? "story" : "stories"} across {topics.length}{" "}
-              {topics.length === 1 ? "topic" : "topics"}, Kerala first. Skim the headlines, open what you missed, then test
-              yourself on the Static GK.
-            </p>
-          </div>
-          <PrintButton />
+        <header className="mt-4 max-w-3xl">
+          <h1 className="text-4xl leading-[1.05] font-medium sm:text-5xl">
+            <span className="block text-lg leading-normal font-normal tracking-normal text-muted-foreground">The week in one page</span>{" "}
+            {range}
+          </h1>
+          <p className="mt-3 text-lg text-pretty text-muted-foreground">
+            {digest.items.length} {digest.items.length === 1 ? "story" : "stories"} across {topics.length}{" "}
+            {topics.length === 1 ? "topic" : "topics"}, Kerala first. Skim the headlines, open what you missed, then test
+            yourself on the Static GK.
+          </p>
         </header>
 
         <WeekDigest

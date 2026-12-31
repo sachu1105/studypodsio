@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight, Layers } from "lucide-react";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { EditionSection, editionHref } from "@/components/ca/edition";
-import { PrintButton } from "@/components/ca/print-button";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
 import { AiNote } from "@/components/legal/ai-note";
@@ -83,8 +82,7 @@ export default async function EditionPage({ params }: Props) {
         </header>
 
         <div className="mt-4 flex flex-wrap gap-2 print:hidden">
-          <PrintButton />
-          <Button asChild variant="ghost">
+          <Button asChild variant="outline">
             <Link href="/current-affairs/revise">
               <Layers /> Quick revise
             </Link>

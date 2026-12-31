@@ -46,10 +46,7 @@ test("weekly digest: skim, filter by day, and test yourself on the Static GK", a
   expect(await axe()).toEqual([]);
   await expectNoHorizontalScroll(page);
 
-  // Paper gets every story in full.
-  await page.emulateMedia({ media: "print" });
-  await expect(page.getByText("National text.")).toBeVisible();
-  await page.emulateMedia({ media: "screen" });
+  await expect(page.getByRole("button", { name: /print|pdf/i })).toHaveCount(0);
 
   // One day only.
   await expect(page.getByRole("button", { name: "2 Tue, 0 stories" })).toBeDisabled();

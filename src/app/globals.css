@@ -365,10 +365,3 @@
 body:has(.year-stage) header.sticky {
   background-color: var(--background);
 }
-
-/* On paper, only the page itself: no announcement, header, tab bar or footer. */
-@media print {
-  div:has(> #main) > :not(#main) {
-    display: none;
-  }
-}

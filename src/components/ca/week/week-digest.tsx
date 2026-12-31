@@ -224,8 +224,8 @@ function Story({ story: s, open, onToggle }: { story: WeekStory; open: boolean; 
           <ChevronDown className={cn("mt-1 size-5 shrink-0 text-muted-foreground transition-transform print:hidden", open && "rotate-180")} aria-hidden="true" />
         </button>
       </h3>
-      {/* Always in the page, so search engines read it and paper prints it. */}
-      <div id={`ca-${s.id}-b`} className={cn("pb-5", !open && "hidden print:block")}>
+      {/* Always in the page, so search engines read it. */}
+      <div id={`ca-${s.id}-b`} className={cn("pb-5", !open && "hidden")}>
         {s.body}
       </div>
     </article>

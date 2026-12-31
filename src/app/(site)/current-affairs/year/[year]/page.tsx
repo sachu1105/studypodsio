@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import { PrintButton } from "@/components/ca/print-button";
 import { YearDial } from "@/components/ca/year/year-dial";
 import { YearStories } from "@/components/ca/year/year-stories";
 import { AiNote } from "@/components/legal/ai-note";
@@ -118,9 +117,6 @@ export default async function YearPage({ params }: Props) {
         )}
         <div className="border-t pt-6">
           <AiNote about="news" />
-          <div className="mt-4">
-            <PrintButton />
-          </div>
           {others.length > 0 && (
             <nav
               aria-label="Other years"

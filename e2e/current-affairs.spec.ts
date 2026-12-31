@@ -243,7 +243,7 @@ test("current affairs: ingest, review, publish, read, bookmark, weekly digest, r
     await expect(student.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(student.getByRole("heading", { name: "Kerala", exact: true })).toBeVisible();
     await expect(student.getByRole("heading", { name: "Science & tech", exact: true })).toBeVisible();
-    await expect(student.getByRole("button", { name: "Print or save as PDF" })).toBeVisible();
+    await expect(student.getByRole("button", { name: /print|pdf/i })).toHaveCount(0);
     await expectNoHorizontalScroll(student);
     expect(await axe(student), "axe on the weekly digest").toEqual([]);
     await expect(student.getByRole("link", { name: /quiz/i })).toHaveCount(0);
