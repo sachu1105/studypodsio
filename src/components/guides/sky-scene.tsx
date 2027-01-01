@@ -39,8 +39,8 @@ function Space() {
       <circle cx={352} cy={47} r={4.4} className="fill-primary/20" />
       <circle cx={351} cy={33} r={2} className="fill-primary/20" />
 
-      {/* Satellite, crossing the sky */}
-      <g className="[--swing:14deg] [transform-origin:200px_630px] [transform:rotate(2deg)] motion-safe:animate-cross-sky motion-safe:[animation-duration:26s]">
+      {/* Satellite, crossing the sky between the rocket and the Moon. It is already on its way when the page opens. */}
+      <g className="[--swing:10deg] [transform-origin:200px_630px] [transform:rotate(2deg)] motion-safe:animate-cross-sky motion-safe:[animation-delay:-8s] motion-safe:[animation-duration:22s]">
         <g transform="translate(200 30)">
           <path d="M-7 0h-3M7 0h3M0 6v4" className="stroke-primary" strokeWidth={1.6} />
           <path d="M-25-4.5h15v9h-15ZM10-4.5h15v9H10Z" className="fill-primary-soft stroke-primary" strokeWidth={1.4} />
