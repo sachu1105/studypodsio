@@ -164,6 +164,8 @@ export async function sitePageOptions() {
   ]);
   return [
     { value: "/constitution", label: "Constitution of India" },
+    { value: "/guides/space", label: "India's space missions" },
+    { value: "/guides/missiles", label: "Missiles of India" },
     { value: "/constitution/preamble", label: "Preamble" },
     { value: "/constitution/schedules", label: "Schedules" },
     { value: "/constitution/amendments", label: "Constitutional amendments" },

@@ -11,13 +11,13 @@ export function YearBanner({ edition, lock }: { edition: YearEdition; lock: Lock
   return (
     <section
       aria-label={`${edition.year} in current affairs`}
-      className="year-stage group relative mt-8 flex min-h-36 items-center overflow-clip rounded-3xl py-6 pr-32 pl-5 sm:min-h-44 sm:pr-72 sm:pl-9"
+      className="year-stage group relative mt-8 flex min-h-36 items-center overflow-clip rounded-3xl py-6 pr-32 pl-5 sm:min-h-34 sm:py-5 sm:pr-60 sm:pl-8"
     >
       <div>
-        <span className="block font-display text-2xl leading-tight font-medium tracking-[-0.03em] sm:text-4xl">
+        <span className="block font-display text-2xl leading-tight font-medium tracking-[-0.03em] sm:text-3xl">
           {edition.year} in current affairs
         </span>
-        <span className="mt-2 block text-sm text-(--year-dim) sm:text-base">
+        <span className="mt-1.5 block text-sm text-(--year-dim) sm:text-base">
           The year-end edition: {storyCount(edition)} stories by month and topic, with a self-test.
         </span>
         {/* The first link covers the whole banner; the second sits above it. */}
@@ -38,7 +38,7 @@ export function YearBanner({ edition, lock }: { edition: YearEdition; lock: Lock
         ) : (
           <Link
             href={href}
-            className="mt-3 inline-block font-medium underline decoration-(--year-line) underline-offset-4 group-hover:decoration-current after:absolute after:inset-0"
+            className="mt-2 inline-block font-medium underline decoration-(--year-line) underline-offset-4 group-hover:decoration-current after:absolute after:inset-0"
           >
             Open the year<span className="sr-only">: {edition.year} in current affairs</span>
           </Link>
@@ -46,7 +46,7 @@ export function YearBanner({ edition, lock }: { edition: YearEdition; lock: Lock
       </div>
       <DialArt
         edition={edition}
-        className="pointer-events-none absolute top-1/2 -right-28 size-64 -translate-y-1/2 transition-transform duration-700 ease-out group-hover:rotate-[30deg] motion-reduce:transition-none sm:-right-16 sm:size-96"
+        className="pointer-events-none absolute top-1/2 -right-28 size-64 -translate-y-1/2 transition-transform duration-700 ease-out group-hover:rotate-[30deg] motion-reduce:transition-none sm:-right-12 sm:size-72"
       />
     </section>
   );

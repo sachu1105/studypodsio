@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Bookmark, CalendarClock, CalendarDays, Clock, Layers, LockKeyhole, Newspaper, Search } from "lucide-react";
+import { ArrowLeft, Bookmark, CalendarDays, Layers, LockKeyhole, Newspaper, Search } from "lucide-react";
 import { z } from "zod";
 import { BookmarksProvider } from "@/components/ca/bookmarks";
 import { UnlockProvider, UnlockTrigger } from "@/components/bundles/unlock-dialog";
@@ -90,31 +90,29 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
       <BookmarksProvider>
         {!filtered && !p.before && <CurrentAffairsJsonLd updated={latest?.publishedAt ?? null} free={!lock} />}
         <div className="container-page py-8 sm:py-12">
-          <header className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm text-muted-foreground">
-              <CalendarClock className="size-4 text-primary" aria-hidden="true" />
-              New edition every weekday at {CA_EDITION_TIME_LABEL}
-            </p>
-            <h1 className="mt-4 text-3xl font-medium sm:text-4xl">Current affairs</h1>
-            <p className="mt-2 text-lg leading-relaxed text-pretty text-muted-foreground">
-              Exam-relevant news for the Kerala High Court Assistant exam, each story in a few lines with its source.
-              Revise the week on Sunday.
-            </p>
-            <AiNote about="news" className="mt-3" />
-            <div className="mt-5 flex flex-wrap gap-2">
+          <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between xl:gap-10">
+            <div>
+              <h1 className="text-3xl font-medium sm:text-4xl">Current affairs</h1>
+              <p className="mt-2 text-lg leading-relaxed text-pretty text-muted-foreground">
+                News for the Kerala High Court Assistant exam, every weekday at {CA_EDITION_TIME_LABEL}. Each story in a few lines.
+              </p>
+              <AiNote about="news" className="mt-2" />
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
               <Button asChild variant="soft" size="sm">
                 <UnlockTrigger bundleId={lock?.id} href={reviseHref} after={reviseHref}>
                   {lock ? <LockKeyhole /> : <Layers />} Quick revise
                 </UnlockTrigger>
               </Button>
+              {/* On a wide screen the digest has its own card beside the stories. */}
               {digests[0] && (
-                <Button asChild variant="soft" size="sm">
+                <Button asChild variant="soft" size="sm" className="xl:hidden">
                   <Link href={`/current-affairs/week/${digests[0].slug}`}>
                     <CalendarDays /> Weekly digest
                   </Link>
                 </Button>
               )}
-              <Button asChild variant="ghost" size="sm">
+              <Button asChild variant="ghost" size="sm" className="xl:order-first">
                 <Link href="/current-affairs/bookmarks">
                   <Bookmark /> My bookmarks
                 </Link>
@@ -124,52 +122,52 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
 
           {showYear && <YearBanner edition={years[0]} lock={yearLock} />}
 
-          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
-            <div className="max-w-3xl min-w-0">
-              {!p.before && !p.q && (
-                <div className="mb-6">
-                  <EditionStatusCard status={status} latest={latest} today={today} reviseHref={reviseHref} lockedBy={lock?.id} />
-                </div>
+          {/* One column on a phone; topics beside the stories from lg; digest and past editions on the right from xl. */}
+          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-y-3 lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-8 xl:grid-cols-[10.5rem_minmax(0,1fr)_18rem] xl:gap-x-12">
+            <form method="get" action="/current-affairs" role="search" className="flex gap-2 lg:col-start-2">
+              {p.category && <input type="hidden" name="category" value={p.category} />}
+              <label htmlFor="ca-search" className="sr-only">
+                Search current affairs
+              </label>
+              <div className="relative min-w-0 flex-1">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  id="ca-search"
+                  name="q"
+                  type="search"
+                  defaultValue={p.q}
+                  placeholder="Search, e.g. ISRO or Kerala budget"
+                  className="pl-9"
+                />
+              </div>
+              <Button type="submit" variant="outline">
+                Search
+              </Button>
+            </form>
+            <CategoryChips
+              rail
+              active={p.category}
+              available={categories}
+              href={(c) => href({ category: c, before: undefined })}
+              className="lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start"
+            />
+
+            <div className="mt-5 min-w-0 lg:col-start-2 lg:mt-0">
+              {/* Once today's edition is out, its own heading says so. */}
+              {status.kind !== "out" && !filtered && !p.before && (
+                <EditionStatusCard status={status} latest={latest} today={today} reviseHref={reviseHref} lockedBy={lock?.id} className="mb-8" />
               )}
               {lock && (
-                <UnlockCard lock={lock} className="mb-6">
+                <UnlockCard lock={lock} className="mb-8">
                   Every headline is free, and so are the first {FREE_STORIES} stories of each day. Unlock the rest, the weekly
                   digests and Quick revise.
                 </UnlockCard>
               )}
-              <div className="space-y-3">
-                <form method="get" action="/current-affairs" role="search" className="flex gap-2">
-                  {p.category && <input type="hidden" name="category" value={p.category} />}
-                  <label htmlFor="ca-search" className="sr-only">
-                    Search current affairs
-                  </label>
-                  <div className="relative min-w-0 flex-1">
-                    <Search
-                      className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                      aria-hidden="true"
-                    />
-                    <Input
-                      id="ca-search"
-                      name="q"
-                      type="search"
-                      defaultValue={p.q}
-                      placeholder="Search, e.g. ISRO or Kerala budget"
-                      className="pl-9"
-                    />
-                  </div>
-                  <Button type="submit" variant="outline">
-                    Search
-                  </Button>
-                </form>
-                <CategoryChips
-                  active={p.category}
-                  available={categories}
-                  href={(c) => href({ category: c, before: undefined })}
-                />
-              </div>
-
               {(p.q || p.before) && (
-                <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground" role="status">
+                <p className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground" role="status">
                   {p.q && (
                     <span>
                       Results for &ldquo;{p.q}&rdquo;{p.category ? ` in ${CA_CATEGORY_LABELS[p.category]}` : ""}.
@@ -182,40 +180,38 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
                 </p>
               )}
 
-              <div className="mt-8">
-                {days.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed p-10 text-center">
-                    <Newspaper className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
-                    <p className="mt-3 font-medium">{filtered ? "Nothing matches yet" : "No current affairs yet"}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {filtered ? (
-                        <Link href="/current-affairs" className="font-medium text-primary hover:underline">
-                          See all current affairs
-                        </Link>
-                      ) : (
-                        `A new edition goes up every weekday at ${CA_EDITION_TIME_LABEL}.`
-                      )}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-14">
-                    {days.map((day) => (
-                      <EditionSection key={day.date} edition={day} today={today} mode={mode} />
-                    ))}
-                  </div>
-                )}
+              {days.length === 0 ? (
+                <div className="rounded-2xl border border-dashed p-10 text-center">
+                  <Newspaper className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
+                  <p className="mt-3 font-medium">{filtered ? "Nothing matches yet" : "No current affairs yet"}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {filtered ? (
+                      <Link href="/current-affairs" className="font-medium text-primary hover:underline">
+                        See all current affairs
+                      </Link>
+                    ) : (
+                      `A new edition goes up every weekday at ${CA_EDITION_TIME_LABEL}.`
+                    )}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-14">
+                  {days.map((day) => (
+                    <EditionSection key={day.date} edition={day} today={today} mode={mode} />
+                  ))}
+                </div>
+              )}
 
-                {feed.nextBefore && (
-                  <div className="mt-12 border-t pt-6">
-                    <Button asChild variant="outline">
-                      <Link href={href({ before: feed.nextBefore })}>Older editions</Link>
-                    </Button>
-                  </div>
-                )}
-              </div>
+              {feed.nextBefore && (
+                <div className="mt-12 border-t pt-6">
+                  <Button asChild variant="outline">
+                    <Link href={href({ before: feed.nextBefore })}>Older editions</Link>
+                  </Button>
+                </div>
+              )}
             </div>
 
-            <aside className="space-y-8 lg:sticky lg:top-24 lg:self-start" aria-label="About current affairs">
+            <aside className="mt-14 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:block xl:space-y-8" aria-label="About current affairs">
               <section aria-labelledby="digests-heading">
                 <h2 id="digests-heading" className="font-medium">
                   Weekly digests
@@ -241,40 +237,6 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
                 )}
               </section>
 
-              <section aria-labelledby="schedule-heading" className="rounded-2xl border bg-card p-5">
-                <h2 id="schedule-heading" className="font-medium">
-                  How it works
-                </h2>
-                <ul className="mt-4 space-y-4 text-sm">
-                  <li className="flex gap-3">
-                    <Clock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span>
-                      <span className="block font-medium">Monday to Friday, {CA_EDITION_TIME_LABEL}</span>
-                      <span className="text-muted-foreground">A new edition, sorted by topic.</span>
-                    </span>
-                  </li>
-                  <li className="flex gap-3">
-                    <Layers className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span>
-                      <span className="block font-medium">Sunday</span>
-                      <span className="text-muted-foreground">
-                        <Link href={reviseHref} className="text-primary hover:underline">
-                          Quick revise
-                        </Link>{" "}
-                        the last 7 days, one story at a time.
-                      </span>
-                    </span>
-                  </li>
-                  <li className="flex gap-3">
-                    <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span>
-                      <span className="block font-medium">Monday</span>
-                      <span className="text-muted-foreground">Last week&apos;s digest, on one page.</span>
-                    </span>
-                  </li>
-                </ul>
-              </section>
-
               {editions.length > 0 && (
                 <section aria-labelledby="editions-heading">
                   <h2 id="editions-heading" className="font-medium">
@@ -297,6 +259,27 @@ export default async function CurrentAffairsPage({ searchParams }: Props) {
                   </ul>
                 </section>
               )}
+              <section aria-labelledby="schedule-heading">
+                <h2 id="schedule-heading" className="font-medium">
+                  The week
+                </h2>
+                <dl className="mt-3 space-y-3 text-sm">
+                  <div>
+                    <dt className="font-medium">Monday to Friday, {CA_EDITION_TIME_LABEL}</dt>
+                    <dd className="text-muted-foreground">
+                      A new edition. Next: {status.next === today ? "today" : formatCaWeekday(status.next)}.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium">Sunday</dt>
+                    <dd className="text-muted-foreground">Quick revise the last 7 days.</dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium">Monday</dt>
+                    <dd className="text-muted-foreground">Last week&apos;s digest, on one page.</dd>
+                  </div>
+                </dl>
+              </section>
             </aside>
           </div>
         </div>

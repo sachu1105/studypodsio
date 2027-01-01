@@ -637,6 +637,23 @@ export const constitutionEdits = pgTable("constitution_edits", {
   updatedAt,
 });
 
+/**
+ * Changes made in Admin → Space & Missiles: one row per entry an admin edited, hid or added. Entries without a row show
+ * the built-in version (src/lib/guides/space/content.ts). `guide` leaves room for the next special topic.
+ */
+export const guideEntries = pgTable(
+  "guide_entries",
+  {
+    guide: text("guide").notNull(),
+    id: text("id").notNull(),
+    content: jsonb("content").notNull(),
+    isHidden: boolean("is_hidden").notNull().default(false),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [primaryKey({ columns: [t.guide, t.id] })],
+);
+
 // ── Current affairs ──────────────────────────────────────────────
 /*
  * Pipeline: ca_sources (RSS feeds) → ca_raw_items (one row per feed entry, de-duplicated by guid)

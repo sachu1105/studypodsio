@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isActivePath } from "@/components/layout/nav-link";
 import { TabIcon, type TabIconName } from "@/components/layout/tab-icons";
+import { GUIDE_PATHS, GUIDES_HREF } from "@/lib/guides";
 import { examHref, features } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +14,7 @@ type NavItem = { href: string; label: string; icon: TabIconName; /** Other addre
 const items: NavItem[] = [
   { href: "/", label: "Home", icon: "home" },
   ...(features.syllabus ? [{ href: examHref(), label: "Syllabus", icon: "syllabus" as const, also: ["/exams", "/descriptive/answers"] }] : []),
-  { href: "/constitution", label: "Constitution", icon: "constitution" },
+  { href: GUIDES_HREF, label: "Guides", icon: "guides", also: GUIDE_PATHS },
   {
     href: "/pyq",
     label: "Papers",
@@ -59,7 +60,7 @@ function useHiddenOnScroll() {
 /**
  * Floating frosted-glass tab bar on phones: every section is one tap away. A soft highlight glides to the current tab.
  * Its height and gap are --mobile-nav-space (globals.css), which everything that sits above it uses.
- * Below 360px it is docked to the edges instead of floating: "Constitution" needs the full fifth of a 320px screen.
+ * Below 360px it is docked to the edges instead of floating, so each tab keeps a full fifth of a 320px screen.
  * Test screens don't have it (src/app/(focus)); they have their own Exit and Submit.
  */
 export function MobileNav() {

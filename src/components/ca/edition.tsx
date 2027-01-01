@@ -27,13 +27,14 @@ export function editionLabel(date: string, today: string) {
   return `${new Intl.DateTimeFormat("en-IN", { weekday: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`))}'s edition`;
 }
 
-/** The line under the page title: is today's news out, coming, or is it the weekend? */
+/** Above the stories while today's edition is not out: is it coming, late, or is it the weekend? */
 export function EditionStatusCard({
   status,
   latest,
   today,
   reviseHref,
   lockedBy,
+  className,
 }: {
   status: EditionStatus;
   latest: CaEditionSummary | null;
@@ -41,6 +42,7 @@ export function EditionStatusCard({
   reviseHref: string;
   /** The bundle that sells Quick revise, for a reader without it. */
   lockedBy?: string;
+  className?: string;
 }) {
   const nextLabel = `${status.next === addDays(today, 1) ? "Tomorrow" : formatCaWeekday(status.next)}, ${CA_EDITION_TIME_LABEL}`;
   const view = {
@@ -74,7 +76,7 @@ export function EditionStatusCard({
   const Icon = view.icon;
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5" role="status">
+    <div className={cn("flex flex-col gap-4 rounded-2xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5", className)} role="status">
       <div className="flex items-start gap-3">
         <span className={cn("inline-flex size-10 shrink-0 items-center justify-center rounded-xl", view.tone)}>
           <Icon className="size-5" aria-hidden="true" />
@@ -95,7 +97,7 @@ export function EditionStatusCard({
             {lockedBy ? <LockKeyhole className="size-4" aria-hidden="true" /> : <Layers className="size-4" aria-hidden="true" />} Quick revise
           </UnlockTrigger>
         ) : null}
-        {status.kind !== "late" && (
+        {status.kind === "off" && (
           <p className="text-muted-foreground">
             Next edition: <span className="font-medium text-foreground">{nextLabel}</span>
           </p>

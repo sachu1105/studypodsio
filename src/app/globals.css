@@ -278,25 +278,49 @@
   }
 }
 
-/* Announcement marquee: the track holds two identical halves and slides left by one half per loop. */
+/* The small drawings above the Space & Missiles titles (components/guides/sky-scene.tsx). */
 @theme {
-  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-cross-sky: cross-sky 26s linear infinite;
+  --animate-hover-drift: hover-drift 5s ease-in-out infinite;
+  --animate-twinkle: twinkle 6s ease-in-out infinite;
 
+  /* From one side to the other, fading in and out at the ends. --swing: how far to each side. */
+  @keyframes cross-sky {
+    from {
+      transform: rotate(calc(var(--swing) * -1));
+      opacity: 0;
+    }
+    10%,
+    90% {
+      opacity: 1;
+    }
+    to {
+      transform: rotate(var(--swing));
+      opacity: 0;
+    }
+  }
+
+  @keyframes hover-drift {
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes twinkle {
+    50% {
+      opacity: 0.15;
+    }
+  }
+}
+
+/* The ring around the timer on the home page's paper card. */
+@theme {
   @keyframes countdown {
     from {
       stroke-dashoffset: 0;
     }
     to {
       stroke-dashoffset: 100;
-    }
-  }
-
-  @keyframes marquee {
-    from {
-      transform: translate3d(0, 0, 0);
-    }
-    to {
-      transform: translate3d(-50%, 0, 0);
     }
   }
 }

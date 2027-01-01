@@ -85,8 +85,7 @@ test("admin panel: access control, settings, import, PDFs, grants", async ({ pag
   await page.getByRole("button", { name: "Save settings" }).click();
   await toastText(page, "Settings saved");
   await student.goto("/");
-  // The ticker repeats the message to scroll seamlessly.
-  await expect(student.getByText(announcement).first()).toBeVisible();
+  await expect(student.getByText(announcement)).toBeVisible();
 
   // Bulk import: 1 manual ok, 1 AI ok (stays unverified), 1 invalid.
   await page.goto("/admin/questions/import");

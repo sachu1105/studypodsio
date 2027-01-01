@@ -27,9 +27,10 @@ export const siteConfig = {
 
 export const examHref = (slug: string = siteConfig.defaultExamSlug) => `/exams/${slug}`;
 
-export const mainNav: readonly { href: string; label: string }[] = [
+/** "guides" opens the dropdown of special topics (src/lib/guides), so new ones never lengthen the menu. */
+export const mainNav: readonly { href: string; label: string; menu?: "guides" }[] = [
   ...(features.syllabus ? [{ href: examHref(), label: "Syllabus" }] : []),
-  { href: "/constitution", label: "Constitution" },
+  { href: "/guides", label: "Guides", menu: "guides" },
   { href: "/pyq", label: "Previous papers" },
   { href: "/current-affairs", label: "Current affairs" },
 ];

@@ -154,12 +154,20 @@ export default async function HomePage() {
             <div className="mt-6">
               <ConstitutionFinder compact placeholder="Type 21A, or “pardon”" />
             </div>
-            <Link
-              href="/constitution"
-              className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"
-            >
-              See all Articles and test yourself <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-            </Link>
+            <div className="mt-4 flex flex-wrap justify-center gap-x-8">
+              {[
+                { href: "/constitution", label: "See all Articles and test yourself" },
+                { href: "/guides/space", label: "Space and missiles guide" },
+              ].map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="inline-flex min-h-11 items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {l.label} <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>

@@ -6,6 +6,8 @@ import { yearHref } from "@/lib/ca/years";
 import { getYearEditions } from "@/lib/ca/years/queries";
 import { getArticles } from "@/lib/constitution";
 import { articleHref } from "@/lib/constitution/href";
+import { getSpaceGuide } from "@/lib/guides/space";
+import { areaHref } from "@/lib/guides/space/types";
 import { getActiveExams, getAllTopicPaths } from "@/lib/content";
 import { getPyqPapers } from "@/lib/pyq";
 import { paperHref } from "@/lib/pyq-href";
@@ -22,6 +24,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   entries.push({ url: `${site}/kerala-high-court-assistant`, changeFrequency: "weekly", priority: 0.9 });
   entries.push({ url: `${site}/feedback`, changeFrequency: "yearly", priority: 0.3 });
   for (const p of await getLegalPages()) entries.push({ url: `${site}${p.href}`, changeFrequency: "yearly", priority: 0.2 });
+  entries.push({ url: `${site}/guides`, changeFrequency: "monthly", priority: 0.6 });
+  const { updated } = await getSpaceGuide();
+  for (const area of ["space", "missiles"] as const) {
+    entries.push({ url: `${site}${areaHref(area)}`, lastModified: updated, changeFrequency: "monthly", priority: 0.9 });
+  }
   entries.push({ url: `${site}/constitution`, changeFrequency: "monthly", priority: 0.9 });
   for (const page of ["preamble", "schedules", "amendments"]) {
     entries.push({ url: `${site}/constitution/${page}`, changeFrequency: "yearly", priority: 0.6 });

@@ -352,3 +352,24 @@ test("current affairs: import a day of news from a JSON file", async ({ page }) 
     await sql`delete from ca_items where title like ${stamp + "%"}`;
   }
 });
+
+test("on a desktop the topics stay beside the stories, and choosing one starts at the top", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  const page = await context.newPage();
+  await page.goto("/current-affairs");
+  const topics = page.getByRole("navigation", { name: "Filter by category" });
+  const search = page.getByRole("searchbox", { name: "Search current affairs" });
+  const [list, box, digests] = await Promise.all([topics.boundingBox(), search.boundingBox(), page.getByRole("complementary", { name: "About current affairs" }).boundingBox()]);
+  expect(list!.x + list!.width).toBeLessThan(box!.x);
+  expect(box!.x + box!.width).toBeLessThan(digests!.x);
+  await expectNoHorizontalScroll(page);
+
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  const scrolled = await page.evaluate(() => window.scrollY);
+  expect(scrolled).toBeGreaterThan(300);
+  await expect(topics).toBeInViewport();
+  await topics.getByRole("link").nth(1).click();
+  await expect(page).toHaveURL(/category=/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await context.close();
+});

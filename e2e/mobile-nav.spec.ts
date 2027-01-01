@@ -30,14 +30,16 @@ test("tab bar marks the current page and follows taps and the back button", asyn
   await expectNoHorizontalScroll(page);
 });
 
-const TABS = ["Home", ...(features.syllabus ? ["Syllabus"] : []), "Constitution", "Papers", "News"];
+const TABS = ["Home", ...(features.syllabus ? ["Syllabus"] : []), "Guides", "Papers", "News"];
 
 test("the right tab is selected on inner pages, and none on account pages", async ({ page }) => {
   const nav = page.getByRole("navigation", { name: "Primary" });
   const current = nav.locator('[aria-current="page"]');
   for (const [path, tab] of [
-    ["/constitution/article-21a", "Constitution"],
-    ["/constitution/schedules", "Constitution"],
+    ["/constitution/article-21a", "Guides"],
+    ["/constitution/schedules", "Guides"],
+    ["/guides", "Guides"],
+    ["/guides/missiles", "Guides"],
     ["/pyq/analysis", "Papers"],
     ["/bundles", "Papers"],
     ["/current-affairs/revise", "News"],

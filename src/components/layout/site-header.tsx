@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuidesMenu } from "@/components/layout/guides-menu";
 import { HeaderAuth } from "@/components/layout/header-auth";
 import { Logo } from "@/components/layout/logo";
 import { NavLink } from "@/components/layout/nav-link";
@@ -21,7 +22,7 @@ export function SiteHeader() {
           <ul className="flex items-center gap-1 rounded-full border bg-subtle/80 p-1">
             {mainNav.map((item) => (
               <li key={item.href}>
-                <NavLink href={item.href}>{item.label}</NavLink>
+                {item.menu === "guides" ? <GuidesMenu label={item.label} /> : <NavLink href={item.href}>{item.label}</NavLink>}
               </li>
             ))}
           </ul>

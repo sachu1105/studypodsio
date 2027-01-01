@@ -1,6 +1,6 @@
 import type { IndexEntry } from "./types";
 
-const clean = (s: string) =>
+export const clean = (s: string) =>
   s
     .toLowerCase()
     .replace(/[’']/g, "")
@@ -32,7 +32,7 @@ function prepare(index: IndexEntry[]) {
 }
 
 /** Whether two words are at most `max` typing slips apart (a letter added, missing, wrong, or two swapped). */
-function near(a: string, b: string, max: number) {
+export function near(a: string, b: string, max: number) {
   if (Math.abs(a.length - b.length) > max) return false;
   let before: number[] = [];
   let row = Array.from({ length: b.length + 1 }, (_, j) => j);

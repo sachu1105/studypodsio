@@ -80,7 +80,7 @@ export default async function ConstitutionPage() {
       <section aria-labelledby="twins" className="mx-auto mt-14 max-w-5xl sm:mt-20">
         <h2 id="twins" className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Learn one number, get two</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Many rules appear twice: once for the Union, once for the States. Add 89 to the Union Article, or 90 for money matters and Ordinances.
+          Many rules appear twice: once for the Union, once for the States. Add 89 to the Union Article, or 90 for the Budget and Ordinances.
         </p>
         <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {PAIRS.map(([u, s, label, add]) => (

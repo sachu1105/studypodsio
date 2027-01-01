@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HideOnPaths } from "@/components/layout/hide-on-paths";
 import { Logo } from "@/components/layout/logo";
+import { GUIDES } from "@/lib/guides";
 import { getLegalPages } from "@/lib/legal";
 import { Button } from "@/components/ui/button";
 import { getExamSyllabus } from "@/lib/content";
@@ -57,7 +58,7 @@ export async function SiteFooter() {
     { href: "/pyq", label: "Previous papers" },
     { href: "/pyq/analysis", label: "Topic-wise analysis" },
     { href: "/current-affairs", label: "Current affairs" },
-    { href: "/constitution", label: "Constitution" },
+    ...GUIDES.map((g) => ({ href: g.href, label: g.title })),
     // Nothing to sell while everything is free: the bundles page would be empty.
     ...(papers.some((p) => p.access === "bundle") || paidItems.length ? [{ href: "/bundles", label: "Bundles" }] : []),
   ];

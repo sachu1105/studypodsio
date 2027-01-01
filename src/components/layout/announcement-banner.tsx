@@ -1,45 +1,28 @@
-import { Megaphone } from "lucide-react";
+import { lastDateToApply } from "@/components/content/key-dates";
+import { ApplyCountdown } from "@/components/layout/apply-countdown";
+import { todayIST } from "@/lib/ca/constants";
 import { getSiteSettings } from "@/lib/content";
 
-/** Copies per half of the track: enough that one half is wider than any screen, so the loop never shows a gap. */
-const REPEAT = 4;
-
+/**
+ * One still line above the header. An announcement that is empty, or that mentions the last date to apply, is shown as
+ * a countdown to the date in the key dates, so nobody has to edit it every day. Any other text shows as written.
+ */
 export async function AnnouncementBanner() {
-  const { announcement, announcementActive } = await getSiteSettings();
+  const { announcement, announcementActive, keyDatesMd } = await getSiteSettings();
+  if (!announcementActive) return null;
   const text = announcement.trim();
-  if (!announcementActive || !text) return null;
-
-  // ~55px/s whatever the message length, so long messages don't race past.
-  const seconds = Math.max(16, Math.round((text.length * 7.5 + 64) * REPEAT / 55));
-
-  const half = (
-    <div className="flex shrink-0 items-center">
-      {Array.from({ length: REPEAT }, (_, i) => (
-        <span key={i} className="flex items-center gap-2.5 px-8 whitespace-nowrap">
-          <Megaphone className="size-4 shrink-0" aria-hidden="true" />
-          {text}
-          <span className="ml-8 size-1 rounded-full bg-current opacity-50" />
-        </span>
-      ))}
-    </div>
-  );
-
+  const last = lastDateToApply(keyDatesMd);
+  if (last && (!text || mentions(text, last.day))) return <ApplyCountdown iso={last.iso} day={last.day} serverToday={todayIST()} />;
+  if (!text) return null;
   return (
-    <div
-      role="region"
-      aria-label="Announcement"
-      className="group relative overflow-hidden border-b bg-primary-soft text-sm font-medium text-primary-soft-foreground [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
-    >
-      <p className="sr-only">{text}</p>
-      {/* Two identical halves slide left by exactly one half, so the loop is seamless. Hover to pause. */}
-      <div
-        aria-hidden="true"
-        style={{ "--marquee-duration": `${seconds}s` } as React.CSSProperties}
-        className="flex w-max animate-marquee py-2.5 group-hover:[animation-play-state:paused] motion-reduce:animate-none"
-      >
-        {half}
-        {half}
-      </div>
+    <div role="region" aria-label="Announcement" className="border-b bg-primary-soft text-sm font-medium text-primary-soft-foreground">
+      <p className="container-page flex min-h-10 items-center justify-center py-2 text-center text-balance">{text}</p>
     </div>
   );
+}
+
+/** "4 January" is also found as "4 Jan" and "4th January", but not inside "14 January". */
+function mentions(text: string, day: string) {
+  const [date, month] = day.split(" ");
+  return new RegExp(`\\b${date}(?:st|nd|rd|th)?\\s+${month.slice(0, 3)}`, "i").test(text);
 }

@@ -44,19 +44,26 @@ export function parseKeyDates(md: string): KeyDate[] | null {
   return items;
 }
 
+export type LastDate = { iso: string; day: string; year: string; extended: boolean };
+
 /**
  * The last date to apply, from the key date whose label says "last date" (value like "4 Jan 2027 (extended)").
- * Null when there is none, when it isn't a full date, or once it has passed. `today` is YYYY-MM-DD in India.
+ * Null when there is none or it isn't a full date.
  */
-export function openLastDate(full: string, today: string): { day: string; year: string; extended: boolean } | null {
+export function lastDateToApply(full: string): LastDate | null {
   const item = parseKeyDates(splitKeyDates(full).summary)?.find((i) => /last date/i.test(i.label) && !i.pending);
   const m = item?.value.match(/(\d{1,2})\s+([a-z]{3,9})\.?,?\s+(\d{4})/i);
   if (!item || !m) return null;
   const month = MONTHS.findIndex((name) => name.toLowerCase().startsWith(m[2].slice(0, 3).toLowerCase()));
   if (month === -1) return null;
   const iso = `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
-  if (iso < today) return null;
-  return { day: `${Number(m[1])} ${MONTHS[month]}`, year: m[3], extended: /extend/i.test(item.value) };
+  return { iso, day: `${Number(m[1])} ${MONTHS[month]}`, year: m[3], extended: /extend/i.test(item.value) };
+}
+
+/** The same, but null once it has passed. `today` is YYYY-MM-DD in India. */
+export function openLastDate(full: string, today: string): LastDate | null {
+  const last = lastDateToApply(full);
+  return last && last.iso >= today ? last : null;
 }
 
 export function KeyDatesTimeline({ md: full, compact = false }: { md: string; compact?: boolean }) {

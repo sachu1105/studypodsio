@@ -26,7 +26,7 @@ export default async function AdminSettingsPage() {
             label="Announcement banner"
             defaultValue={settings?.announcement ?? ""}
             maxLength={300}
-            hint="A short line shown at the top of every page."
+            hint="One line at the top of every page; about 60 characters fit on a phone. Leave it empty, or mention the last date to apply, and it becomes a countdown from the key dates above (3 days left to apply) that goes away by itself after that day."
           />
           <CheckboxField name="announcementActive" label="Show the announcement" defaultChecked={settings?.announcementActive ?? false} />
           <SubmitButton pendingText="Saving…">Save settings</SubmitButton>
