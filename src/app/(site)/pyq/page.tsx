@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BarChart3, CheckCircle2, FileStack, PlayCircle, Sparkles } from "lucide-react";
+import { ArrowRight, BarChart3, Sparkles } from "lucide-react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
-import { PaperYearList } from "@/components/pyq/paper-card";
+import { TopTopics } from "@/components/pyq/analysis-parts";
+import { PaperYearList, ResumePaper } from "@/components/pyq/paper-card";
 import { Button } from "@/components/ui/button";
 import { getUser } from "@/lib/auth";
-import { getPyqPapers, groupByYear } from "@/lib/pyq";
+import { getPyqAnalysis, getPyqPapers, groupByYear } from "@/lib/pyq";
+import { getPaperStatuses, type PaperStatus } from "@/lib/pyq-progress";
 import { ownedBundleIds } from "@/lib/tests";
 import { defaultOgImage, siteConfig } from "@/lib/site";
 
@@ -20,88 +22,96 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  {
-    icon: PlayCircle,
-    title: "Attempt it like the real exam",
-    body: "Same questions, same time limit, same negative marking. Your score shows where you stand today.",
-  },
-  {
-    icon: CheckCircle2,
-    title: "Go through every answer",
-    body: "Look at what you got wrong and why. Each mistake points to a topic to read again.",
-  },
-  {
-    icon: BarChart3,
-    title: "See what keeps coming back",
-    body: "Topic-wise analysis shows which parts of the syllabus are asked most, so you study those first.",
-  },
+  { title: "Attempt it against the clock", body: "Same questions, time and negative marking as the exam." },
+  { title: "Go through your mistakes", body: "Every answer is explained and points to a topic." },
+  { title: "Study what keeps coming back", body: "See which topics are asked most." },
 ];
 
 export default async function PyqPage() {
-  const [papers, user] = await Promise.all([getPyqPapers(), getUser()]);
+  const [papers, user, analysis] = await Promise.all([getPyqPapers(), getUser(), getPyqAnalysis()]);
   const years = groupByYear(papers);
-  // Signed-in students see "Unlocked" on papers from bundles they own instead of the price.
-  const ownedBundles = user ? await ownedBundleIds(user.id) : new Set<string>();
+  const [ownedBundles, statuses] = user
+    ? await Promise.all([ownedBundleIds(user.id), getPaperStatuses(user.id)])
+    : [new Set<string>(), new Map<string, PaperStatus>()];
   const free = papers.filter((p) => p.access === "free").length;
   const hasPaid = papers.some((p) => p.access === "bundle");
-  const span =
-    years.length > 1 ? `${years.at(-1)!.year} to ${years[0].year}` : years.length === 1 ? `${years[0].year}` : null;
+  const span = years.length > 1 ? `, ${years.at(-1)!.year} to ${years[0].year}` : years.length === 1 ? ` from ${years[0].year}` : "";
+  const count = `${papers.length} ${papers.length === 1 ? "paper" : "papers"}${span}`;
+  const freeNote = free === papers.length ? "all free" : free > 0 ? `${free} free` : "";
+  const done = papers.filter((p) => statuses.get(p.id)?.attempts).length;
+  // The newest year is already at the top of the list, with its own Resume button.
+  const unfinished = papers.find((p) => statuses.get(p.id)?.open && p.year !== years[0].year);
 
   return (
-    <div className="container-page py-8 sm:py-12">
+    <div className="container-page py-8 sm:py-10">
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Previous year papers" }]} />
-      <header className="mt-5 max-w-3xl">
+      <header className="mt-4 max-w-3xl">
+        <h1 className="text-3xl font-medium sm:text-4xl">Previous year papers</h1>
+        <p className="mt-2 text-pretty text-muted-foreground sm:text-lg">
+          The real Kerala High Court Assistant papers. Attempt one as a timed test, or read the questions with answers.
+        </p>
         {papers.length > 0 && (
-          <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm text-muted-foreground">
-            <FileStack className="size-4 text-primary" aria-hidden="true" />
-            {papers.length} {papers.length === 1 ? "paper" : "papers"}
-            {span && ` from ${span}`}
-            {free > 0 && ` · ${free} free`}
+          <p className="mt-3 text-sm font-medium">
+            {count}
+            {freeNote && `, ${freeNote}`}
+            {done > 0 && (
+              <span className="text-primary">
+                {" "}
+                · You have done {done} of {papers.length}
+              </span>
+            )}
           </p>
         )}
-        <h1 className="mt-4 text-3xl font-medium sm:text-4xl">Previous year papers</h1>
-        <p className="mt-2 text-lg leading-relaxed text-pretty text-muted-foreground">
-          The real Kerala High Court Assistant papers, exactly as they were set. Attempt one against the clock, go
-          through the answers, and see which topics come up every year.
-        </p>
       </header>
 
-      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] xl:gap-14">
-        <div className="min-w-0">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:gap-10">
+        <div className="min-w-0 space-y-5">
+          {unfinished && <ResumePaper paper={unfinished} status={statuses.get(unfinished.id)!} />}
           {years.length === 0 ? (
             <div className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
               Papers are being added. Check back soon.
             </div>
           ) : (
-            <PaperYearList years={years} ownedBundles={ownedBundles} />
+            <PaperYearList years={years} ownedBundles={ownedBundles} statuses={statuses} />
           )}
         </div>
 
-        <aside className="space-y-6 lg:pt-1" aria-label="How to use these papers">
-          <section className="rounded-2xl border bg-card p-5">
-            <h2 className="text-base font-medium">How to use a past paper</h2>
-            <ol className="mt-4 space-y-4">
+        <aside className="space-y-8" aria-label="How to use these papers">
+          <section aria-labelledby="how-to-use">
+            <h2 id="how-to-use" className="text-lg font-medium">
+              How to use a past paper
+            </h2>
+            <ol className="mt-3 space-y-3">
               {STEPS.map((s, i) => (
                 <li key={s.title} className="flex gap-3">
                   <span
-                    className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-medium text-primary tabular-nums"
+                    className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-medium text-primary-soft-foreground tabular-nums"
                     aria-hidden="true"
                   >
                     {i + 1}
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium">{s.title}</p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+                  <div className="min-w-0 text-sm">
+                    <p className="font-medium">{s.title}</p>
+                    <p className="text-muted-foreground">{s.body}</p>
                   </div>
                 </li>
               ))}
             </ol>
-            <Button asChild variant="soft" size="sm" className="mt-5 w-full">
-              <Link href="/pyq/analysis">
-                <BarChart3 /> Topic-wise analysis
-              </Link>
-            </Button>
           </section>
+
+          {analysis && analysis.topics.length > 0 && (
+            <section aria-labelledby="asked-most">
+              <h2 id="asked-most" className="mb-3 text-lg font-medium">
+                Asked most
+              </h2>
+              <TopTopics analysis={analysis} limit={5} />
+              <Button asChild variant="soft" className="mt-3 w-full">
+                <Link href="/pyq/analysis">
+                  <BarChart3 /> Topic-wise analysis
+                </Link>
+              </Button>
+            </section>
+          )}
 
           {hasPaid && (
             <section className="rounded-2xl border bg-card p-5">

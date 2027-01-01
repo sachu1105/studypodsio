@@ -6,6 +6,8 @@ import { expectNoHorizontalScroll, signIn, uniqueEmail } from "./helpers";
  * (answer revealed per question). Uses the newest paper on the list, whichever that is.
  */
 
+const SHOTS = process.env.SHOTS_DIR;
+
 async function startFromIntro(page: Page, mode?: "Exam mode" | "Practice mode") {
   if (mode) await page.getByLabel(mode).check();
   const start = page.getByRole("button", { name: "Start test" });
@@ -39,6 +41,15 @@ test("PYQ paper in exam mode: sections, palette, mark, submit, results", async (
   await expect(page.getByText(/Question 3/).first()).toBeVisible();
   await expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "saved", { timeout: 10_000 });
 
+  // Leaving halfway: the list offers the way back in, and answers are still there.
+  const runner = page.url();
+  await page.goto("/pyq");
+  await expect(page.getByText("In progress", { exact: true })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/papers-resume.png` });
+  await page.getByRole("link", { name: /^Resume/ }).first().click();
+  await page.waitForURL(runner);
+
   // Palette: answered & marked state is announced.
   await page.getByRole("button", { name: "Question palette" }).click();
   await expect(page.getByRole("button", { name: "Question 2: Answered & marked" })).toBeVisible();
@@ -64,6 +75,50 @@ test("PYQ paper in exam mode: sections, palette, mark, submit, results", async (
   await expect(page.getByRole("link", { name: "Paper analysis" })).toBeVisible();
   await expectNoHorizontalScroll(page);
 
+  // The list now shows the best score, with a link to this result.
+  const result = new URL(page.url()).pathname;
+  await page.goto("/pyq");
+  await expect(page.getByText(/Best -?[\d.]+ of \d+$/)).toBeVisible();
+  await expect(page.getByText(/You have done 1 of \d+/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Last result/ })).toHaveAttribute("href", result);
+  await expect(page.getByRole("link", { name: /^Try again/ })).toBeVisible();
+});
+
+test("reading a paper: check an answer by tapping, and jump to any question", async ({ page }) => {
+  await page.goto("/pyq");
+  await page.getByRole("link", { name: /^Questions of the \d{4} objective paper$/ }).first().click();
+  await page.waitForURL(/\/pyq\/\d{4}-objective$/);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expectNoHorizontalScroll(page);
+  }
+
+  // Tapping an option shows at once if it was right; hiding the answer makes it a fresh question again.
+  const q1 = page.locator("#q-1");
+  await q1.getByRole("button", { name: /Option A:/ }).click();
+  await expect(q1.getByRole("status")).toHaveText(/^(Correct!|Not quite\.) Answer: [a-d]$/i);
+  await expect(q1.getByRole("button", { name: /Option B:/ })).toBeDisabled();
+  await q1.getByRole("button", { name: "Hide answer" }).click();
+  await expect(q1.getByRole("button", { name: /Option B:/ })).toBeEnabled();
+
+  // Phone: the numbers open from the sticky bar, and the question lands just below it.
+  const jump = page.getByRole("button", { name: /Go to another question/ });
+  await expect(jump).toHaveText(/^Q1\s*\/\d+$/);
+  await jump.click();
+  await page.getByRole("dialog").getByRole("link", { name: "Question 42", exact: true }).click();
+  await expect(page).toHaveURL(/#q-42$/);
+  await expect(jump).toHaveText(/^Q42/);
+  const bar = (await jump.boundingBox())!;
+  await expect.poll(async () => (await page.locator("#q-42").boundingBox())!.y - (bar.y + bar.height)).toBeLessThan(60);
+  expect((await page.locator("#q-42").boundingBox())!.y).toBeGreaterThan(bar.y + bar.height);
+
+  // Computer: the same numbers stay beside the paper.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const panel = page.getByRole("navigation", { name: "Questions in this paper" });
+  await expect(jump).toBeHidden();
+  await panel.getByRole("link", { name: "Question 7", exact: true }).click();
+  await expect(page.locator("#q-7")).toBeInViewport();
+  await expect(panel.getByRole("link", { name: "Question 7", exact: true })).toHaveAttribute("aria-current", "location");
 });
 
 test("practice mode shows the answer and explanation after each question", async ({ page }) => {

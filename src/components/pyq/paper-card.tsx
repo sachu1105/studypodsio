@@ -17,63 +17,72 @@ import { Button } from "@/components/ui/button";
 import { getBundleLook } from "@/lib/looks";
 import { bundleScope, FREE_ANSWER_PREVIEW, type PaperSummary, type PaperYear } from "@/lib/pyq";
 import { paperHref } from "@/lib/pyq-href";
+import type { PaperStatus } from "@/lib/pyq-progress";
 import { cn, fmtNum } from "@/lib/utils";
 
-export function PaperCard({ paper, owned }: { paper: PaperSummary; owned?: boolean }) {
+/** What the student can do next with a paper: go back to an open attempt, start, or start again. */
+function attemptAction(paper: PaperSummary, status?: PaperStatus) {
+  const href = paperAttemptHref(paper);
+  if (!href || paper.questionCount === 0) return null;
+  if (status?.open) return { href: `${href}/attempt`, label: "Resume" };
+  return { href, label: status?.attempts ? "Try again" : "Attempt" };
+}
+
+/** One paper as a row in its year: what it is, how the student did, and what they can open. */
+function PaperRow({
+  paper,
+  owned,
+  status,
+  next,
+  showFree,
+}: {
+  paper: PaperSummary;
+  owned: boolean;
+  status?: PaperStatus;
+  /** The one paper on the page with the solid button. */
+  next: boolean;
+  /** Only when some papers are paid: otherwise the page says once that all are free. */
+  showFree: boolean;
+}) {
   const objective = paper.type === "objective";
-  const attemptHref = paperAttemptHref(paper);
   const locked = paper.access === "bundle" && !owned;
-  const canAttempt = !locked && attemptHref && paper.questionCount > 0;
+  const action = locked ? null : attemptAction(paper, status);
   const Icon = objective ? FileQuestion : PenLine;
-  const premium = paper.access === "bundle";
-  const body = (
-    <>
-      <div className="flex items-start gap-3.5">
-        <span
-          className={cn(
-            "flex size-11 shrink-0 items-center justify-center rounded-xl",
-            premium
-              ? "bg-[#052616] text-[oklch(0.9_0.15_120)] shadow-[inset_0_1px_0_rgb(255_255_255/0.15)] dark:ring-1 dark:ring-white/15"
-              : "bg-primary-soft text-primary",
-          )}
-        >
+  const name = `the ${paper.year} ${paper.type} paper`;
+  const button = "h-11 flex-1 px-3 sm:h-10 sm:flex-none sm:px-4 sm:text-sm";
+  return (
+    <li className="flex flex-col gap-4 p-4 sm:p-5 xl:flex-row xl:items-center">
+      <div className="flex min-w-0 flex-1 items-start gap-3.5">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
           <Icon className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-            <h3 className="text-lg leading-snug font-medium">{objective ? "Objective paper" : "Descriptive paper"}</h3>
-            <AccessBadge paper={paper} owned={owned} />
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <h3 className="text-lg leading-snug font-medium">{objective ? "Objective" : "Descriptive"}</h3>
+            {(showFree || paper.access === "bundle") && <AccessBadge paper={paper} owned={owned} />}
           </div>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {objective ? "Multiple choice, as it was set" : "Written answers, as it was set"}
-          </p>
+          <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-muted-foreground tabular-nums" aria-label="Paper format">
+            <li>{fmtNum(paper.questionCount)} questions</li>
+            <li>{fmtNum(paper.durationMinutes)} min</li>
+            <li>{fmtNum(paper.totalMarks)} marks</li>
+            {objective && paper.negativeMark > 0 && <li>−{fmtNum(paper.negativeMark)} per wrong answer</li>}
+          </ul>
+          {locked && (
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {objective
+                ? `Questions are free to read, with answers to the first ${FREE_ANSWER_PREVIEW}. Unlocking adds timed attempts and the full answer key.`
+                : "Questions are free to read. Unlocking adds timed attempts and model answers."}
+            </p>
+          )}
+          {status && !locked && (status.open || status.attempts > 0) && <StatusLine paper={paper} status={status} />}
         </div>
       </div>
 
-      <dl className="mt-5 grid grid-cols-3 divide-x rounded-xl bg-muted/50 py-3 text-center">
-        <Fact label="Questions" value={fmtNum(paper.questionCount)} />
-        <Fact label="Minutes" value={fmtNum(paper.durationMinutes)} />
-        <Fact label="Marks" value={fmtNum(paper.totalMarks)} />
-      </dl>
-
-      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{whatYouGet(paper, owned)}</p>
-      {locked && (
-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm" aria-label="Unlocking adds">
-          {(objective ? ["Timed attempts", "Full answer key", "Explanations"] : ["Timed attempts", "Model answers"]).map(
-            (f) => (
-              <li key={f} className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="size-4 text-primary" aria-hidden="true" /> {f}
-              </li>
-            ),
-          )}
-        </ul>
-      )}
-
-      <div className="mt-5 space-y-2 sm:mt-auto sm:pt-5">
-        {locked && paper.bundle ? (
+      <div className="flex flex-wrap gap-2 xl:shrink-0 xl:flex-nowrap">
+        {locked && paper.bundle && (
           <Button
             asChild
-            className="w-full bg-[#052616] text-white shadow-[0_10px_24px_-12px_rgb(5_38_22/0.8)] hover:bg-[#0b3a22] dark:bg-[oklch(0.9_0.15_120)] dark:text-[#052616] dark:hover:bg-[oklch(0.86_0.15_120)]"
+            className="h-11 w-full bg-[#052616] px-4 text-white hover:bg-[#0b3a22] sm:h-10 sm:w-auto sm:text-sm dark:bg-[oklch(0.9_0.15_120)] dark:text-[#052616] dark:hover:bg-[oklch(0.86_0.15_120)]"
           >
             <Link href={`/bundles/${paper.bundle.id}`}>
               <Lock />{" "}
@@ -82,62 +91,61 @@ export function PaperCard({ paper, owned }: { paper: PaperSummary; owned?: boole
                 : `Unlock for ₹${paper.bundle.priceInr}`}
             </Link>
           </Button>
-        ) : (
-          canAttempt && (
-            <Button asChild className="w-full">
-              <Link href={attemptHref}>
-                <PlayCircle /> Attempt now
-              </Link>
-            </Button>
-          )
         )}
-        <div className="flex gap-2">
-          <Button asChild variant="outline" className="flex-1">
-            <Link href={paperHref(paper)}>
-              <Eye /> {objective ? "View questions" : "View paper"}
+        {action && (
+          <Button asChild variant={next ? "primary" : "soft"} className={button}>
+            <Link href={action.href}>
+              {action.label} <span className="sr-only">{name}</span>
             </Link>
           </Button>
-          {objective && (
-            <Button asChild variant="outline" className="flex-1">
-              <Link href={`${paperHref(paper)}/analysis`}>
-                <BarChart3 /> Analysis
-              </Link>
-            </Button>
-          )}
-        </div>
+        )}
+        <Button asChild variant="outline" className={button}>
+          <Link href={paperHref(paper)}>
+            Questions <span className="sr-only">of {name}</span>
+          </Link>
+        </Button>
+        {objective && (
+          <Button asChild variant="outline" className={button}>
+            <Link href={`${paperHref(paper)}/analysis`}>
+              Analysis <span className="sr-only">of {name}</span>
+            </Link>
+          </Button>
+        )}
       </div>
-    </>
-  );
-
-  if (!premium)
-    return (
-      <article className="flex flex-col rounded-2xl border bg-card p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors hover:border-primary/35 sm:p-6">
-        {body}
-      </article>
-    );
-  // Premium: a full lime-tinted border (same weight on every side, never a side bar), a thin lime highlight along
-  // the top edge and a soft lime wash in the corner, on the same calm card.
-  return (
-    <article className="relative isolate flex flex-col overflow-hidden rounded-2xl border border-[rgb(101_163_13/0.4)] bg-card p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_28px_-16px_rgb(0_0_0/0.18)] transition-colors hover:border-[rgb(101_163_13/0.7)] sm:p-6 dark:border-[rgb(163_230_53/0.28)] dark:hover:border-[rgb(163_230_53/0.5)]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[rgb(132_204_22)] to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-20 -z-10 size-64 rounded-full bg-[rgb(190_242_100/0.25)] blur-3xl dark:bg-[rgb(190_242_100/0.07)]"
-      />
-      {body}
-    </article>
+    </li>
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+function StatusLine({ paper, status }: { paper: PaperSummary; status: PaperStatus }) {
+  const times = status.attempts === 1 ? "1 attempt" : `${status.attempts} attempts`;
   return (
-    <div className="px-2">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-lg font-medium tabular-nums">{value}</dd>
-    </div>
+    <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      {status.open && <span className="font-medium text-review-soft-foreground">In progress</span>}
+      {status.best ? (
+        <span className="inline-flex items-center gap-1.5 font-medium text-primary-soft-foreground tabular-nums">
+          <CheckCircle2 className="size-4 text-primary" aria-hidden="true" /> Best {fmtNum(status.best.score)} of {fmtNum(status.best.max)}
+        </span>
+      ) : (
+        status.attempts > 0 && (
+          <span className="inline-flex items-center gap-1.5 font-medium text-primary-soft-foreground">
+            <CheckCircle2 className="size-4 text-primary" aria-hidden="true" /> Done
+          </span>
+        )
+      )}
+      {status.lastId && (
+        <Link
+          href={`${paper.type === "objective" ? "/results" : "/descriptive/results"}/${status.lastId}`}
+          className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
+        >
+          {status.best ? "Last result" : "See your answers"}
+          <span className="sr-only">
+            {" "}
+            of the {paper.year} {paper.type} paper
+          </span>
+        </Link>
+      )}
+      {status.attempts > 1 && <span className="text-muted-foreground">{times}</span>}
+    </p>
   );
 }
 
@@ -152,27 +160,9 @@ function AccessBadge({ paper, owned }: { paper: PaperSummary; owned?: boolean })
   return (
     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#052616] px-2.5 py-0.5 text-xs font-medium text-white dark:ring-1 dark:ring-white/15">
       <Sparkles className="size-3 text-[oklch(0.9_0.15_120)]" aria-hidden="true" />
-      Premium{paper.bundle ? ` · ₹${paper.bundle.priceInr}` : ""}
+      Premium
     </span>
   );
-}
-
-/** One plain sentence on what this paper gives the student right now, so the buttons need no guessing. */
-function whatYouGet(paper: PaperSummary, owned?: boolean) {
-  const objective = paper.type === "objective";
-  const negative =
-    objective && paper.negativeMark > 0 ? ` Wrong answers cost ${fmtNum(paper.negativeMark)} marks, as in the exam.` : "";
-  if (paper.access === "free")
-    return objective
-      ? `Free. Attempt it against the clock, then check every answer.${negative}`
-      : "Free. Read every question, then attempt it and write your own answers.";
-  if (owned)
-    return objective
-      ? `Attempt it as often as you like, with every answer and explanation open.${negative}`
-      : "Attempt it as often as you like, with model answers open.";
-  return objective
-    ? `Read every question free, with answers to the first ${FREE_ANSWER_PREVIEW}. One payment, no subscription, unlocks:`
-    : "Read every question free. One payment, no subscription, unlocks:";
 }
 
 function paperAttemptHref(paper: PaperSummary) {
@@ -180,12 +170,11 @@ function paperAttemptHref(paper: PaperSummary) {
   return `/descriptive/paper/${paper.id}`;
 }
 
-function Missing({ label }: { label: string }) {
+function Missing({ type }: { type: PaperSummary["type"] }) {
   return (
-    <div className="flex min-h-40 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed bg-muted/30 p-5 text-center text-sm text-muted-foreground">
-      <span className="font-medium text-foreground">{label}</span>
-      Being added. Check back soon.
-    </div>
+    <li className="p-4 text-sm text-muted-foreground sm:p-5">
+      <span className="font-medium text-foreground">{type === "objective" ? "Objective" : "Descriptive"}:</span> being added.
+    </li>
   );
 }
 
@@ -352,52 +341,85 @@ function PackPaper({ paper, owned }: { paper: PaperSummary; owned: boolean }) {
   );
 }
 
-function yearNote(y: PaperYear) {
-  const papers = [y.objective, y.descriptive].filter((p): p is PaperSummary => Boolean(p));
-  const free = papers.filter((p) => p.access === "free").length;
-  const total = `${papers.length} ${papers.length === 1 ? "paper" : "papers"}`;
-  return free === 0 ? total : free === papers.length ? `${total}, all free` : `${total}, ${free} free`;
+const dayMonth = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** The paper to do next: an open attempt first, then the newest objective paper not done yet, then any other. */
+export function nextPaper(years: PaperYear[], statuses: Map<string, PaperStatus>, canOpen: (p: PaperSummary) => boolean): PaperSummary | null {
+  const ready = years.flatMap((y) => [y.objective, y.descriptive]).filter((p): p is PaperSummary => Boolean(p && canOpen(p) && attemptAction(p)));
+  const fresh = ready.filter((p) => !statuses.get(p.id)?.attempts);
+  return ready.find((p) => statuses.get(p.id)?.open) ?? fresh.find((p) => p.type === "objective") ?? fresh[0] ?? null;
 }
 
+/** Every year as one card with its papers as rows, so the whole list can be taken in without much scrolling. */
 export function PaperYearList({
   years,
-  className,
   ownedBundles,
+  statuses,
 }: {
   years: PaperYear[];
-  className?: string;
-  /** The student's bundles, when known (signed-in pages), so bought papers show "Unlocked". */
-  ownedBundles?: Set<string>;
+  /** The student's bundles, so bought papers show "Unlocked". Empty for visitors. */
+  ownedBundles: Set<string>;
+  statuses: Map<string, PaperStatus>;
 }) {
-  const owned = (p: PaperSummary) => Boolean(p.bundle && ownedBundles?.has(p.bundle.id));
+  const owned = (p: PaperSummary) => Boolean(p.bundle && ownedBundles.has(p.bundle.id));
+  const next = nextPaper(years, statuses, (p) => p.access === "free" || owned(p));
+  const showFree = years.some((y) => y.objective?.access === "bundle" || y.descriptive?.access === "bundle");
   return (
-    <div className={cn("space-y-12", className)}>
-      {years.map((y) => (
-        <section key={y.year} aria-labelledby={`y-${y.year}`}>
-          <div className="mb-4 flex items-baseline justify-between gap-3 border-b pb-3">
+    <div className="space-y-5">
+      {years.map((y) => {
+        const held = y.objective?.examDate ?? y.descriptive?.examDate;
+        const heading = (
+          <div className="flex items-baseline gap-x-3 md:flex-col">
             <h2 id={`y-${y.year}`} className="text-2xl font-medium tabular-nums">
               {y.year}
             </h2>
-            <p className="text-sm text-muted-foreground">{yearNote(y)}</p>
+            {held && <p className="text-sm text-muted-foreground">Held {dayMonth.format(new Date(`${held}T00:00:00Z`))}</p>}
           </div>
-          {isPackYear(y) ? (
-            <PaperPack objective={y.objective} descriptive={y.descriptive} owned={owned(y.objective)} />
-          ) : (
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              {y.objective ? (
-                <PaperCard paper={y.objective} owned={owned(y.objective)} />
-              ) : (
-                <Missing label="Objective paper" />
-              )}
-              {y.descriptive ? (
-                <PaperCard paper={y.descriptive} owned={owned(y.descriptive)} />
-              ) : (
-                <Missing label="Descriptive paper" />
-              )}
-            </div>
-          )}
-        </section>
-      ))}
+        );
+        if (isPackYear(y))
+          return (
+            <section key={y.year} aria-labelledby={`y-${y.year}`}>
+              <div className="mb-3 pt-3">{heading}</div>
+              <PaperPack objective={y.objective} descriptive={y.descriptive} owned={owned(y.objective)} />
+            </section>
+          );
+        return (
+          <section key={y.year} aria-labelledby={`y-${y.year}`} className="overflow-hidden rounded-2xl border bg-card md:grid md:grid-cols-[8.5rem_minmax(0,1fr)]">
+            <div className="border-b bg-subtle px-4 py-3 sm:px-5 md:border-r md:border-b-0 md:py-6">{heading}</div>
+            <ul className="divide-y">
+              {(["objective", "descriptive"] as const).map((type) => {
+                const p = y[type];
+                return p ? (
+                  <PaperRow key={type} paper={p} owned={owned(p)} status={statuses.get(p.id)} next={p === next} showFree={showFree} />
+                ) : (
+                  <Missing key={type} type={type} />
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
     </div>
+  );
+}
+
+/** At the top of the page when a test was left halfway: one tap back into it. */
+export function ResumePaper({ paper, status }: { paper: PaperSummary; status: PaperStatus }) {
+  const action = attemptAction(paper, status);
+  if (!status.open || !action) return null;
+  return (
+    <section aria-label="Unfinished paper" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl bg-primary-soft p-4 text-primary-soft-foreground sm:px-5">
+      <p>
+        <span className="font-medium">
+          You left the {paper.year} {paper.type} paper halfway.
+        </span>{" "}
+        {status.open.minutesLeft <= paper.durationMinutes ? `${status.open.minutesLeft} min left on the clock.` : "Your answers are saved."}
+      </p>
+      <Button asChild className="max-sm:w-full">
+        <Link href={action.href}>
+          <PlayCircle /> Resume
+        </Link>
+      </Button>
+    </section>
   );
 }

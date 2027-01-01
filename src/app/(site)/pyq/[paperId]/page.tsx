@@ -12,6 +12,7 @@ import {
   RevealAllButton,
   RevealAllProvider,
 } from "@/components/pyq/answer-reveal";
+import { QuestionJump, QuestionPanel } from "@/components/pyq/question-jump";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getUser } from "@/lib/auth";
@@ -26,7 +27,7 @@ import {
   type PaperDetail,
 } from "@/lib/pyq";
 import { paperHref } from "@/lib/pyq-href";
-import { fmtNum } from "@/lib/utils";
+import { cn, fmtNum } from "@/lib/utils";
 import { examHref, features } from "@/lib/site";
 
 /** paperId: the paper's slug (2022-objective); an id from an older link redirects to the slug. */
@@ -103,12 +104,20 @@ export default async function PyqPaperPage({ params }: Props) {
     </Button>
   );
   // Descriptive papers usually have no answer key: then there is nothing to reveal.
-  const hasModels = [...(models?.values() ?? [])].some((m) => m.modelAnswerMd.trim() || m.rubric.length > 0);
+  const hasModels = [...(models?.values() ?? [])].some(
+    (m) => m.modelAnswerMd.trim() || m.rubric.length > 0,
+  );
   const attemptHref = objective
     ? paper.testId
       ? `/tests/${paper.testId}`
       : null
     : `/descriptive/paper/${paper.id}`;
+
+  const groups = groupBySubject(paper);
+  const jump =
+    objective && paper.questions.length > 10
+      ? groups.map((g) => ({ key: g.key, name: g.name, numbers: g.questions.map((q) => q.no) }))
+      : null;
 
   return (
     <div className="container-page py-8 sm:py-10">
@@ -128,161 +137,189 @@ export default async function PyqPaperPage({ params }: Props) {
         {objective && paper.negativeMark > 0 && (
           <span>−{fmtNum(paper.negativeMark)} per wrong answer</span>
         )}
-        {paper.sourceNote && <span>{paper.sourceNote}</span>}
       </p>
+      {paper.sourceNote && (
+        <p className="mt-1.5 max-w-3xl text-sm text-pretty text-muted-foreground">
+          {paper.sourceNote}
+        </p>
+      )}
 
       <RevealAllProvider>
-        <div className="sticky top-16 z-10 -mx-4 mt-5 flex flex-wrap items-center gap-2 border-y bg-background/95 px-4 py-2.5 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
-          {attemptHref && paper.questionCount > 0 && (
-            <Button asChild size="sm">
-              <Link href={attemptHref}>
-                <PlayCircle /> Attempt as a timed test
-              </Link>
-            </Button>
+        <div
+          className={cn(
+            "mt-5",
+            jump ? "lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8" : "max-w-4xl",
           )}
-          {canSee && paper.questionCount > 0 && (objective || hasModels) && (
-            <RevealAllButton label={objective ? "answers" : "model answers"} />
-          )}
-          {objective && (
-            <Button asChild size="sm" variant="ghost">
-              <Link href={`${paperHref(paper)}/analysis`}>
-                <BarChart3 /> Analysis
-              </Link>
-            </Button>
-          )}
-        </div>
+        >
+          <div className="min-w-0">
+            <div className="sticky top-16 z-10 -mx-4 flex items-center gap-2 border-y bg-background/95 px-4 py-2.5 backdrop-blur max-[374px]:[&>*]:px-3 max-[374px]:[&>*>svg:first-child]:hidden sm:mx-0 sm:rounded-xl sm:border">
+              {attemptHref && paper.questionCount > 0 && (
+                <Button asChild size="sm">
+                  <Link href={attemptHref}>
+                    <PlayCircle />
+                    <span>
+                      Attempt<span className="max-sm:sr-only"> as a timed test</span>
+                    </span>
+                  </Link>
+                </Button>
+              )}
+              {canSee && paper.questionCount > 0 && (objective || hasModels) && (
+                <RevealAllButton label={objective ? "answers" : "model answers"} />
+              )}
+              {objective && (
+                <Button asChild size="sm" variant="ghost" className="max-sm:hidden">
+                  <Link href={`${paperHref(paper)}/analysis`}>
+                    <BarChart3 /> Analysis
+                  </Link>
+                </Button>
+              )}
+              {jump && <QuestionJump groups={jump} className="ml-auto lg:hidden" />}
+            </div>
 
-        {objective && paper.questionCount > 0 && <AiNote about="answers" className="mt-4" />}
-        {!objective && hasModels && <AiNote about="model" className="mt-4" />}
+            {objective && canSee && paper.questionCount > 0 && (
+              <p className="mt-4">
+                Tap an option to check yourself. Nothing is saved or scored here.
+              </p>
+            )}
+            {objective && paper.questionCount > 0 && <AiNote about="answers" className="mt-1" />}
+            {!objective && hasModels && <AiNote about="model" className="mt-4" />}
 
-        {!canSee && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-primary-soft p-4 text-primary-soft-foreground">
-            <p className="flex items-center gap-2">
-              <Lock className="size-4 shrink-0" aria-hidden="true" />
-              {preview.length > 0
-                ? `Answers to Q1–${preview.at(-1)?.no ?? preview.length} are free. The rest, with explanations, are part of ${paper.bundle?.title ?? "a paid pack"}.`
-                : `${objective ? "Answers and explanations" : "Model answers and marking guides"} are part of ${paper.bundle?.title ?? "a paid pack"}.`}
-            </p>
-            {unlock}
-          </div>
-        )}
+            {!canSee && (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-primary-soft p-4 text-primary-soft-foreground">
+                <p className="flex items-center gap-2">
+                  <Lock className="size-4 shrink-0" aria-hidden="true" />
+                  {preview.length > 0
+                    ? `Answers to Q1–${preview.at(-1)?.no ?? preview.length} are free. The rest, with explanations, are part of ${paper.bundle?.title ?? "a paid pack"}.`
+                    : `${objective ? "Answers and explanations" : "Model answers and marking guides"} are part of ${paper.bundle?.title ?? "a paid pack"}.`}
+                </p>
+                {unlock}
+              </div>
+            )}
 
-        {paper.questionCount === 0 && (
-          <p className="mt-8 rounded-xl border border-dashed p-10 text-center text-muted-foreground">
-            Questions are being added.
-          </p>
-        )}
+            {paper.questionCount === 0 && (
+              <p className="mt-8 rounded-xl border border-dashed p-10 text-center text-muted-foreground">
+                Questions are being added.
+              </p>
+            )}
 
-        {objective &&
-          groupBySubject(paper).map((g) => (
-            <section key={g.key} aria-labelledby={`sec-${g.key}`} className="mt-8">
-              <h2 id={`sec-${g.key}`} className="mb-3 text-lg font-medium">
-                {g.name}{" "}
-                <span className="text-sm font-normal text-muted-foreground">
-                  · {g.questions.length} questions
-                </span>
-              </h2>
-              <ol className="space-y-4">
-                {g.questions.map((q) => {
-                  const a = answers?.get(q.id);
+            {objective &&
+              groups.map((g) => (
+                <section key={g.key} aria-labelledby={`sec-${g.key}`} className="mt-8">
+                  <h2 id={`sec-${g.key}`} className="mb-3 text-lg font-medium">
+                    {g.name}{" "}
+                    <span className="text-sm font-normal text-muted-foreground">
+                      · {g.questions.length} questions
+                    </span>
+                  </h2>
+                  <ol className="space-y-4">
+                    {g.questions.map((q) => {
+                      const a = answers?.get(q.id);
+                      return (
+                        <Fragment key={q.id}>
+                          <PyqQuestionCard
+                            no={q.no}
+                            text={q.text}
+                            options={q.options}
+                            topic={{
+                              title: q.topic.title,
+                              href:
+                                features.syllabus && q.topic.isPublished
+                                  ? `/exams/${paper.examSlug}/${q.topic.slug}`
+                                  : null,
+                            }}
+                            outdatedYear={q.isOutdated ? paper.year : null}
+                            answer={a?.correct ?? null}
+                            explanation={
+                              a?.explanationMd ? (
+                                <MarkdownContent className="text-sm">
+                                  {a.explanationMd}
+                                </MarkdownContent>
+                              ) : null
+                            }
+                          />
+                          {q.id === lastPreviewId && paper.questions.length > preview.length && (
+                            <li className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-primary-soft/60 p-5 text-center text-primary-soft-foreground">
+                              <Lock className="size-5" aria-hidden="true" />
+                              <p className="max-w-md text-sm">
+                                That was the free sample. Answers and explanations for the other{" "}
+                                {paper.questions.length - preview.length} questions come with{" "}
+                                {paper.bundle?.title ?? "the paid pack"}.
+                              </p>
+                              {unlock}
+                            </li>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                  </ol>
+                </section>
+              ))}
+
+            {!objective && (
+              <ol className="mt-8 space-y-6">
+                {paper.descriptive.map((q, i) => {
+                  const m = models?.get(q.id);
                   return (
-                    <Fragment key={q.id}>
-                      <PyqQuestionCard
-                        no={q.no}
-                        text={q.text}
-                        options={q.options}
-                        topic={{
-                          title: q.topic.title,
-                          href:
-                            features.syllabus && q.topic.isPublished
-                              ? `/exams/${paper.examSlug}/${q.topic.slug}`
-                              : null,
-                        }}
-                        outdatedYear={q.isOutdated ? paper.year : null}
-                        answer={a?.correct ?? null}
-                        explanation={
-                          a?.explanationMd ? (
-                            <MarkdownContent className="text-sm">{a.explanationMd}</MarkdownContent>
-                          ) : null
-                        }
-                      />
-                      {q.id === lastPreviewId && paper.questions.length > preview.length && (
-                        <li className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-primary-soft/60 p-5 text-center text-primary-soft-foreground">
-                          <Lock className="size-5" aria-hidden="true" />
-                          <p className="max-w-md text-sm">
-                            That was the free sample. Answers and explanations for the other{" "}
-                            {paper.questions.length - preview.length} questions come with{" "}
-                            {paper.bundle?.title ?? "the paid pack"}.
-                          </p>
-                          {unlock}
-                        </li>
+                    <li key={q.id} className="rounded-2xl border bg-card p-4 sm:p-5">
+                      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                        <span className="font-semibold text-foreground">Q{q.no ?? i + 1}</span>
+                        {features.syllabus ? (
+                          <Link
+                            href={`${examHref()}/${q.writingType.slug}`}
+                            className="hover:text-primary hover:underline"
+                          >
+                            {q.writingType.title}
+                          </Link>
+                        ) : (
+                          <span>{q.writingType.title}</span>
+                        )}
+                        <Badge>{fmtNum(q.marks)} marks</Badge>
+                        {q.wordLimit && <Badge>{q.wordLimit} words</Badge>}
+                        {q.suggestedMinutes && <Badge>~{q.suggestedMinutes} min</Badge>}
+                      </div>
+                      <MarkdownContent className="mt-2">{q.promptMd}</MarkdownContent>
+                      {q.passageMd && (
+                        <div className="mt-3 rounded-lg bg-subtle p-3 sm:p-4">
+                          <MarkdownContent className="text-sm">{q.passageMd}</MarkdownContent>
+                        </div>
                       )}
-                    </Fragment>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Button asChild size="sm" variant="outline">
+                          <Link href={`/descriptive/write/${q.id}`}>
+                            <PenLine /> Write your answer
+                          </Link>
+                        </Button>
+                      </div>
+                      {m && (m.modelAnswerMd || m.rubric.length > 0) && (
+                        <ModelAnswerReveal>
+                          {m.modelAnswerMd && (
+                            <MarkdownContent className="text-sm">{m.modelAnswerMd}</MarkdownContent>
+                          )}
+                          {m.rubric.length > 0 && (
+                            <div className="mt-3">
+                              <p className="text-sm font-medium">How it is marked</p>
+                              <ul className="mt-1 space-y-1 text-sm">
+                                {m.rubric.map((r, j) => (
+                                  <li key={j} className="flex justify-between gap-3">
+                                    <span>{r.point}</span>
+                                    <span className="shrink-0 text-muted-foreground tabular-nums">
+                                      {fmtNum(r.marks)}
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </ModelAnswerReveal>
+                      )}
+                    </li>
                   );
                 })}
               </ol>
-            </section>
-          ))}
-
-        {!objective && (
-          <ol className="mt-8 space-y-6">
-            {paper.descriptive.map((q, i) => {
-              const m = models?.get(q.id);
-              return (
-                <li key={q.id} className="rounded-2xl border bg-card p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground">Q{q.no ?? i + 1}</span>
-                    {features.syllabus ? (
-                      <Link href={`${examHref()}/${q.writingType.slug}`} className="hover:text-primary hover:underline">
-                        {q.writingType.title}
-                      </Link>
-                    ) : (
-                      <span>{q.writingType.title}</span>
-                    )}
-                    <Badge>{fmtNum(q.marks)} marks</Badge>
-                    {q.wordLimit && <Badge>{q.wordLimit} words</Badge>}
-                    {q.suggestedMinutes && <Badge>~{q.suggestedMinutes} min</Badge>}
-                  </div>
-                  <MarkdownContent className="mt-2">{q.promptMd}</MarkdownContent>
-                  {q.passageMd && (
-                    <div className="mt-3 rounded-lg bg-subtle p-3 sm:p-4">
-                      <MarkdownContent className="text-sm">{q.passageMd}</MarkdownContent>
-                    </div>
-                  )}
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button asChild size="sm" variant="outline">
-                      <Link href={`/descriptive/write/${q.id}`}>
-                        <PenLine /> Write your answer
-                      </Link>
-                    </Button>
-                  </div>
-                  {m && (m.modelAnswerMd || m.rubric.length > 0) && (
-                    <ModelAnswerReveal>
-                      {m.modelAnswerMd && (
-                        <MarkdownContent className="text-sm">{m.modelAnswerMd}</MarkdownContent>
-                      )}
-                      {m.rubric.length > 0 && (
-                        <div className="mt-3">
-                          <p className="text-sm font-medium">How it is marked</p>
-                          <ul className="mt-1 space-y-1 text-sm">
-                            {m.rubric.map((r, j) => (
-                              <li key={j} className="flex justify-between gap-3">
-                                <span>{r.point}</span>
-                                <span className="shrink-0 text-muted-foreground tabular-nums">
-                                  {fmtNum(r.marks)}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </ModelAnswerReveal>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        )}
+            )}
+          </div>
+          {jump && <QuestionPanel groups={jump} className="max-lg:hidden" />}
+        </div>
       </RevealAllProvider>
     </div>
   );

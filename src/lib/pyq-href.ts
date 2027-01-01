@@ -11,6 +11,9 @@ export const paperSlug = (p: PaperRef) => `${p.year}-${p.type}`;
 
 export const paperHref = (p: PaperRef) => `/pyq/${paperSlug(p)}`;
 
+/** Where a question sits on its paper's page: /pyq/2022-objective#q-42. */
+export const questionAnchor = (no: number) => `q-${no}`;
+
 export function parsePaperSlug(slug: string): PaperRef | null {
   const m = /^(\d{4})-(objective|descriptive)$/.exec(slug);
   return m ? { year: Number(m[1]), type: m[2] as PaperRef["type"] } : null;
