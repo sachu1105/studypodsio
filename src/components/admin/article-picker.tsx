@@ -19,7 +19,7 @@ export function ArticlePicker({ rows }: { rows: Row[] }) {
         .slice(0, 30)
     : rows.filter((r) => r.edited);
   return (
-    <div className="max-w-3xl">
+    <div>
       <Label htmlFor="article-search">Find an Article</Label>
       <Input id="article-search" type="search" className="mt-1.5" placeholder="21A, or part of its title" value={q} onChange={(e) => setQ(e.target.value)} />
       <h2 className="mt-6 mb-2 text-sm font-medium text-muted-foreground">{term ? "Matches" : "Articles you have edited"}</h2>

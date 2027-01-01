@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { parseKeyDates, splitKeyDates } from "@/components/content/key-dates";
+import { parseKeyDates, splitKeyDates } from "@/lib/key-dates";
 import { PaperMap, type MapTopic } from "@/components/home/paper-map";
 import { Button } from "@/components/ui/button";
 import { CA_CATEGORY_LABELS, formatCaWeekday } from "@/lib/ca/constants";

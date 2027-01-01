@@ -86,7 +86,7 @@ review the design without setting anything up.
 | `DATABASE_URL`                         | server          | App runtime. On Vercel use the **Session pooler** (port 5432); the Transaction pooler (6543) can hang.                 |
 | `DATABASE_URL_DIRECT`                  | scripts         | Migrations and seed: **Session pooler** or direct connection (port 5432). Falls back to `DATABASE_URL`.                |
 | `SUPABASE_SECRET_KEY`                  | server          | `sb_secret_...`. Signs PDF upload and download URLs.                                                                   |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID`          | public          | `rzp_test_...` / `rzp_live_...`. Inlined at build time: **redeploy after changing it**. Payment mode (Off / Demo / Razorpay) is chosen in Admin → Payments. |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID`          | public          | `rzp_test_...` / `rzp_live_...`. Inlined at build time: **redeploy after changing it**. Payment mode (Off / Demo / Razorpay) is chosen in Admin → Settings → Payments. |
 | `RAZORPAY_KEY_SECRET`                  | server          | Creates orders and verifies checkout signatures.                                                                       |
 | `RAZORPAY_WEBHOOK_SECRET`              | server          | Verifies webhook signatures.                                                                                           |
 | `CRON_SECRET`                          | server          | 16+ random characters. Vercel Cron sends it as `Authorization: Bearer …`. Without it the cron routes refuse everything. |
@@ -262,7 +262,8 @@ Everything is at `/admin` (admins only; everyone else gets a 404).
     have attempts can't be deleted, which keeps results intact.
 - **Bundles:** title, description and price in whole rupees. Paid tests point at a bundle.
 - **Purchases:** filter by status, grant access by email, revoke.
-- **Settings:** the key dates shown on the home page (Markdown) and the announcement banner.
+- **Settings:** everything about the site itself, as tabs: the announcement (countdown or own message, with a link and a
+  last day) and key dates, home page wording, payments, policies, usage and the activity log.
 - **Current affairs:** review queue, manual add, weekly digests and sources. See below.
 - **Users** (`/admin/users`): everyone who has registered, with counts (registered, new this week,
   active in the last hour/today/week, paying). Filter by active today, new, never signed in (asked for a

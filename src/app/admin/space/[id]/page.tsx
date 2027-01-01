@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { InlineAction } from "@/components/admin/form";
-import { PageHeader, Panel } from "@/components/admin/page-header";
+import { NarrowPage, PageHeader, Panel } from "@/components/admin/page-header";
 import { SpaceEntryForm } from "@/components/admin/space-entry-form";
 import { Button } from "@/components/ui/button";
 import { resetSpaceEntry } from "@/lib/actions/admin/space";
@@ -22,19 +22,19 @@ export default async function AdminSpaceEntryPage({ params }: Props) {
   const back = { href: "/admin/space", label: "Space & Missiles" };
   if (id === "new") {
     return (
-      <>
+      <NarrowPage>
         <PageHeader title="Add a card" description="Check the facts on ISRO, DRDO or PIB first, and link the page you used." back={back} />
-        <Panel className="max-w-3xl">
+        <Panel>
           <SpaceEntryForm />
         </Panel>
-      </>
+      </NarrowPage>
     );
   }
   const entry = mergeEntries(await readSavedRows()).find((e) => e.id === id);
   if (!entry) notFound();
   const added = entry.state === "added";
   return (
-    <>
+    <NarrowPage>
       <PageHeader
         title={entry.name}
         back={back}
@@ -60,9 +60,9 @@ export default async function AdminSpaceEntryPage({ params }: Props) {
           </>
         }
       />
-      <Panel className="max-w-3xl">
+      <Panel>
         <SpaceEntryForm key={id} entry={entry} />
       </Panel>
-    </>
+    </NarrowPage>
   );
 }

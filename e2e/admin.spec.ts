@@ -18,17 +18,19 @@ function databaseUrl() {
   return localEnv("DATABASE_URL") ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 }
 const sql = postgres(databaseUrl(), { max: 1, prepare: false });
-let savedSettings: { announcement: string; announcement_active: boolean } | undefined;
+type SavedSettings = { announcement: string; announcement_active: boolean; banner: postgres.JSONValue };
+let savedSettings: SavedSettings | undefined;
 const IMPORTED = /^(Import test|Import AI) \d+:/;
 
 test.beforeAll(async () => {
-  [savedSettings] = await sql<{ announcement: string; announcement_active: boolean }[]>`
-    select announcement, announcement_active from public.site_settings where id = 1`;
+  [savedSettings] = await sql<SavedSettings[]>`
+    select announcement, announcement_active, banner from public.site_settings where id = 1`;
 });
 test.afterAll(async () => {
   if (savedSettings) {
     await sql`update public.site_settings
-              set announcement = ${savedSettings.announcement}, announcement_active = ${savedSettings.announcement_active}
+              set announcement = ${savedSettings.announcement}, announcement_active = ${savedSettings.announcement_active},
+                  banner = ${sql.json(savedSettings.banner)}
               where id = 1`;
   }
   await sql`delete from public.questions where question_text ~ ${IMPORTED.source}`;
@@ -81,9 +83,10 @@ test("admin panel: access control, settings, import, PDFs, grants", async ({ pag
   // Settings → announcement visible on the site.
   await page.goto("/admin/settings");
   const announcement = `Exam notification expected soon ${stamp}`;
-  await page.getByLabel("Announcement banner").fill(announcement);
-  await page.getByRole("button", { name: "Save settings" }).click();
-  await toastText(page, "Settings saved");
+  await page.getByRole("radio", { name: /My own message/ }).check();
+  await page.getByRole("textbox", { name: "Message" }).fill(announcement);
+  await page.getByRole("button", { name: "Save announcement" }).click();
+  await toastText(page, "Announcement saved");
   await student.goto("/");
   await expect(student.getByText(announcement)).toBeVisible();
 

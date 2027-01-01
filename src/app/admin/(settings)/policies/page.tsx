@@ -16,7 +16,7 @@ export default async function AdminPoliciesPage() {
   return (
     <>
       <PageHeader title="Policies" description="The pages linked at the bottom of the site. Changes go live when you save." />
-      <ul className="max-w-3xl divide-y rounded-xl border bg-card">
+      <ul className="divide-y rounded-xl border bg-card">
         {policies.map((p) => (
           <li key={p.slug}>
             <Link href={`/admin/policies/${p.slug}`} className="group flex items-center gap-4 px-4 py-4 sm:px-5">

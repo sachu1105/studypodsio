@@ -21,7 +21,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="flex min-h-dvh min-w-0 flex-col">
         <AdminMobileBar user={user} />
         <main id="main" className="w-full flex-1 px-4 pt-6 pb-12 sm:px-6 lg:px-10 lg:pt-9">
-          {children}
+          {/* Centred, so a wide screen has even space on both sides instead of everything in the left corner. */}
+          <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </div>
     </div>

@@ -606,6 +606,8 @@ export const siteSettings = pgTable(
     paymentMode: paymentModeEnum("payment_mode").notNull().default("razorpay"),
     /** Home page wording. A missing field shows the built-in text: see src/lib/home-copy.ts. */
     homeCopy: jsonb("home_copy").notNull().default({}),
+    /** What the announcement shows, its link and its last day: see src/lib/banner.ts. */
+    banner: jsonb("banner").notNull().default({}),
     updatedAt,
   },
   (t) => [check("site_settings_singleton", sql`${t.id} = 1`)],

@@ -223,31 +223,6 @@ export async function revokePurchase(_prev: ActionState, formData: FormData): Pr
   return ok("Access revoked.");
 }
 
-// ── Site settings ──────────────────────────────────────────────────
-const settingsSchema = z.object({
-  keyDatesMd: z.string().max(5000).default(""),
-  announcement: z.string().trim().max(300, "Keep it under 300 characters.").default(""),
-  announcementActive: zCheckbox,
-});
-
-export async function saveSettings(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await adminGuard();
-  const parsed = settingsSchema.safeParse(formObject(formData));
-  if (!parsed.success) return invalid(parsed.error);
-  await getDb()
-    .insert(s.siteSettings)
-    .values({ id: 1, ...parsed.data })
-    .onConflictDoUpdate({ target: s.siteSettings.id, set: parsed.data });
-  await audit({
-    action: "admin.settings.update",
-    target: { type: "site_settings", id: "1" },
-    summary: `Updated site settings${parsed.data.announcementActive ? " (announcement on)" : ""}`,
-    meta: { announcement: parsed.data.announcement, announcementActive: parsed.data.announcementActive, keyDatesChars: parsed.data.keyDatesMd.length },
-  });
-  refreshContent("/", "/admin/settings");
-  return ok("Settings saved. The site is updated.");
-}
-
 // ── Payments ───────────────────────────────────────────────────────
 const paymentModeSchema = z.enum(paymentModeEnum.enumValues);
 

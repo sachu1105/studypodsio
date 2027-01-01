@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { and, count, eq, isNull, notExists } from "drizzle-orm";
-import { CaAdminTabs } from "@/components/admin/current-affairs/ca-tabs";
 import { PageHeader } from "@/components/admin/page-header";
+import { AdminTabs } from "@/components/admin/tabs";
 import { Button } from "@/components/ui/button";
 import { getDb, schema as s } from "@/db";
 import { sellableItems } from "@/lib/admin/queries";
@@ -38,7 +38,18 @@ export default async function CurrentAffairsAdminLayout({ children }: { children
             : "Feed entries land in the Inbox every morning. Write the stories worth studying, then publish."
         }
       />
-      <CaAdminTabs inboxCount={Number(n)} />
+      <AdminTabs
+        label="Current affairs"
+        tabs={[
+          { href: "/admin/current-affairs/inbox", label: "Inbox", count: Number(n) },
+          { href: "/admin/current-affairs", label: "Stories" },
+          { href: "/admin/current-affairs/new", label: "Add manually" },
+          { href: "/admin/current-affairs/import", label: "Import JSON" },
+          { href: "/admin/current-affairs/digests", label: "Weekly digests" },
+          { href: "/admin/current-affairs/year", label: "Year-end edition" },
+          { href: "/admin/current-affairs/sources", label: "Sources" },
+        ]}
+      />
       {children}
     </>
   );

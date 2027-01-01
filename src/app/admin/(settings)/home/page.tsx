@@ -27,12 +27,14 @@ export default async function AdminHomeCopyPage() {
           </Button>
         }
       />
-      <Panel className="max-w-2xl">
-        <ActionForm action={saveHomeCopy} className="space-y-5">
+      <Panel>
+        <ActionForm action={saveHomeCopy} className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
           {homeCopyFields.map((f) => (
             <TextField key={f} name={f} label={HOME_COPY_FIELDS[f].label} maxLength={HOME_COPY_FIELDS[f].max} placeholder={HOME_COPY_FIELDS[f].original} defaultValue={copy[f]} />
           ))}
-          <SubmitButton pendingText="Saving…">Save home page</SubmitButton>
+          <div className="lg:col-span-2">
+            <SubmitButton pendingText="Saving…">Save home page</SubmitButton>
+          </div>
         </ActionForm>
       </Panel>
     </>

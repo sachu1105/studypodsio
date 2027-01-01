@@ -30,7 +30,7 @@ import {
 } from "@/components/admin/usage";
 import { Button } from "@/components/ui/button";
 import { getUsage, type TableUsage } from "@/lib/admin/usage";
-import vercelConfig from "../../../../vercel.json";
+import vercelConfig from "../../../../../vercel.json";
 
 export const metadata = { title: "Usage" };
 

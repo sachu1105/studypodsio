@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BellRing, CalendarDays, ExternalLink, Newspaper, Timer } from "lucide-react";
-import { KeyDatesTimeline, NotificationDetails, openLastDate } from "@/components/content/key-dates";
+import { KeyDatesTimeline, NotificationDetails } from "@/components/content/key-dates";
 import { PageToc } from "@/components/content/page-toc";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -24,6 +24,7 @@ import {
   SELECTION_NOTES,
   SELECTION_STAGES,
 } from "@/lib/exam-guide";
+import { openLastDate } from "@/lib/key-dates";
 import { getPaidItems } from "@/lib/paid";
 import { getPyqPapers } from "@/lib/pyq";
 import { paperHref } from "@/lib/pyq-href";

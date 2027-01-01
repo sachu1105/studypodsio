@@ -3,6 +3,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { getDb, isDbConfigured, schema as s } from "@/db";
+import { readBannerOptions, type BannerOptions } from "@/lib/banner";
 import { DEFAULT_LOOK, readLook, type BundleLook } from "@/lib/bundle-look";
 import { CONTENT_TAG } from "@/lib/content";
 import { pgCode } from "@/lib/db-errors";
@@ -34,6 +35,14 @@ export const getHomeCopy = unstable_cache(
   ["home-copy"],
   cacheOpts,
 );
+
+/** What the announcement shows, its link and its last day, straight from the database: for the admin form. */
+export const readSavedBanner = () =>
+  orOriginal<BannerOptions>(async () => {
+    const [row] = await getDb().select({ banner: s.siteSettings.banner }).from(s.siteSettings).where(eq(s.siteSettings.id, 1));
+    return readBannerOptions(row?.banner);
+  }, readBannerOptions({}));
+export const getBannerOptions = unstable_cache(readSavedBanner, ["banner-options"], cacheOpts);
 
 const getLooks = unstable_cache(
   () =>

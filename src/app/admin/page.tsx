@@ -201,7 +201,7 @@ export default async function AdminDashboard() {
         <Panel title="Quick actions">
           <div className="flex flex-col gap-2">
             <Link href="/admin/settings" className="text-sm font-medium text-primary hover:underline">
-              Edit key dates &amp; announcement
+              Edit the announcement and key dates
             </Link>
           </div>
           <div className="mt-5 border-t pt-4">

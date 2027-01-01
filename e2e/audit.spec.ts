@@ -103,13 +103,13 @@ test("audit log: sign-ups, failed codes, sign-outs, admin changes, users and act
 
   // An admin change is logged with the admin as the actor.
   await page.goto("/admin/settings");
-  await page.getByRole("button", { name: "Save settings" }).click();
+  await page.getByRole("button", { name: "Save key dates" }).click();
   await waitForLog((rows) => rows.find((r) => r.action === "admin.settings.update"), adminEmail);
 
   // Activity page: filters, failures, and the admin's own entry.
   await page.goto("/admin/activity?category=admin");
   await expect(page.getByRole("heading", { name: "Activity log" })).toBeVisible();
-  await expect(page.getByText("Updated site settings").first()).toBeVisible();
+  await expect(page.getByText("Updated the key dates").first()).toBeVisible();
   await page.goto(`/admin/activity?outcome=failed&q=${encodeURIComponent(studentEmail)}`);
   await expect(page.getByText("Wrong or expired sign-in code")).toBeVisible();
   await expectNoHorizontalScroll(page);

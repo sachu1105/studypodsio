@@ -5,15 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
-  Activity,
   ChevronDown,
-  CreditCard,
   ExternalLink,
   FileQuestion,
   Flag,
-  Gauge,
   History,
-  House,
   Landmark,
   LayoutDashboard,
   Mail,
@@ -25,7 +21,6 @@ import {
   Plus,
   ReceiptIndianRupee,
   Rocket,
-  ScrollText,
   Settings,
   Users,
   X,
@@ -45,11 +40,14 @@ const main: NavItem[] = [
   { href: "/admin/current-affairs", label: "Current affairs", icon: Newspaper },
   { href: "/admin/constitution", label: "Constitution", icon: Landmark },
   { href: "/admin/space", label: "Space & Missiles", icon: Rocket },
-  { href: "/admin/home", label: "Home page", icon: House },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/feedback", label: "Letters", icon: Mail },
-  { href: "/admin/activity", label: "Activity log", icon: Activity },
-  { href: "/admin/usage", label: "Usage", icon: Gauge },
+  {
+    href: "/admin/settings",
+    label: "Settings",
+    icon: Settings,
+    also: ["/admin/home", "/admin/payments", "/admin/policies", "/admin/usage", "/admin/activity"],
+  },
 ];
 
 /** Less frequent: folded away under "More". */
@@ -57,10 +55,7 @@ const more: NavItem[] = [
   { href: "/admin/questions", label: "Question bank", icon: FileQuestion },
   { href: "/admin/reports", label: "Question reports", icon: Flag },
   { href: "/admin/bundles", label: "Paid bundles", icon: Package },
-  { href: "/admin/payments", label: "Payments", icon: CreditCard },
   { href: "/admin/purchases", label: "Purchases", icon: ReceiptIndianRupee },
-  { href: "/admin/policies", label: "Policies", icon: ScrollText },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 const matches = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);

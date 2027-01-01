@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { ActionForm, SubmitButton, TextAreaField, TextField } from "@/components/admin/form";
-import { PageHeader, Panel } from "@/components/admin/page-header";
+import { NarrowPage, PageHeader, Panel } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { saveArticle } from "@/lib/actions/admin/constitution";
 import { requireAdmin } from "@/lib/auth";
@@ -26,7 +26,7 @@ export default async function AdminArticlePage({ params }: Props) {
   const edit = (await readArticleEdits())[id];
   const official = a.body.map(([level, text]) => "  ".repeat(level) + text).join("\n");
   return (
-    <>
+    <NarrowPage>
       <PageHeader
         title={`Article ${a.id}: ${a.title}`}
         description="An empty field shows the built-in version, which is in grey."
@@ -39,7 +39,7 @@ export default async function AdminArticlePage({ params }: Props) {
           </Button>
         }
       />
-      <Panel className="max-w-3xl">
+      <Panel>
         <ActionForm key={id} action={saveArticle} className="space-y-5">
           <input type="hidden" name="articleId" value={a.id} />
           <TextAreaField name="gist" label="In simple words" rows={3} maxLength={600} placeholder={a.gist} defaultValue={edit?.gist} />
@@ -57,6 +57,6 @@ export default async function AdminArticlePage({ params }: Props) {
           <SubmitButton pendingText="Saving…">Save Article</SubmitButton>
         </ActionForm>
       </Panel>
-    </>
+    </NarrowPage>
   );
 }

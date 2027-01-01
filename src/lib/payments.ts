@@ -9,7 +9,7 @@ import { isRazorpayConfigured } from "@/lib/razorpay";
 import { serverEnv } from "@/lib/server-env";
 
 /**
- * Payment mode is chosen by the admin (Admin → Payments) and stored in site_settings.
+ * Payment mode is chosen by the admin (Admin → Settings → Payments) and stored in site_settings.
  * Razorpay keys stay in environment variables: secrets never live in the database.
  *
  *   off       no buying; bundle pages say payments aren't available

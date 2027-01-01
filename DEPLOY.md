@@ -233,7 +233,7 @@ Use the same Google address you signed in with. Then reload the site; `/admin` o
 - [ ] Vercel → project → **Settings → Cron Jobs** lists two jobs. Click **Run** on the daily one; it
       should succeed (a 401 means `CRON_SECRET` is missing). On Hobby, crons run once a day at an
       approximate time within the scheduled hour.
-- [ ] Admin → Payments shows **Off** (expected until Part 7).
+- [ ] Admin → Settings → Payments shows **Off** (expected until Part 7).
 
 The site is live.
 
@@ -249,7 +249,7 @@ non-commercial use only).
    `RAZORPAY_WEBHOOK_SECRET` (a new random string, generated like `CRON_SECRET`). **Redeploy.**
 3. Razorpay → **Webhooks → Add new webhook**: URL `https://YOUR-DOMAIN/api/razorpay/webhook`, the
    same secret, events `payment.captured`, `order.paid`, `payment.failed`, `refund.processed`.
-4. Admin → Payments → **Razorpay**. Buy a bundle with test UPI `success@razorpay`; check
+4. Admin → Settings → Payments → **Razorpay**. Buy a bundle with test UPI `success@razorpay`; check
    **/admin/purchases** shows it paid.
 5. Going live: live keys + a separate **live-mode** webhook, update the env vars, **Redeploy**.
 

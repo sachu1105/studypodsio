@@ -23,7 +23,7 @@ export function PageHeader({
         </Link>
       )}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 basis-80">
           <h1 className="text-2xl font-medium tracking-tight">{title}</h1>
           {description && <p className="mt-1 text-muted-foreground">{description}</p>}
         </div>
@@ -31,6 +31,11 @@ export function PageHeader({
       </div>
     </div>
   );
+}
+
+/** A page that is one form: heading and form share a narrower column in the middle. */
+export function NarrowPage({ children }: { children: React.ReactNode }) {
+  return <div className="mx-auto max-w-3xl">{children}</div>;
 }
 
 export function Panel({
